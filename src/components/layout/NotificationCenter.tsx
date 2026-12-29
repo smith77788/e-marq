@@ -31,6 +31,7 @@ import { useT } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { HealButton } from "@/components/integrations/HealButton";
 
 type NotifRow = {
   id: string;
@@ -55,7 +56,13 @@ function resolveNotifTarget(n: NotifRow): string {
     insight_id?: string;
     integration_id?: string;
     provider?: string;
+    incident_id?: string;
   };
+
+  // Стан інтеграції → сторінка інтеграцій з відкритою інструкцією
+  if (n.kind === "integration_health" || n.kind === "integration_recovered") {
+    return n.link ?? "/brand/integrations";
+  }
 
   // DN Trade health alerts → integrations page
   if (n.kind === "dntrade_unhealthy" || n.kind === "dntrade_partial_repeat") {
@@ -360,15 +367,37 @@ export function NotificationCenter() {
                         if (!n.is_read) void markRead(n.id);
                         const target = resolveNotifTarget(n);
                         // Split optional `#hash` so router scrolls correctly
-                        const [path, hash] = target.split("#");
+                        const [beforeHash, hash] = target.split("#");
+                        const [path, query] = beforeHash.split("?");
                         void navigate({
                           to: path,
+                          ...(query ? { search: Object.fromEntries(new URLSearchParams(query)) } : {}),
                           ...(hash ? { hash } : {}),
                         } as Parameters<typeof navigate>[0]);
                       }}
                     >
                       {item}
                     </button>
+                    {n.kind === "integration_health" &&
+                      !n.is_read &&
+                      typeof n.metadata?.incident_id === "string" && (
+                        <div className="px-3 pb-3 pl-10">
+                          <HealButton
+                            tenantId={n.tenant_id}
+                            incidentId={n.metadata.incident_id}
+                            onNeedsInput={() => {
+                              setOpen(false);
+                              void navigate({
+                                to: "/brand/integrations",
+                                search: {
+                                  tenant: n.tenant_id,
+                                  fix: String(n.metadata?.incident_id),
+                                },
+                              });
+                            }}
+                          />
+                        </div>
+                      )}
                   </li>
                 );
               })}

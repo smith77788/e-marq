@@ -97,6 +97,7 @@ const ENTITY_LABELS: Record<string, string> = {
 };
 const KIND_LABELS: Record<string, string> = {
   test_ping: "тестове повідомлення",
+  integration_health: "проблема з інтеграцією",
   insight: "підказка",
   action: "дія",
   notification: "сповіщення",
@@ -224,7 +225,9 @@ async function renderNotification(
   const buttons: { text: string; data: string }[][] = [
     [{ text: "✓ Прочитано", data: `n:read:${notifId}` }],
   ];
-  if (data.link) {
+  if (data.link && data.kind === "integration_health") {
+    buttons.unshift([{ text: "🔧 Полагодити в 1 клік", data: `${APP_BASE}${data.link}` }]);
+  } else if (data.link) {
     buttons.push([{ text: "🔗 Відкрити", data: `n:view:${notifId}` }]);
   }
   return { text, buttons };

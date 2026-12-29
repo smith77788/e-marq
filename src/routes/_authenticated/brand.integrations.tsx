@@ -39,6 +39,8 @@ import { ensureAuthenticatedSession } from "@/lib/auth/ensureSession";
 import { useTenantContext } from "@/hooks/useTenantContext";
 import { IntegrationCard } from "@/components/integrations/IntegrationCard";
 import { IntegrationWizard } from "@/components/integrations/IntegrationWizard";
+import { useHealIncident } from "@/components/integrations/HealButton";
+import { IntegrationIncidents } from "@/components/integrations/IntegrationIncidents";
 import { IntegrationManageDialog } from "@/components/integrations/IntegrationManageDialog";
 
 import {
@@ -51,12 +53,13 @@ import {
 import { isConnectorSupported } from "@/lib/integrations/connectors";
 import { fetchWithTimeout, parseJsonResponse, withTimeout } from "@/lib/async/withTimeout";
 
-type Search = { tenant?: string };
+type Search = { tenant?: string; fix?: string };
 const INTEGRATION_SYNC_TIMEOUT_MS = 15_000;
 
 export const Route = createFileRoute("/_authenticated/brand/integrations")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     tenant: typeof s.tenant === "string" ? s.tenant : undefined,
+    fix: typeof s.fix === "string" ? s.fix : undefined,
   }),
   component: IntegrationsHubPage,
 });
@@ -69,6 +72,7 @@ function IntegrationsHubPage() {
   const [active, setActive] = useState<IntegrationDef | null>(null);
   const [manage, setManage] = useState<IntegrationDef | null>(null);
   const [manageAutoSync, setManageAutoSync] = useState(false);
+  const [reconnecting, setReconnecting] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<IntegrationCategory | "all">("all");
   const [syncTarget, setSyncTarget] = useState<IntegrationDef | null>(null);
@@ -98,13 +102,14 @@ function IntegrationsHubPage() {
     ) {
       navigate({
         to: "/brand/integrations",
-        search: { tenant: safeTenantId },
+        search: (prev) => ({ ...prev, tenant: safeTenantId }),
         replace: true,
       });
     }
   }, [loading, navigate, safeTenantId, urlTenant, urlTenantIsMine]);
 
   const effectiveTenantId = safeTenantId;
+  const heal = useHealIncident(effectiveTenantId ?? "");
   const effectiveTenant = tenants.find((t) => t.tenant_id === effectiveTenantId) ?? current;
 
   // Self-serve: tenant статус не блокує підключення інтеграцій. Власник
@@ -351,6 +356,16 @@ function IntegrationsHubPage() {
         </Card>
       )}
 
+      <IntegrationIncidents
+        tenantId={effectiveTenantId}
+        focusId={search.fix}
+        onReconnect={(provider, incidentId) => {
+          setReconnecting(incidentId);
+          setActive(getIntegration(provider) ?? null);
+        }}
+        onManage={(provider) => setManage(getIntegration(provider) ?? null)}
+      />
+
       {/* Пошук + фільтр */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
@@ -497,11 +512,20 @@ function IntegrationsHubPage() {
       <IntegrationWizard
         integration={active}
         tenantId={effectiveTenantId}
-        onClose={() => setActive(null)}
+        onClose={() => {
+          setActive(null);
+          setReconnecting(null);
+        }}
         onSaved={(integrationId) => {
           // Open the manage dialog with first-import CTA right after a successful save.
           const def = INTEGRATIONS.find((i) => i.id === integrationId) ?? null;
           setActive(null);
+          if (reconnecting) {
+            // Новий ключ збережено: одразу перевіряємо його й запускаємо імпорт.
+            heal.mutate(reconnecting);
+            setReconnecting(null);
+            return;
+          }
           setManageAutoSync(!!def && isConnectorSupported(def.id));
           if (def) setManage(def);
           qc.invalidateQueries({ queryKey: ["tenant-integrations", effectiveTenantId] });
