@@ -28,6 +28,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TrackSplatRouteImport } from './routes/track.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as ResultTokenRouteImport } from './routes/result.$token'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
 import { Route as HooksIngestRouteImport } from './routes/hooks/ingest'
 import { Route as HandbookDntradeWebhookRouteImport } from './routes/handbook.dntrade-webhook'
@@ -317,6 +318,7 @@ import { Route as ApiTelegramUserQueueActionRouteImport } from './routes/api/tel
 import { Route as ApiSiteBuilderDownloadBuildIdRouteImport } from './routes/api/site-builder.download.$buildId'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram.webhook'
 import { Route as ApiPublicShippingNpRouteImport } from './routes/api/public/shipping.np'
+import { Route as ApiPublicResultCardTokenRouteImport } from './routes/api/public/result-card.$token'
 import { Route as ApiPublicRestockSubscribeRouteImport } from './routes/api/public/restock.subscribe'
 import { Route as ApiPublicPaymentsWayforpayInitRouteImport } from './routes/api/public/payments.wayforpay-init'
 import { Route as ApiPublicPaymentsWayforpayCallbackRouteImport } from './routes/api/public/payments.wayforpay-callback'
@@ -431,6 +433,11 @@ const TrackSplatRoute = TrackSplatRouteImport.update({
 const SSlugRoute = SSlugRouteImport.update({
   id: '/s/$slug',
   path: '/s/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultTokenRoute = ResultTokenRouteImport.update({
+  id: '/result/$token',
+  path: '/result/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MSlugRoute = MSlugRouteImport.update({
@@ -1993,6 +2000,12 @@ const ApiPublicShippingNpRoute = ApiPublicShippingNpRouteImport.update({
   path: '/api/public/shipping/np',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicResultCardTokenRoute =
+  ApiPublicResultCardTokenRouteImport.update({
+    id: '/api/public/result-card/$token',
+    path: '/api/public/result-card/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRestockSubscribeRoute =
   ApiPublicRestockSubscribeRouteImport.update({
     id: '/api/public/restock/subscribe',
@@ -2173,6 +2186,7 @@ export interface FileRoutesByFullPath {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/result/$token': typeof ResultTokenRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -2435,6 +2449,7 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
+  '/api/public/result-card/$token': typeof ApiPublicResultCardTokenRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/site-builder/download/$buildId': typeof ApiSiteBuilderDownloadBuildIdRoute
@@ -2503,6 +2518,7 @@ export interface FileRoutesByTo {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/result/$token': typeof ResultTokenRoute
   '/track/$': typeof TrackSplatRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/commands': typeof AuthenticatedAdminCommandsRoute
@@ -2764,6 +2780,7 @@ export interface FileRoutesByTo {
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
+  '/api/public/result-card/$token': typeof ApiPublicResultCardTokenRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/site-builder/download/$buildId': typeof ApiSiteBuilderDownloadBuildIdRoute
@@ -2834,6 +2851,7 @@ export interface FileRoutesById {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/result/$token': typeof ResultTokenRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
   '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -3096,6 +3114,7 @@ export interface FileRoutesById {
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
+  '/api/public/result-card/$token': typeof ApiPublicResultCardTokenRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/site-builder/download/$buildId': typeof ApiSiteBuilderDownloadBuildIdRoute
@@ -3166,6 +3185,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/result/$token'
     | '/s/$slug'
     | '/track/$'
     | '/admin/audit-log'
@@ -3428,6 +3448,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
     | '/api/public/restock/subscribe'
+    | '/api/public/result-card/$token'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
     | '/api/site-builder/download/$buildId'
@@ -3496,6 +3517,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/result/$token'
     | '/track/$'
     | '/admin/audit-log'
     | '/admin/commands'
@@ -3757,6 +3779,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
     | '/api/public/restock/subscribe'
+    | '/api/public/result-card/$token'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
     | '/api/site-builder/download/$buildId'
@@ -3826,6 +3849,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/result/$token'
     | '/s/$slug'
     | '/track/$'
     | '/_authenticated/admin/audit-log'
@@ -4088,6 +4112,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
     | '/api/public/restock/subscribe'
+    | '/api/public/result-card/$token'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
     | '/api/site-builder/download/$buildId'
@@ -4154,6 +4179,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   HooksIngestRoute: typeof HooksIngestRoute
   MSlugRoute: typeof MSlugRoute
+  ResultTokenRoute: typeof ResultTokenRoute
   SSlugRoute: typeof SSlugRouteWithChildren
   TrackSplatRoute: typeof TrackSplatRoute
   ApiAccessLogsRoute: typeof ApiAccessLogsRoute
@@ -4357,6 +4383,7 @@ export interface RootRouteChildren {
   ApiPublicPaymentsWayforpayCallbackRoute: typeof ApiPublicPaymentsWayforpayCallbackRoute
   ApiPublicPaymentsWayforpayInitRoute: typeof ApiPublicPaymentsWayforpayInitRoute
   ApiPublicRestockSubscribeRoute: typeof ApiPublicRestockSubscribeRoute
+  ApiPublicResultCardTokenRoute: typeof ApiPublicResultCardTokenRoute
   ApiPublicShippingNpRoute: typeof ApiPublicShippingNpRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiSiteBuilderDownloadBuildIdRoute: typeof ApiSiteBuilderDownloadBuildIdRoute
@@ -4500,6 +4527,13 @@ declare module '@tanstack/react-router' {
       path: '/s/$slug'
       fullPath: '/s/$slug'
       preLoaderRoute: typeof SSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/result/$token': {
+      id: '/result/$token'
+      path: '/result/$token'
+      fullPath: '/result/$token'
+      preLoaderRoute: typeof ResultTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/m/$slug': {
@@ -6525,6 +6559,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicShippingNpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/result-card/$token': {
+      id: '/api/public/result-card/$token'
+      path: '/api/public/result-card/$token'
+      fullPath: '/api/public/result-card/$token'
+      preLoaderRoute: typeof ApiPublicResultCardTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/restock/subscribe': {
       id: '/api/public/restock/subscribe'
       path: '/api/public/restock/subscribe'
@@ -6978,6 +7019,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   HooksIngestRoute: HooksIngestRoute,
   MSlugRoute: MSlugRoute,
+  ResultTokenRoute: ResultTokenRoute,
   SSlugRoute: SSlugRouteWithChildren,
   TrackSplatRoute: TrackSplatRoute,
   ApiAccessLogsRoute: ApiAccessLogsRoute,
@@ -7190,6 +7232,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicPaymentsWayforpayCallbackRoute,
   ApiPublicPaymentsWayforpayInitRoute: ApiPublicPaymentsWayforpayInitRoute,
   ApiPublicRestockSubscribeRoute: ApiPublicRestockSubscribeRoute,
+  ApiPublicResultCardTokenRoute: ApiPublicResultCardTokenRoute,
   ApiPublicShippingNpRoute: ApiPublicShippingNpRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiSiteBuilderDownloadBuildIdRoute: ApiSiteBuilderDownloadBuildIdRoute,

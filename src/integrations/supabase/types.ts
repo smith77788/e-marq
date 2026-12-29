@@ -7208,6 +7208,15 @@ export type Database = {
       };
     };
     Functions: {
+      create_result_card: {
+        Args: { _tenant_id: string; _show_brand?: boolean };
+        Returns: string;
+      };
+      revoke_result_card: { Args: { _card_id: string }; Returns: undefined };
+      get_result_share_panel: { Args: { _tenant_id: string }; Returns: Json };
+      get_public_result_card: { Args: { _token: string }; Returns: Json };
+      record_result_card_view: { Args: { _token: string; _ip: string }; Returns: undefined };
+      get_or_create_store_referral_code: { Args: { _tenant_id: string }; Returns: string };
       import_batch: {
         Args: {
           _batch_no: number;
