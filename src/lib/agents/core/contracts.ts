@@ -138,13 +138,13 @@ export const bundlePayloadSchema = z
   })
   .strict();
 
+/** Персональна рекомендація товару тим, хто купив пару до нього. Без знижки. */
 export const upsellPayloadSchema = z
   .object({
-    action: z.literal("create_upsell_offer"),
-    name: z.string().trim().min(3).max(120),
-    min_order_cents: cents.min(1),
-    discount_pct: z.number().int().min(1).max(MAX_DISCOUNT_PCT),
-    valid_days: z.number().int().min(1).max(90),
+    action: z.literal("upsell_campaign"),
+    product_id: uuid,
+    customer_ids: uniqueUuids(1, MAX_CAMPAIGN_AUDIENCE),
+    message_template: messageTemplateSchema,
   })
   .strict();
 
@@ -173,7 +173,6 @@ export const restockPayloadSchema = z
 export const executionPayloadSchema = z
   .discriminatedUnion("action", [
     winbackPayloadSchema,
-    // Без .refine() тут: discriminatedUnion приймає лише ZodObject.
     bundlePayloadSchema,
     upsellPayloadSchema,
     restockPayloadSchema,
@@ -188,6 +187,13 @@ export const executionPayloadSchema = z
           message: "{code} має бути в тексті тоді й лише тоді, коли є знижка",
         });
       }
+    }
+    if (p.action === "upsell_campaign" && p.message_template.includes("{code}")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["message_template"],
+        message: "Апсейл не має промокоду",
+      });
     }
     if (p.action === "create_bundle") {
       const expected = discountedCents(p.individual_price_cents, p.discount_pct);
@@ -229,7 +235,9 @@ export const rollbackPayloadSchema = z.discriminatedUnion("action", [
       promotion_id: uuid.optional(),
     })
     .strict(),
-  z.object({ action: z.literal("remove_upsell_offer"), promotion_id: uuid.optional() }).strict(),
+  z
+    .object({ action: z.literal("cancel_upsell"), message_ids: z.array(uuid).optional() })
+    .strict(),
   z
     .object({
       action: z.literal("cancel_restock"),
@@ -244,12 +252,12 @@ export type RollbackPayload = z.infer<typeof rollbackPayloadSchema>;
 const ROLLBACK_FOR: Record<ProposalAction, RollbackPayload["action"]> = {
   winback_campaign: "cancel_winback",
   create_bundle: "remove_bundle",
-  create_upsell_offer: "remove_upsell_offer",
+  upsell_campaign: "cancel_upsell",
   restock_request: "cancel_restock",
 };
 const ACTIONS_FOR: Record<AgentType, readonly ProposalAction[]> = {
   retention: ["winback_campaign"],
-  aov_booster: ["create_bundle", "create_upsell_offer"],
+  aov_booster: ["create_bundle", "upsell_campaign"],
   inventory_guard: ["restock_request"],
 };
 
