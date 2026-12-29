@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART } from "@/lib/chartColors";
+import { MarketBenchmarks } from "./MarketBenchmarks";
 
 type Point = { day: string; revenue: number; orders: number };
 
@@ -16,7 +17,17 @@ type Props = {
   points: Point[];
 };
 
+/** Мережа магазинів: виторг по днях і знеособлені бенчмарки ніш. */
 export function CrossTenantPulse({ points }: Props) {
+  return (
+    <div className="space-y-6">
+      <RevenuePulse points={points} />
+      <MarketBenchmarks />
+    </div>
+  );
+}
+
+function RevenuePulse({ points }: Props) {
   const data = useMemo(
     () =>
       points.map((p) => ({

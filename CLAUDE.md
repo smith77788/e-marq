@@ -22,6 +22,7 @@ TanStack Start (React 19, Vite, Nitro) on Workers, Supabase (PostgreSQL, Auth, R
 | `src/routes/hooks/*` | Cron and agent routes (`authorizeAgentRequest`) |
 | `src/lib/ingestion/` | CSV import: streaming parser, mapping, validation, server write |
 | `src/lib/analytics/` | Pure RFM and product analysis, compact LLM context |
+| `src/lib/market/` | Anonymous niche benchmarks: store profile, comparison, market facts for agent prompts |
 | `src/lib/integrations/` | Store connectors, integration catalogue |
 | `src/lib/acos/` | Older agent runtime. Many `*System.ts` modules have no callers: check before reusing one |
 | `supabase/migrations/`, `supabase/tests/` | Schema, and SQL tests run on a clean database |
@@ -62,6 +63,7 @@ A database trigger enforces this for every role, `service_role` included. Call t
 - `supabaseAdmin` only in `routes/hooks/`, `routes/api/` and `*.server.ts`, always with a `tenant_id` filter and after checking the caller's access.
 - Secrets never reach the client, logs or LLM prompts. Neither do customers' names, e-mails and phones: LLM context uses ids.
 - LLMs do not calculate. All figures come from `src/lib/analytics`; the model only words them.
+- Figures of other stores leave the database only through `refresh_market_benchmarks()`, which needs at least 5 different owners per figure. Do not read `market_store_metrics` of another tenant or lower that limit.
 - AI calls are metered through `src/lib/billing/aiMeter.server.ts`; limits live in the database.
 - Marketing sends go through `claimMarketingTouch` (`src/lib/guardrails`), price cuts through `check_price_change`.
 

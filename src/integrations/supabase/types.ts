@@ -6195,6 +6195,9 @@ export type Database = {
           created_at: string;
           features: Json;
           geo_targets: Json;
+          market_niche: string | null;
+          market_region: string | null;
+          market_share_enabled: boolean;
           owner_telegram_chat_id: string | null;
           seo: Json;
           tenant_id: string;
@@ -6207,6 +6210,9 @@ export type Database = {
           created_at?: string;
           features?: Json;
           geo_targets?: Json;
+          market_niche?: string | null;
+          market_region?: string | null;
+          market_share_enabled?: boolean;
           owner_telegram_chat_id?: string | null;
           seo?: Json;
           tenant_id: string;
@@ -6219,6 +6225,9 @@ export type Database = {
           created_at?: string;
           features?: Json;
           geo_targets?: Json;
+          market_niche?: string | null;
+          market_region?: string | null;
+          market_share_enabled?: boolean;
           owner_telegram_chat_id?: string | null;
           seo?: Json;
           tenant_id?: string;
@@ -7208,6 +7217,14 @@ export type Database = {
       };
     };
     Functions: {
+      get_market_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_market_radar: { Args: { _tenant_id: string }; Returns: Json };
+      market_radar_for: { Args: { _tenant_id: string }; Returns: Json };
+      refresh_market_benchmarks: { Args: Record<PropertyKey, never>; Returns: Json };
+      set_market_profile: {
+        Args: { _tenant_id: string; _niche: string; _region: string; _share: boolean };
+        Returns: Json;
+      };
       import_batch: {
         Args: {
           _batch_no: number;

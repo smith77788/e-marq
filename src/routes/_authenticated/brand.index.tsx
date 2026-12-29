@@ -19,6 +19,7 @@ import { KpiDashboard } from "@/components/owner/KpiDashboard";
 import { RevenueTrendChart } from "@/components/owner/RevenueTrendChart";
 import { TopCustomers } from "@/components/owner/TopCustomers";
 import { AgentTimeline } from "@/components/owner/AgentTimeline";
+import { MarketRadarCard } from "@/components/owner/MarketRadarCard";
 import { MemoryInspector } from "@/components/owner/MemoryInspector";
 import { SetupChecklist } from "@/components/owner/SetupChecklist";
 import { SetupReadinessCard } from "@/components/owner/SetupReadinessCard";
@@ -285,6 +286,8 @@ function BrandCockpitInner({
 
           <KpiDashboard tenantId={current.tenant_id} />
         </AnalyticsWindowProvider>
+
+        <MarketRadarCard key={current.tenant_id} tenantId={current.tenant_id} />
 
         <div className="grid gap-4 lg:grid-cols-2">
           <LifecycleDistribution tenantId={current.tenant_id} />
