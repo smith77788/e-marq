@@ -11,8 +11,11 @@
  * Всі ланцюжки використовують MiMo Code для генерації контенту.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { aiChat, isAnyAiEnabled } from "./aiGateway";
 import { sendEmailViaGateway } from "@/lib/email/resendGateway";
+
+// Loaded on demand: /api/email/automation still uses the old `action` option, which the
+// build does not strip, so a static import would ship the AI SDK to every browser.
+const loadAi = () => import("./aiGateway");
 
 export type EmailSequence = {
   id: string;
@@ -114,6 +117,7 @@ async function generatePersonalizedSubject(
   baseSubject: string,
   ctx: EmailContext,
 ): Promise<string> {
+  const { aiChat, isAnyAiEnabled } = await loadAi();
   if (!isAnyAiEnabled()) return baseSubject;
 
   const result = await aiChat({
@@ -133,6 +137,7 @@ async function generatePersonalizedBody(
   baseBody: string,
   ctx: EmailContext,
 ): Promise<string> {
+  const { aiChat, isAnyAiEnabled } = await loadAi();
   if (!isAnyAiEnabled()) return baseBody;
 
   const result = await aiChat({
