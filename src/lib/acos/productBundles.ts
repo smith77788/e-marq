@@ -100,14 +100,17 @@ export async function findBundleOpportunities(
  * Згенерувати AI-опис для бандла.
  */
 export async function generateBundleDescription(
+  tenantId: string,
   bundle: ProductBundle,
 ): Promise<string | null> {
   if (!isAnyAiEnabled()) return null;
 
   const result = await aiChat({
+    tenantId,
+    task: "brand_copywriting",
+    agent: "product_bundles",
     system: `You are a product copywriter. Write a SHORT (1-2 sentences) description for a product bundle. Be persuasive and highlight the value of buying together.`,
     user: `Bundle: ${bundle.name}\nProducts: ${bundle.product_ids.join(", ")}\nDiscount: ${bundle.discount_pct}%\nOriginal: ${bundle.original_price_cents / 100} ₴\nBundle: ${bundle.bundle_price_cents / 100} ₴`,
-    temperature: 0.6,
   });
 
   return result.content;

@@ -211,6 +211,7 @@ function deduplicateOffers(offers: UpsellOffer[]): UpsellOffer[] {
  * Згенерувати AI-powered персоналізовану upsell пропозицію.
  */
 export async function generateAiUpsellCopy(
+  tenantId: string,
   brandName: string,
   cartItems: Array<{ name: string; price: number }>,
   upsellProduct: string,
@@ -222,6 +223,12 @@ export async function generateAiUpsellCopy(
   const system = `You are a friendly D2C sales assistant for "${brandName}". Write a SHORT (1-2 sentence) upsell suggestion. Be helpful, not pushy. Never say "discount" or "sale" — say "complete your set" or "you might also like". Match the language of the cart items.`;
   const user = `Cart items:\n${cartList}\n\nSuggest: ${upsellProduct} (${upsellPrice} грн)\n\nWrite a natural upsell message.`;
 
-  const result = await aiChat({ system, user, temperature: 0.6 });
+  const result = await aiChat({
+    tenantId,
+    task: "short_reply",
+    agent: "upsell_engine",
+    system,
+    user,
+  });
   return result.content;
 }

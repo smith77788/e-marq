@@ -83,6 +83,7 @@ export async function analyzeSeo(
  * Генерація SEO-опису товару за допомогою AI.
  */
 export async function generateProductDescription(
+  tenantId: string,
   productName: string,
   category: string,
   features: string[],
@@ -90,9 +91,11 @@ export async function generateProductDescription(
   if (!isAnyAiEnabled()) return null;
 
   const result = await aiChat({
+    tenantId,
+    task: "brand_copywriting",
+    agent: "seo_optimizer",
     system: `You are an SEO copywriter for a Ukrainian D2C brand. Write a product description (200-300 characters) that is SEO-friendly and persuasive. Use Ukrainian language. Include key features naturally.`,
     user: `Product: ${productName}\nCategory: ${category}\nFeatures: ${features.join(", ")}`,
-    temperature: 0.6,
   });
 
   return result.content;

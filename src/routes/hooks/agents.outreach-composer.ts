@@ -1,5 +1,5 @@
 /**
- * Outreach Composer — для нових leads генерує 2 драфти через Lovable AI Gateway,
+ * Outreach Composer — для нових leads генерує 2 драфти через AI-роутер,
  * створює outreach_actions у статусі pending_review.
  *
  * NOTE: У MARQ немає tribunal-cases таблиці, тому кейс не енкьюїться;
@@ -18,7 +18,11 @@ import {
 } from "@/lib/outreach/shared";
 import { getChannelHints, type ChannelHints } from "@/lib/outreach/memory";
 
-import { aiChat, isAnyAiEnabled } from "@/lib/acos/aiGateway";
+import { z } from "zod";
+import { isAnyAiEnabled } from "@/lib/acos/aiGateway";
+import { runAiTask } from "@/lib/ai/router";
+
+const draftsSchema = z.object({ primary: z.string().min(1), alt: z.string().min(1) });
 
 function fallbackDrafts(brandName: string, promo: string, landing: string) {
   return {
@@ -30,6 +34,7 @@ function fallbackDrafts(brandName: string, promo: string, landing: string) {
 }
 
 async function generateDrafts(args: {
+  tenantId: string;
   brandName: string;
   lead_text: string;
   channel: string;
@@ -74,30 +79,21 @@ async function generateDrafts(args: {
     `Напиши ДВА варіанти короткої корисної відповіді (≤280 симв.) для каналу ${args.channel}. ` +
     `1) Спершу корисна порада по суті. 2) Лише наприкінці нативна згадка бренду + промокод ${args.promo} + ${args.landing}. ` +
     `3) Без капсу, без "купуй зараз". 4) Українською. 5) Не торкайся політики/війни/релігії. ` +
-    `Повертай JSON без markdown: {"primary":"...","alt":"..."}.${memBlock}`;
+    `Перший варіант — у полі primary, другий — у полі alt.${memBlock}`;
 
-  try {
-    const userPrompt =
+  const result = await runAiTask({
+    tenantId: args.tenantId,
+    task: "brand_copywriting",
+    agent: "outreach_composer",
+    background: true,
+    schema: draftsSchema,
+    system: systemPrompt,
+    user:
       `КОНТЕКСТ ДОПИСУ (${args.channel}):\n"""${args.lead_text.slice(0, 1500)}"""\n\n` +
-      `Тригери: ${args.matched.join(", ") || "—"}.\nЗгенеруй JSON.`;
-
-    const result = await aiChat({
-      system: systemPrompt,
-      user: userPrompt,
-      temperature: 0.6,
-    });
-
-    const text = result.content ?? "";
-    const m = text.match(/\{[\s\S]*\}/);
-    if (!m) return fallbackDrafts(args.brandName, args.promo, args.landing);
-    const parsed = JSON.parse(m[0]) as { primary?: string; alt?: string };
-    if (typeof parsed.primary === "string" && typeof parsed.alt === "string") {
-      return { primary: parsed.primary.slice(0, 600), alt: parsed.alt.slice(0, 600) };
-    }
-    return fallbackDrafts(args.brandName, args.promo, args.landing);
-  } catch {
-    return fallbackDrafts(args.brandName, args.promo, args.landing);
-  }
+      `Тригери: ${args.matched.join(", ") || "—"}.`,
+  });
+  if (!result.ok) return fallbackDrafts(args.brandName, args.promo, args.landing);
+  return { primary: result.data.primary.slice(0, 600), alt: result.data.alt.slice(0, 600) };
 }
 
 async function runForTenant(tenantId: string, limit: number, onlyLeadId: string | null) {
@@ -149,6 +145,7 @@ async function runForTenant(tenantId: string, limit: number, onlyLeadId: string 
       hintsCache.set(lead.channel, hints);
     }
     const drafts = await generateDrafts({
+      tenantId,
       brandName,
       lead_text: lead.content,
       channel: lead.channel,
