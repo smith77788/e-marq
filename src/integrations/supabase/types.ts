@@ -7470,6 +7470,26 @@ export type Database = {
         Args: { _tenant_id: string };
         Returns: boolean;
       };
+      import_batch: {
+        Args: {
+          _batch_no: number;
+          _job_id: string;
+          _records: Json;
+          _rejected?: Json;
+          _tenant_id: string;
+        };
+        Returns: Json;
+      };
+      analytics_orders_page: {
+        Args: {
+          _after_at?: string;
+          _after_id?: string;
+          _limit?: number;
+          _since: string;
+          _tenant_id: string;
+        };
+        Returns: Json;
+      };
       review_agent_proposal: {
         Args: { _proposal_id: string; _approve: boolean; _reason?: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];

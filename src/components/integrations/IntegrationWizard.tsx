@@ -57,6 +57,8 @@ import {
   type ParseResult,
 } from "@/lib/integrations/parser";
 import { runImport, type ImportResult } from "@/lib/integrations/importer";
+import { HistoryImport } from "@/components/integrations/HistoryImport";
+import { openFile, type OpenedFile } from "@/lib/ingestion/importFile";
 import { METHOD_LABELS, type IntegrationDef } from "@/lib/integrations/catalog";
 import { MSG } from "@/lib/glossary";
 import { fetchWithTimeout, parseJsonResponse, withTimeout } from "@/lib/async/withTimeout";
@@ -114,6 +116,8 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
   const [domain, setDomain] = useState("");
   const [restUrl, setRestUrl] = useState("");
   const [parsedFile, setParsedFile] = useState<ParseResult | null>(null);
+  const [historyFile, setHistoryFile] = useState<OpenedFile | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
@@ -136,6 +140,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
     setDomain("");
     setRestUrl("");
     setParsedFile(null);
+    setHistoryFile(null);
     setMapping({});
     setResult(null);
     setParseError(null);
@@ -235,6 +240,13 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
   async function handleFile(file: File) {
     try {
       setParseError(null);
+      setParsedFile(null);
+      setHistoryFile(null);
+      if (entityKind !== "products") {
+        setHistoryFile(await openFile(file));
+        setStep(2);
+        return;
+      }
       const parsed = await parseFile(file);
       if (parsed.rows.length === 0) {
         setParseError("Файл порожній або не містить даних. Перевірте формат.");
@@ -329,7 +341,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
   const Icon = integration.icon;
 
   async function runImportNow() {
-    if (!parsedFile || !integration) return;
+    if (!parsedFile || !integration || entityKind !== "products") return;
     const nextValidation = validateImportData(parsedFile.rows, mapping, entityKind);
     setValidation(nextValidation);
     if (!nextValidation.valid) {
@@ -398,7 +410,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
   const canSaveConn = isWebhook || credsFilled;
 
   return (
-    <Dialog open={!!integration} onOpenChange={(o) => !o && (onClose(), reset())}>
+    <Dialog open={!!integration} onOpenChange={(o) => !o && !historyBusy && (onClose(), reset())}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
@@ -470,6 +482,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
                       onValueChange={(v) => {
                         const nextKind = v as EntityKind;
                         setEntityKind(nextKind);
+                        setHistoryFile(null);
                         if (parsedFile) {
                           const nextMapping = autoMap(parsedFile.headers, nextKind);
                           setMapping(nextMapping);
@@ -492,9 +505,12 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
                     accept=".csv,.xlsx,.xls"
                     className="hidden"
                     id="file-upload"
+                    data-testid="import-file"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
-                      if (f) handleFile(f);
+                      // Lets the same file be chosen again after it was fixed
+                      e.target.value = "";
+                      if (f) void handleFile(f);
                     }}
                   />
                   <Button asChild className="gap-2">
@@ -504,7 +520,8 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
                     </label>
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    Підтримуємо CSV (UTF-8 та CP1251), XLSX, XLS. Розмір — до 10 МБ.
+                    Підтримуємо CSV (UTF-8 та CP1251), XLSX, XLS. Товари й Excel: до 10 МБ. Клієнти та
+                    замовлення у CSV: до 500 МБ.
                   </p>
                 </div>
               )}
@@ -664,6 +681,15 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
           )}
 
           {/* ── Крок 2: мапінг колонок (тільки для файлів) ── */}
+          {step === 2 && historyFile && entityKind !== "products" && (
+            <HistoryImport
+              file={historyFile}
+              kind={entityKind}
+              tenantId={tenantId}
+              source={integration.id}
+              onBusyChange={setHistoryBusy}
+            />
+          )}
           {step === 2 && parsedFile && (
             <div className="space-y-4 py-2">
               <Alert>
@@ -866,6 +892,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
         <div className="flex items-center justify-between border-t border-border/40 pt-3">
           <Button
             variant="ghost"
+            disabled={historyBusy}
             onClick={() => {
               if (step === 1) {
                 onClose();
@@ -915,7 +942,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
                 Створити підключення
               </Button>
             )}
-            {step === 2 && (
+            {step === 2 && parsedFile && (
               <Button
                 onClick={runImportNow}
                 disabled={importing || validation?.valid === false}
