@@ -173,6 +173,81 @@ export type Database = {
           },
         ];
       };
+      acquisition_offers: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          deal_type: string;
+          document_md: string;
+          id: string;
+          lawyer_name: string | null;
+          price_cents: number | null;
+          profit_share_pct: number | null;
+          signed_document: string | null;
+          stake_pct: number | null;
+          status: string;
+          status_note: string | null;
+          tenant_id: string;
+          updated_at: string;
+          valid_until: string;
+          valuation_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          deal_type: string;
+          document_md: string;
+          id?: string;
+          lawyer_name?: string | null;
+          price_cents?: number | null;
+          profit_share_pct?: number | null;
+          signed_document?: string | null;
+          stake_pct?: number | null;
+          status?: string;
+          status_note?: string | null;
+          tenant_id: string;
+          updated_at?: string;
+          valid_until: string;
+          valuation_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          deal_type?: string;
+          document_md?: string;
+          id?: string;
+          lawyer_name?: string | null;
+          price_cents?: number | null;
+          profit_share_pct?: number | null;
+          signed_document?: string | null;
+          stake_pct?: number | null;
+          status?: string;
+          status_note?: string | null;
+          tenant_id?: string;
+          updated_at?: string;
+          valid_until?: string;
+          valuation_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "acquisition_offers_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "acquisition_offers_valuation_id_fkey";
+            columns: ["valuation_id"];
+            isOneToOne: false;
+            referencedRelation: "asset_valuations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       action_outcomes: {
         Row: {
           action_id: string | null;
@@ -499,6 +574,7 @@ export type Database = {
         Row: {
           action_type: string;
           agent_type: string;
+          approval_mode: string;
           confidence_score: number;
           created_at: string;
           currency: string;
@@ -527,6 +603,7 @@ export type Database = {
         Insert: {
           action_type: string;
           agent_type: string;
+          approval_mode?: string;
           confidence_score: number;
           created_at?: string;
           currency: string;
@@ -555,6 +632,7 @@ export type Database = {
         Update: {
           action_type?: string;
           agent_type?: string;
+          approval_mode?: string;
           confidence_score?: number;
           created_at?: string;
           currency?: string;
@@ -836,6 +914,106 @@ export type Database = {
           tenant_id?: string;
         };
         Relationships: [];
+      };
+      asset_valuation_consents: {
+        Row: {
+          currency: string;
+          granted_at: string;
+          granted_by: string | null;
+          monthly_ad_spend_cents: number;
+          monthly_fixed_costs_cents: number;
+          net_debt_cents: number;
+          revoked_at: string | null;
+          tenant_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          currency: string;
+          granted_at?: string;
+          granted_by?: string | null;
+          monthly_ad_spend_cents: number;
+          monthly_fixed_costs_cents: number;
+          net_debt_cents?: number;
+          revoked_at?: string | null;
+          tenant_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          currency?: string;
+          granted_at?: string;
+          granted_by?: string | null;
+          monthly_ad_spend_cents?: number;
+          monthly_fixed_costs_cents?: number;
+          net_debt_cents?: number;
+          revoked_at?: string | null;
+          tenant_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asset_valuation_consents_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: true;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      asset_valuations: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          engine_version: string;
+          equity_base_cents: number | null;
+          equity_high_cents: number | null;
+          equity_low_cents: number | null;
+          facts: Json;
+          id: string;
+          is_candidate: boolean;
+          result: Json;
+          status: string;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          engine_version: string;
+          equity_base_cents?: number | null;
+          equity_high_cents?: number | null;
+          equity_low_cents?: number | null;
+          facts: Json;
+          id?: string;
+          is_candidate?: boolean;
+          result: Json;
+          status: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          engine_version?: string;
+          equity_base_cents?: number | null;
+          equity_high_cents?: number | null;
+          equity_low_cents?: number | null;
+          facts?: Json;
+          id?: string;
+          is_candidate?: boolean;
+          result?: Json;
+          status?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asset_valuations_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       audit_log: {
         Row: {
@@ -5999,6 +6177,57 @@ export type Database = {
           },
         ];
       };
+      store_autopilot: {
+        Row: {
+          activated_at: string;
+          activated_by: string | null;
+          daily_limit: number;
+          is_active: boolean;
+          offer_id: string;
+          stop_reason: string | null;
+          stopped_at: string | null;
+          stopped_by_kind: string | null;
+          tenant_id: string;
+        };
+        Insert: {
+          activated_at?: string;
+          activated_by?: string | null;
+          daily_limit?: number;
+          is_active?: boolean;
+          offer_id: string;
+          stop_reason?: string | null;
+          stopped_at?: string | null;
+          stopped_by_kind?: string | null;
+          tenant_id: string;
+        };
+        Update: {
+          activated_at?: string;
+          activated_by?: string | null;
+          daily_limit?: number;
+          is_active?: boolean;
+          offer_id?: string;
+          stop_reason?: string | null;
+          stopped_at?: string | null;
+          stopped_by_kind?: string | null;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "store_autopilot_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: true;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "store_autopilot_offer_id_fkey";
+            columns: ["offer_id"];
+            isOneToOne: false;
+            referencedRelation: "acquisition_offers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       telegram_bot_state: {
         Row: {
           id: number;
@@ -7311,6 +7540,39 @@ export type Database = {
         };
         Returns: Json;
       };
+      activate_store_autopilot: {
+        Args: { _tenant_id: string };
+        Returns: undefined;
+      };
+      advance_acquisition_offer: {
+        Args: { _offer_id: string; _to: string; _note: string };
+        Returns: undefined;
+      };
+      autopilot_approve_proposal: {
+        Args: { _proposal_id: string };
+        Returns: Json;
+      };
+      create_acquisition_offer: {
+        Args: {
+          _valuation_id: string;
+          _deal_type: string;
+          _stake_pct: number | null;
+          _price_cents: number | null;
+          _profit_share_pct: number | null;
+          _document_md: string;
+          _valid_until: string;
+          _created_by: string;
+        };
+        Returns: string;
+      };
+      get_asset_facts: {
+        Args: { _tenant_id: string; _as_of?: string };
+        Returns: Json;
+      };
+      has_valuation_consent: {
+        Args: { _tenant_id: string };
+        Returns: boolean;
+      };
       import_batch: {
         Args: {
           _batch_no: number;
@@ -7356,6 +7618,21 @@ export type Database = {
       get_tenant_payment_settings: {
         Args: { _tenant_id: string };
         Returns: Json;
+      };
+      set_valuation_consent: {
+        Args: {
+          _tenant_id: string;
+          _granted: boolean;
+          _currency?: string;
+          _monthly_fixed_costs_cents?: number;
+          _monthly_ad_spend_cents?: number;
+          _net_debt_cents?: number;
+        };
+        Returns: undefined;
+      };
+      stop_store_autopilot: {
+        Args: { _tenant_id: string; _reason?: string };
+        Returns: undefined;
       };
       update_tenant_payment_settings: {
         Args: {

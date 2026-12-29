@@ -24,6 +24,7 @@ TanStack Start (React 19, Vite, Nitro) on Workers, Supabase (PostgreSQL, Auth, R
 | `src/lib/analytics/` | Pure RFM and product analysis, compact LLM context |
 | `src/lib/integrations/` | Store connectors, integration catalogue |
 | `src/lib/ai-catalog/` | Public catalogue, `llms.txt` and MCP server for outside AI agents. Everything it returns is public: extend the field list in `model.ts` deliberately |
+| `src/lib/acquisitions/` | Store valuation (DCF), term sheet drafts, autopilot labels |
 | `src/lib/acos/` | Older agent runtime. Many `*System.ts` modules have no callers: check before reusing one |
 | `supabase/migrations/`, `supabase/tests/` | Schema, and SQL tests run on a clean database |
 
@@ -53,6 +54,8 @@ PENDING ──review_agent_proposal (owner/admin JWT)──> APPROVED or REJECTE
 APPROVED ──claim_proposal_execution──> EXECUTING ──complete_proposal_execution──> SUCCEEDED | FAILED
 SUCCEEDED ──request_proposal_rollback (owner/admin JWT)──> ROLLING_BACK ──complete_proposal_rollback──> ROLLED_BACK
 ```
+
+Autopilot is the one exception to manual review. After a signed deal the store's owner switches it on (`store_autopilot`), and `autopilot_approve_proposal` approves reversible proposals with `approval_mode = 'autopilot'`. Execute them the same way as after a manual approval. A store is valued only with its owner's consent (`asset_valuation_consents`), which `get_asset_facts` enforces.
 
 A database trigger enforces this for every role, `service_role` included. Call the external API only after `claim_proposal_execution` returned the row, and always finish with `complete_*`, also on error.
 
