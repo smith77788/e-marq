@@ -37,7 +37,12 @@ const fail = (error: string, status: number) => Response.json({ ok: false, error
 
 async function canManage(userId: string, tenantId: string): Promise<boolean> {
   const [roles, membership] = await Promise.all([
-    supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "super_admin").maybeSingle(),
+    supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "super_admin")
+      .maybeSingle(),
     supabaseAdmin
       .from("tenant_memberships")
       .select("role")

@@ -10,6 +10,7 @@ import {
   startCheckout,
   type ChargeResult,
   type CheckoutStart,
+  type PaymentKey,
 } from "./providers.server";
 
 const PAYMENT_COLUMNS =
@@ -41,7 +42,10 @@ export async function createCheckout(input: {
   try {
     started = await startCheckout({
       payment,
-      title: input.kind === "topup" ? `MARQ AI ${input.itemKey.replace("pack_", "")}` : `MARQ ${input.itemKey}`,
+      title:
+        input.kind === "topup"
+          ? `MARQ AI ${input.itemKey.replace("pack_", "")}`
+          : `MARQ ${input.itemKey}`,
       email: input.email,
       baseUrl: input.baseUrl,
     });
@@ -59,7 +63,10 @@ export async function createCheckout(input: {
 }
 
 async function failPayment(paymentId: string, reason: string): Promise<void> {
-  const { error } = await billingDb.rpc("billing_fail_payment", { _payment_id: paymentId, _error: reason });
+  const { error } = await billingDb.rpc("billing_fail_payment", {
+    _payment_id: paymentId,
+    _error: reason,
+  });
   if (error) throw new Error(error.message);
 }
 
@@ -82,6 +89,24 @@ export async function applyResult(payment: PaymentRow, result: ChargeResult): Pr
     if (docs.error) console.error("[billing] documents:", docs.error.message);
     return data;
   }
+  if (result.status === "refunded") {
+    if (!result.full) {
+      await raiseAlert(
+        payment,
+        "partial_refund",
+        "Only a part was refunded; the plan was not changed.",
+      );
+      return "partly_refunded";
+    }
+    const { error } = await billingDb.rpc("billing_refund_payment", {
+      _payment_id: payment.id,
+      _reason: `refunded at ${payment.provider}`,
+    });
+    if (error) throw new Error(error.message);
+    // A payment refunded before we saw it succeed is simply not paid. No effect on others.
+    await failPayment(payment.id, "refunded");
+    return "refunded";
+  }
   if (result.status === "declined") {
     await failPayment(payment.id, result.error);
     return "failed";
@@ -96,15 +121,15 @@ export async function applyResult(payment: PaymentRow, result: ChargeResult): Pr
   return result.status;
 }
 
-export async function findPaymentByOrderId(
+export async function findPayment(
   provider: BillingProvider,
-  orderId: string,
+  key: PaymentKey,
 ): Promise<PaymentRow | null> {
   const { data, error } = await billingDb
     .from("subscription_payments")
     .select(PAYMENT_COLUMNS)
     .eq("provider", provider)
-    .eq("provider_order_id", orderId)
+    .eq(key.column, key.value)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data as PaymentRow | null;
@@ -120,17 +145,17 @@ async function paymentById(id: string): Promise<PaymentRow> {
   return data as PaymentRow;
 }
 
-async function alertUnclear(payment: PaymentRow, error: string): Promise<void> {
-  const { error: dbError } = await billingDb.from("billing_alerts").upsert(
+async function raiseAlert(payment: PaymentRow, kind: string, note: string): Promise<void> {
+  const { error } = await billingDb.from("billing_alerts").upsert(
     {
       tenant_id: payment.tenant_id,
-      kind: "charge_outcome_unknown",
-      dedup_key: `charge_outcome_unknown:${payment.id}`,
-      details: { payment_id: payment.id, provider: payment.provider, error },
+      kind,
+      dedup_key: `${kind}:${payment.id}`,
+      details: { payment_id: payment.id, provider: payment.provider, note },
     },
     { onConflict: "dedup_key", ignoreDuplicates: true },
   );
-  if (dbError) console.error("[billing] alert:", dbError.message);
+  if (error) console.error("[billing] alert:", error.message);
 }
 
 const count = (map: Record<string, number>, key: string) => {
@@ -153,7 +178,8 @@ async function reconcile(summary: Record<string, number>): Promise<void> {
       count(summary, `reconciled_${await applyResult(payment, result)}`);
       // An unfinished checkout is normal; an unexplained card charge is not. It is never
       // charged again automatically, because the first attempt may have taken the money.
-      if (result.status === "unknown" && payment.renewal_key) await alertUnclear(payment, result.error);
+      if (result.status === "unknown" && payment.renewal_key)
+        await raiseAlert(payment, "charge_outcome_unknown", result.error);
     } catch (e) {
       count(summary, "errors");
       console.error("[billing] reconcile", payment.id, e instanceof Error ? e.message : e);

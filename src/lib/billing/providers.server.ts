@@ -7,7 +7,11 @@
  * Stripe    https://docs.stripe.com/payments/checkout/save-during-payment
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { createMonoInvoice, getMonoInvoiceStatus, type MonoInvoiceStatus } from "@/lib/payments/monobank.server";
+import {
+  createMonoInvoice,
+  getMonoInvoiceStatus,
+  type MonoInvoiceStatus,
+} from "@/lib/payments/monobank.server";
 import {
   buildWayForPayForm,
   md5Hmac,
@@ -32,6 +36,8 @@ export type ChargeResult =
     }
   | { status: "declined"; error: string }
   | { status: "pending"; transactionId?: string }
+  /** Money went back to the payer: all of it, or a part that a person has to settle. */
+  | { status: "refunded"; full: boolean }
   | { status: "unknown"; error: string };
 
 export type CheckoutStart = {
@@ -73,6 +79,8 @@ const toCents = (amount: unknown) => Math.round(Number(amount) * 100);
 
 export function monoResult(s: MonoInvoiceStatus): ChargeResult {
   switch (s.status) {
+    case "reversed":
+      return { status: "refunded", full: !s.finalAmount };
     case "success":
       return {
         status: "paid",
@@ -84,7 +92,6 @@ export function monoResult(s: MonoInvoiceStatus): ChargeResult {
       };
     case "failure":
     case "expired":
-    case "reversed":
       return { status: "declined", error: s.failureReason ?? s.status };
     default:
       return { status: "pending", transactionId: s.invoiceId };
@@ -106,7 +113,11 @@ async function monoCharge(r: ClaimedRenewal, baseUrl: string): Promise<ChargeRes
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status >= 500) return { status: "unknown", error: `monobank HTTP ${res.status}` };
-  if (!res.ok) return { status: "declined", error: `monobank HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` };
+  if (!res.ok)
+    return {
+      status: "declined",
+      error: `monobank HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`,
+    };
   const body = (await res.json()) as Partial<MonoInvoiceStatus> & { tdsUrl?: string };
   if (!body.invoiceId) return { status: "unknown", error: "monobank: no invoiceId in the answer" };
   // The status endpoint is the authority on amount and currency.
@@ -121,6 +132,8 @@ export type WayForPayAnswer = Partial<WayForPayCallback> & {
   email?: string;
   phone?: string;
   reason?: string;
+  /** Sum of all refunds; the status check sends it. */
+  refundAmount?: number;
 };
 
 export function wayForPayResult(a: WayForPayAnswer, ip?: string): ChargeResult {
@@ -137,15 +150,26 @@ export function wayForPayResult(a: WayForPayAnswer, ip?: string): ChargeResult {
       };
     case "Declined":
     case "Expired":
+      return {
+        status: "declined",
+        error: `${a.reasonCode ?? ""} ${a.reason ?? a.transactionStatus}`.trim(),
+      };
+    // "Voided" is a hold released before the money was taken.
     case "Voided":
     case "Refunded":
-      return { status: "declined", error: `${a.reasonCode ?? ""} ${a.reason ?? a.transactionStatus}`.trim() };
+      return {
+        status: "refunded",
+        full: a.refundAmount === undefined || toCents(a.refundAmount) >= toCents(a.amount),
+      };
     case "InProcessing":
     case "Pending":
     case "WaitingAuthComplete":
       return { status: "pending" };
     default:
-      return { status: "unknown", error: `wayforpay: ${a.reasonCode ?? "?"} ${a.reason ?? "no status"}` };
+      return {
+        status: "unknown",
+        error: `wayforpay: ${a.reasonCode ?? "?"} ${a.reason ?? "no status"}`,
+      };
   }
 }
 
@@ -159,7 +183,10 @@ async function wayForPayCall(body: Record<string, unknown>): Promise<ChargeResul
   });
   if (!res.ok) return { status: "unknown", error: `wayforpay HTTP ${res.status}` };
   const answer = (await res.json()) as WayForPayAnswer;
-  if (answer.transactionStatus === "Approved" && !verifyWayForPayCallback(secret, answer as WayForPayCallback)) {
+  if (
+    answer.transactionStatus === "Approved" &&
+    !verifyWayForPayCallback(secret, answer as WayForPayCallback)
+  ) {
     return { status: "unknown", error: "wayforpay: bad signature in the answer" };
   }
   return wayForPayResult(answer);
@@ -177,7 +204,9 @@ function wayForPayCharge(r: ClaimedRenewal, baseUrl: string): Promise<ChargeResu
     merchantTransactionSecureType: "NON3DS",
     merchantSignature: md5Hmac(
       secret,
-      [account, domain, r.provider_order_id, orderDate, amount, r.currency, name, 1, amount].join(";"),
+      [account, domain, r.provider_order_id, orderDate, amount, r.currency, name, 1, amount].join(
+        ";",
+      ),
     ),
     orderReference: r.provider_order_id,
     orderDate,
@@ -215,9 +244,15 @@ type StripeSession = {
   client_reference_id: string | null;
   payment_intent: StripePaymentIntent | null;
 };
-type StripeError = { error?: { type?: string; message?: string; payment_intent?: StripePaymentIntent } };
+type StripeError = {
+  error?: { type?: string; message?: string; payment_intent?: StripePaymentIntent };
+};
 
-async function stripeCall<T>(path: string, params?: Record<string, string>, idempotencyKey?: string) {
+async function stripeCall<T>(
+  path: string,
+  params?: Record<string, string>,
+  idempotencyKey?: string,
+) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: params ? "POST" : "GET",
     headers: {
@@ -234,7 +269,8 @@ async function stripeCall<T>(path: string, params?: Record<string, string>, idem
 export function stripeIntentResult(pi: StripePaymentIntent | null): ChargeResult {
   if (!pi) return { status: "pending" };
   if (pi.status === "succeeded") {
-    const method = typeof pi.payment_method === "string" ? { id: pi.payment_method } : pi.payment_method;
+    const method =
+      typeof pi.payment_method === "string" ? { id: pi.payment_method } : pi.payment_method;
     const last4 = method && "card" in method ? method.card?.last4 : undefined;
     return {
       status: "paid",
@@ -270,7 +306,8 @@ async function stripeCharge(r: ClaimedRenewal): Promise<ChargeResult> {
   if (httpStatus >= 500 || httpStatus === 429 || httpStatus === 409) {
     return { status: "unknown", error: `stripe HTTP ${httpStatus}` };
   }
-  if (body.error) return { status: "declined", error: body.error.message ?? body.error.type ?? "stripe error" };
+  if (body.error)
+    return { status: "declined", error: body.error.message ?? body.error.type ?? "stripe error" };
   return stripeIntentResult(body);
 }
 
@@ -289,11 +326,18 @@ async function stripeSessionResult(sessionId: string) {
 }
 
 /** `Stripe-Signature: t=<unix>,v1=<hmac>[,v1=…]` over `${t}.${rawBody}`. */
-export function verifyStripeSignature(rawBody: string, header: string, secret: string, nowSec = Date.now() / 1000) {
+export function verifyStripeSignature(
+  rawBody: string,
+  header: string,
+  secret: string,
+  nowSec = Date.now() / 1000,
+) {
   const parts = header.split(",").map((p) => p.trim().split("=", 2));
   const t = parts.find(([k]) => k === "t")?.[1];
   if (!secret || !t || !(Math.abs(nowSec - Number(t)) <= 300)) return false;
-  const expected = Buffer.from(createHmac("sha256", secret).update(`${t}.${rawBody}`, "utf8").digest("hex"));
+  const expected = Buffer.from(
+    createHmac("sha256", secret).update(`${t}.${rawBody}`, "utf8").digest("hex"),
+  );
   return parts.some(([k, v]) => {
     if (k !== "v1" || !v) return false;
     const got = Buffer.from(v);
@@ -303,7 +347,12 @@ export function verifyStripeSignature(rawBody: string, header: string, secret: s
 
 // ─── Common entry points ────────────────────────────────────────────────────
 
-export async function startCheckout({ payment, title, email, baseUrl }: CheckoutInput): Promise<CheckoutStart> {
+export async function startCheckout({
+  payment,
+  title,
+  email,
+  baseUrl,
+}: CheckoutInput): Promise<CheckoutStart> {
   const back = `${baseUrl}/brand/billing?tenant=${payment.tenant_id}`;
   const callback = `${baseUrl}/api/public/billing/callback/${payment.provider}`;
   const saveCard = payment.kind === "subscription";
@@ -361,7 +410,8 @@ export async function startCheckout({ payment, title, email, baseUrl }: Checkout
     },
     payment.provider_order_id,
   );
-  if (httpStatus !== 200 || !body.url) throw new Error(`stripe: ${body.error?.message ?? httpStatus}`);
+  if (httpStatus !== 200 || !body.url)
+    throw new Error(`stripe: ${body.error?.message ?? httpStatus}`);
   return { url: body.url, externalId: body.id };
 }
 
@@ -390,7 +440,8 @@ export async function lookUpPayment(p: PaymentRow): Promise<ChargeResult> {
         merchantSignature: md5Hmac(secret, `${account};${p.provider_order_id}`),
       });
     }
-    if (!p.provider_transaction_id) return { status: "unknown", error: "no provider id was received" };
+    if (!p.provider_transaction_id)
+      return { status: "unknown", error: "no provider id was received" };
     if (p.provider === "monobank") {
       const s = await getMonoInvoiceStatus(mono(), p.provider_transaction_id);
       return s ? monoResult(s) : { status: "unknown", error: "monobank status is unavailable" };
@@ -401,21 +452,28 @@ export async function lookUpPayment(p: PaymentRow): Promise<ChargeResult> {
     const { httpStatus, body } = await stripeCall<StripePaymentIntent>(
       `payment_intents/${encodeURIComponent(p.provider_transaction_id)}?expand[]=payment_method`,
     );
-    return httpStatus === 200 ? stripeIntentResult(body) : { status: "unknown", error: `stripe HTTP ${httpStatus}` };
+    return httpStatus === 200
+      ? stripeIntentResult(body)
+      : { status: "unknown", error: `stripe HTTP ${httpStatus}` };
   } catch (e) {
     return { status: "unknown", error: message(e) };
   }
 }
 
+/** How a webhook names a payment. Stripe refunds carry only Stripe's own id. */
+export type PaymentKey = { column: "provider_order_id" | "provider_transaction_id"; value: string };
+const byOrder = (value: string | null | undefined): PaymentKey | null =>
+  value ? { column: "provider_order_id", value } : null;
+
 /**
  * Read a webhook and confirm it. Returns null when it cannot be trusted, and
- * `orderId: null` when it is authentic but not about a payment.
+ * `find: null` when it is authentic but not about a payment.
  */
 export async function readWebhook(
   provider: BillingProvider,
   rawBody: string,
   headers: Headers,
-): Promise<{ orderId: string | null; result: (payment: PaymentRow) => ChargeResult } | null> {
+): Promise<{ find: PaymentKey | null; result: (payment: PaymentRow) => ChargeResult } | null> {
   if (!configuredProviders().includes(provider)) return null;
 
   if (provider === "monobank") {
@@ -424,27 +482,48 @@ export async function readWebhook(
     if (!invoiceId) return null;
     const s = await getMonoInvoiceStatus(mono(), invoiceId);
     if (!s) return null;
-    return { orderId: s.reference ?? null, result: () => monoResult(s) };
+    return { find: byOrder(s.reference), result: () => monoResult(s) };
   }
 
   if (provider === "wayforpay") {
     const answer = JSON.parse(rawBody) as WayForPayAnswer;
     const { account, secret } = wfp();
-    if (answer.merchantAccount !== account || !verifyWayForPayCallback(secret, answer as WayForPayCallback)) return null;
+    if (
+      answer.merchantAccount !== account ||
+      !verifyWayForPayCallback(secret, answer as WayForPayCallback)
+    )
+      return null;
     return {
-      orderId: answer.orderReference ?? null,
+      find: byOrder(answer.orderReference),
       result: (p) => wayForPayResult(answer, p.metadata?.ip),
     };
   }
 
-  if (!verifyStripeSignature(rawBody, headers.get("stripe-signature") ?? "", env("STRIPE_WEBHOOK_SECRET"))) return null;
-  const event = JSON.parse(rawBody) as { type?: string; data?: { object?: { id?: string } } };
-  const id = event.data?.object?.id;
-  if (!event.type?.startsWith("checkout.session.") || !id) {
-    return { orderId: null, result: () => ({ status: "pending" }) };
+  if (
+    !verifyStripeSignature(
+      rawBody,
+      headers.get("stripe-signature") ?? "",
+      env("STRIPE_WEBHOOK_SECRET"),
+    )
+  )
+    return null;
+  const event = JSON.parse(rawBody) as {
+    type?: string;
+    data?: { object?: { id?: string; payment_intent?: string | null; refunded?: boolean } };
+  };
+  const object = event.data?.object;
+  if (event.type === "charge.refunded" && object?.payment_intent) {
+    const full = object.refunded === true;
+    return {
+      find: { column: "provider_transaction_id", value: object.payment_intent },
+      result: () => ({ status: "refunded", full }),
+    };
   }
-  const { orderId, result } = await stripeSessionResult(id);
-  return { orderId, result: () => result };
+  if (!event.type?.startsWith("checkout.session.") || !object?.id) {
+    return { find: null, result: () => ({ status: "pending" }) };
+  }
+  const { orderId, result } = await stripeSessionResult(object.id);
+  return { find: byOrder(orderId), result: () => result };
 }
 
 export function wayForPaySecret(): string {

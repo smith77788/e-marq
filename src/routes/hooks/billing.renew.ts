@@ -11,7 +11,10 @@ export const Route = createFileRoute("/hooks/billing/renew")({
         const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
         if (!isCronToken(token)) return Response.json({ error: "unauthorized" }, { status: 401 });
         try {
-          return Response.json({ ok: true, ...(await runRenewals(appBaseUrl(originUrl(request)))) });
+          return Response.json({
+            ok: true,
+            ...(await runRenewals(appBaseUrl(originUrl(request)))),
+          });
         } catch (e) {
           console.error("[billing.renew]", e instanceof Error ? e.message : e);
           return Response.json({ ok: false, error: "renewals_failed" }, { status: 500 });

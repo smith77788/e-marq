@@ -117,6 +117,28 @@ DO $$ BEGIN
   RAISE EXCEPTION 'FAILED: attached a brand of another owner';
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'ok: cannot attach a brand of another owner'; END $$;
 
+-- A real approval through the product's own gate charges the plan
+INSERT INTO public.agent_proposals (id, tenant_id, agent_type, action_type, title, summary, expected_revenue_cents, currency, confidence_score, execution_payload)
+SELECT ('00000000-0000-4000-8000-0000000000' || n)::uuid, t::uuid, 'retention', 'send_message', 't', 's', 1, 'UAH', 0.5, '{}'
+  FROM (VALUES ('c1', '00000000-0000-4000-8000-0000000000b1'), ('c2', '00000000-0000-4000-8000-0000000000b1')) v(n, t);
+CREATE TEMP TABLE before AS SELECT actions_used FROM public.ai_cost_periods p JOIN public.tenant_subscriptions s
+  ON s.tenant_id = p.billing_tenant_id AND s.current_period_start = p.period_start WHERE p.billing_tenant_id = :one;
+SELECT public.review_agent_proposal('00000000-0000-4000-8000-0000000000c1', true);
+SELECT pg_temp.ok(p.actions_used = (SELECT actions_used FROM before) + 1, 'the approve button charges one action')
+  FROM public.ai_cost_periods p JOIN public.tenant_subscriptions s ON s.tenant_id = p.billing_tenant_id AND s.current_period_start = p.period_start
+ WHERE p.billing_tenant_id = :one;
+UPDATE public.tenant_subscriptions SET status = 'expired' WHERE tenant_id = :one;
+DO $$ BEGIN
+  PERFORM public.review_agent_proposal('00000000-0000-4000-8000-0000000000c2', true);
+  RAISE EXCEPTION 'FAILED: approved without a live plan';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'subscription_inactive' THEN RAISE; END IF;
+  RAISE NOTICE 'ok: no approval without a live plan'; END $$;
+SELECT pg_temp.ok(status = 'PENDING', 'a refused approval leaves the proposal waiting') FROM public.agent_proposals WHERE id = '00000000-0000-4000-8000-0000000000c2';
+SELECT public.review_agent_proposal('00000000-0000-4000-8000-0000000000c2', false);
+SELECT pg_temp.ok(count(*) = 1, 'rejecting is free') FROM public.ai_action_charges WHERE idempotency_key LIKE 'proposal:00000000%';
+UPDATE public.tenant_subscriptions SET status = 'active' WHERE tenant_id = :one;
+
 -- Documents
 SELECT pg_temp.ok(public.billing_issue_documents() = 0, 'no documents without seller details');
 INSERT INTO public.billing_seller (legal_name, tax_id, address, iban, signatory) VALUES ('S','1','A','UA1','X');
@@ -154,4 +176,11 @@ DO $$ DECLARE q text; BEGIN
 SELECT pg_temp.ok((SELECT count(*) FROM public.ai_cost_periods) = 0 AND (SELECT count(*) FROM public.plan_ai_policy) = 0, 'owners do not see costs');
 SELECT pg_temp.ok(public.get_tenant_plan_summary(:one) -> 'plan' ->> 'key' = 'scale'
   AND public.get_tenant_plan_summary(:one)::text NOT LIKE '%micro%', 'owner summary works and hides costs');
+SELECT pg_temp.ok(count(*) > 0 AND count(internal_llm_cost_usd) = 0, 'owners see their workspace without its cost') FROM public.workspaces;
+INSERT INTO public.topup_requests (tenant_id, credits, amount_cents) VALUES (:one, 100, 100);
+WITH u AS (UPDATE public.topup_requests SET status = 'paid' RETURNING 1)
+SELECT pg_temp.ok(count(*) = 0, 'an owner cannot mark a request as paid') FROM u;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.role', 'service_role', true), set_config('request.jwt.claims', '{"role":"service_role"}', true);
+SELECT pg_temp.ok(internal_llm_cost_usd > 0, 'the server sees the cost in workspaces') FROM public.workspaces WHERE id = :two;
 ROLLBACK;

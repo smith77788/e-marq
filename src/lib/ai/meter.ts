@@ -3,6 +3,7 @@
  * For each runAiTask call the router calls `authorize` once, `record` for every
  * attempt that used tokens, and `finish` once at the end if the call was allowed.
  */
+import { supabaseAiMeter } from "@/lib/billing/aiMeter.server";
 import type { AiProvider, AiTier } from "./models";
 
 export type AiAuthorizeRequest = {
@@ -52,16 +53,5 @@ export interface AiMeter {
   finish(requestId: string): Promise<void>;
 }
 
-/** Writes usage to the server log and sets no limits. */
-const logMeter: AiMeter = {
-  async authorize({ tier }) {
-    return { allowed: true, tier };
-  },
-  async record(event) {
-    console.info(JSON.stringify({ event: "ai_usage", ...event }));
-  },
-  async finish() {},
-};
-
-/** The billing module replaces this with its database-backed meter. */
-export const activeMeter: AiMeter = logMeter;
+/** Limits and records usage in the billing tables. */
+export const activeMeter: AiMeter = supabaseAiMeter;

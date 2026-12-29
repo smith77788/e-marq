@@ -714,6 +714,27 @@ BEGIN
   RETURN jsonb_build_object('allowed', true, 'duplicate', false);
 END $$;
 
+-- Approving a proposal is an AI action. AFTER the state machine has accepted the approval,
+-- in the same transaction: without a free action the approval itself is rolled back.
+-- Demo workspaces have no quota and approve for free, because nothing real is executed there.
+CREATE OR REPLACE FUNCTION public._agent_proposals_charge_action()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE _r jsonb;
+BEGIN
+  IF (SELECT status::text FROM public.tenants WHERE id = NEW.tenant_id) = 'demo' THEN RETURN NEW; END IF;
+  _r := public.consume_ai_action(NEW.tenant_id, 'proposal:' || NEW.id, 'proposal_approved');
+  IF NOT (_r ->> 'allowed')::boolean THEN
+    RAISE EXCEPTION '%', _r ->> 'reason' USING ERRCODE = 'P0001',
+      HINT = 'Дії тарифу закінчились або тариф не активний. Оновіть тариф чи докупіть AI-дії в розділі «Тариф».';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_agent_proposals_charge_action ON public.agent_proposals;
+CREATE TRIGGER trg_agent_proposals_charge_action
+  AFTER UPDATE OF status ON public.agent_proposals
+  FOR EACH ROW WHEN (OLD.status = 'PENDING' AND NEW.status = 'APPROVED')
+  EXECUTE FUNCTION public._agent_proposals_charge_action();
+
 -- Bonus actions (referrals, goodwill). They add actions but no cost budget.
 CREATE OR REPLACE FUNCTION public.grant_ai_actions(
   p_tenant_id uuid, p_actions integer, p_source text, p_idempotency_key text, p_expires_at timestamptz DEFAULT NULL)
@@ -1197,13 +1218,20 @@ BEGIN
 END $$;
 
 SELECT cron.schedule('billing-lifecycle-hourly', '3 * * * *', $$SELECT public.billing_lifecycle_tick();$$);
--- <CRON_SECRET> is replaced like in the other HTTP jobs (admin_repair_cron_auth).
-SELECT cron.schedule('billing-renewals-hourly', '13 * * * *', $$
-  SELECT net.http_post(
+-- The secret stays in Vault (marq_cron_secret, same as the integration health monitor):
+-- the text of a cron job is readable by every database user with access to the cron schema.
+CREATE OR REPLACE FUNCTION public.trigger_billing_renewals()
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE _secret text;
+BEGIN
+  SELECT decrypted_secret INTO _secret FROM vault.decrypted_secrets WHERE name = 'marq_cron_secret' LIMIT 1;
+  IF _secret IS NULL THEN RAISE EXCEPTION 'vault secret marq_cron_secret is not set'; END IF;
+  PERFORM net.http_post(
     url := 'https://e-marq.lovable.app/hooks/billing/renew',
-    headers := '{"Content-Type":"application/json","Authorization":"Bearer <CRON_SECRET>"}'::jsonb,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || _secret),
     body := '{}'::jsonb, timeout_milliseconds := 60000);
-$$);
+END $$;
+SELECT cron.schedule('billing-renewals-hourly', '13 * * * *', $$SELECT public.trigger_billing_renewals();$$);
 
 -- ─── 7. Owner-facing summary ────────────────────────────────────────────────
 -- Same shape as before plus 'ai', 'billing' and 'subscription' fields. No cost figures.
@@ -1283,9 +1311,32 @@ BEGIN
       'outbound_messages_count', public.get_current_usage(_tenant_id, 'outbound_messages_count')));
 END $$;
 
+-- Model spend of the current period in USD. NULL for everyone but MARQ's own staff and
+-- the server: next to the plan price it would show a shop owner the platform margin.
+CREATE OR REPLACE FUNCTION public.workspace_llm_cost_usd(_tenant_id uuid)
+RETURNS numeric LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE WHEN public.is_super_admin() OR auth.role() = 'service_role' THEN coalesce((
+    SELECT sum(e.cost_micro_usd) FROM public.ai_usage_events e
+      JOIN public.tenant_subscriptions s ON s.tenant_id = public.billing_root(_tenant_id)
+     WHERE e.tenant_id = _tenant_id AND e.period_start = s.current_period_start), 0) / 1000000.0 END
+$$;
+CREATE OR REPLACE VIEW public.workspaces WITH (security_invoker = true) AS
+  SELECT id, slug, name, status, owner_user_id, created_at, updated_at,
+         public.workspace_llm_cost_usd(id) AS internal_llm_cost_usd
+    FROM public.tenants;
+
 -- ─── 8. Privileges ──────────────────────────────────────────────────────────
 -- Functions are executable by everyone unless revoked. add_balance and
 -- consume_ai_credits were open too: anyone could grant credits to any brand.
+
+-- Any member could mark a manual top-up request as paid. Confirming money is MARQ's job.
+DROP POLICY IF EXISTS "topup_requests update by member" ON public.topup_requests;
+DROP POLICY IF EXISTS "topup_requests update by admin" ON public.topup_requests;
+CREATE POLICY "topup_requests update by admin" ON public.topup_requests FOR UPDATE TO authenticated
+  USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
+DROP POLICY IF EXISTS "topup_requests insert" ON public.topup_requests;
+CREATE POLICY "topup_requests insert" ON public.topup_requests FOR INSERT TO authenticated
+  WITH CHECK (public.is_super_admin() OR (public.is_tenant_member(tenant_id) AND status = 'new' AND handled_by IS NULL));
 
 DO $$
 DECLARE _f regprocedure;
@@ -1294,14 +1345,14 @@ BEGIN
     'ai_authorize','ai_record','ai_release','ai_limits','billing_root','billing_notify_owner',
     'billing_create_payment','billing_complete_payment','billing_fail_payment','billing_refund_payment',
     'billing_claim_renewals','ai_action_source','ai_quota_refusal','ai_count_action','ai_lock_period',
-    'consume_ai_action','grant_ai_actions',
+    'consume_ai_action','grant_ai_actions','_agent_proposals_charge_action','trigger_billing_renewals',
     'billing_issue_documents','billing_lifecycle_tick','add_balance','consume_ai_credits','increment_usage',
     'owner_topup_ai_credits') LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', _f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', _f);
   END LOOP;
   FOR _f IN SELECT p.oid::regprocedure FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN (
-    'start_trial','set_brand_payer','schedule_plan_change','set_subscription_cancellation') LOOP
+    'workspace_llm_cost_usd','start_trial','set_brand_payer','schedule_plan_change','set_subscription_cancellation') LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', _f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', _f);
   END LOOP;

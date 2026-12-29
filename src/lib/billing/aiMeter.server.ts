@@ -5,47 +5,8 @@
  *
  * Costs are integer micro-USD.
  */
+import type { AiMeter } from "@/lib/ai/meter";
 import { billingDb } from "./db.server";
-
-export type AiTier = "fast" | "flagship";
-
-export interface AiAuthorizeRequest {
-  requestId: string;
-  tenantId: string;
-  task: string;
-  agent: string | null;
-  tier: AiTier;
-  /** true: nobody is waiting, so the call may be moved to a cheaper model. */
-  background: boolean;
-  /** Worst case for the whole request, fallback attempts included. */
-  estimatedCostMicroUsd: { fast: number; flagship: number };
-}
-
-export type AiAuthorization = { allowed: true; tier: AiTier } | { allowed: false; reason: string };
-
-export interface AiUsageRecord {
-  requestId: string;
-  attempt: number;
-  tenantId: string;
-  task: string;
-  agent: string | null;
-  tier: AiTier;
-  provider: string;
-  model: string;
-  inputTokens: number;
-  cachedInputTokens: number;
-  outputTokens: number;
-  costMicroUsd: number;
-  estimated: boolean;
-  latencyMs: number;
-  status: "ok" | "error" | "invalid_output" | "refused";
-}
-
-export interface AiMeter {
-  authorize(req: AiAuthorizeRequest): Promise<AiAuthorization>;
-  record(ev: AiUsageRecord): Promise<void>;
-  finish(requestId: string): Promise<void>;
-}
 
 const RECORD_TRIES = 3;
 

@@ -94,6 +94,7 @@ import { Route as HooksEnginesReorderRouteImport } from './routes/hooks/engines.
 import { Route as HooksEnginesDispatchRouteImport } from './routes/hooks/engines.dispatch'
 import { Route as HooksEnginesAbandonedCartAllRouteImport } from './routes/hooks/engines.abandoned-cart-all'
 import { Route as HooksEnginesAbandonedCartRouteImport } from './routes/hooks/engines.abandoned-cart'
+import { Route as HooksBillingRenewRouteImport } from './routes/hooks/billing.renew'
 import { Route as HooksAgentsWinbackRoiRouteImport } from './routes/hooks/agents.winback-roi'
 import { Route as HooksAgentsWebProspectorRouteImport } from './routes/hooks/agents.web-prospector'
 import { Route as HooksAgentsVipConciergeRouteImport } from './routes/hooks/agents.vip-concierge'
@@ -203,8 +204,6 @@ import { Route as HooksActionsApplyRouteImport } from './routes/hooks/actions.ap
 import { Route as ApiTelegramStatusRouteImport } from './routes/api/telegram.status'
 import { Route as ApiSystemDeploymentRouteImport } from './routes/api/system.deployment'
 import { Route as ApiSystemBackupRouteImport } from './routes/api/system.backup'
-import { Route as ApiSubscriptionInitRouteImport } from './routes/api/subscription.init'
-import { Route as ApiSubscriptionCallbackRouteImport } from './routes/api/subscription.callback'
 import { Route as ApiSiteBuilderBuildRouteImport } from './routes/api/site-builder.build'
 import { Route as ApiShippingOptionsRouteImport } from './routes/api/shipping.options'
 import { Route as ApiSeoAnalyzeRouteImport } from './routes/api/seo.analyze'
@@ -254,6 +253,7 @@ import { Route as ApiCustomersSupportRouteImport } from './routes/api/customers.
 import { Route as ApiCheckoutOptimizeRouteImport } from './routes/api/checkout.optimize'
 import { Route as ApiCartOptimizeRouteImport } from './routes/api/cart.optimize'
 import { Route as ApiBillingOptimizeRouteImport } from './routes/api/billing.optimize'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing.checkout'
 import { Route as ApiAutomationsIdRouteImport } from './routes/api/automations.$id'
 import { Route as ApiAuditTrailRouteImport } from './routes/api/audit.trail'
 import { Route as ApiAnalyticsSummaryRouteImport } from './routes/api/analytics.summary'
@@ -329,6 +329,7 @@ import { Route as ApiPublicMarqInsightsRouteImport } from './routes/api/public/m
 import { Route as ApiPublicMarqEventsRouteImport } from './routes/api/public/marq.events'
 import { Route as ApiPublicEmailUnsubscribeRouteImport } from './routes/api/public/email.unsubscribe'
 import { Route as ApiPublicEmailResendWebhookRouteImport } from './routes/api/public/email.resend-webhook'
+import { Route as ApiPublicBillingReturnRouteImport } from './routes/api/public/billing.return'
 import { Route as ApiOrdersOrderIdTransitionRouteImport } from './routes/api/orders.$orderId.transition'
 import { Route as ApiOrdersOrderIdTelegramMessageRouteImport } from './routes/api/orders.$orderId.telegram-message'
 import { Route as ApiIntegrationsVerifyProviderRouteImport } from './routes/api/integrations.verify.$provider'
@@ -338,6 +339,7 @@ import { Route as AuthenticatedAdminTenantsTenantIdRouteImport } from './routes/
 import { Route as AuthenticatedAdminDntradeHealthTenantIdRouteImport } from './routes/_authenticated/admin.dntrade-health.$tenantId'
 import { Route as AuthenticatedAdminAgentsAgentIdRouteImport } from './routes/_authenticated/admin.agents.$agentId'
 import { Route as ApiPublicIntegrationsInboundProviderRouteImport } from './routes/api/public/integrations.inbound.$provider'
+import { Route as ApiPublicBillingCallbackProviderRouteImport } from './routes/api/public/billing.callback.$provider'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -774,6 +776,11 @@ const HooksEnginesAbandonedCartRoute =
     path: '/hooks/engines/abandoned-cart',
     getParentRoute: () => rootRouteImport,
   } as any)
+const HooksBillingRenewRoute = HooksBillingRenewRouteImport.update({
+  id: '/hooks/billing/renew',
+  path: '/hooks/billing/renew',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HooksAgentsWinbackRoiRoute = HooksAgentsWinbackRoiRouteImport.update({
   id: '/hooks/agents/winback-roi',
   path: '/hooks/agents/winback-roi',
@@ -1385,16 +1392,6 @@ const ApiSystemBackupRoute = ApiSystemBackupRouteImport.update({
   path: '/api/system/backup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSubscriptionInitRoute = ApiSubscriptionInitRouteImport.update({
-  id: '/api/subscription/init',
-  path: '/api/subscription/init',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSubscriptionCallbackRoute = ApiSubscriptionCallbackRouteImport.update({
-  id: '/api/subscription/callback',
-  path: '/api/subscription/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiSiteBuilderBuildRoute = ApiSiteBuilderBuildRouteImport.update({
   id: '/api/site-builder/build',
   path: '/api/site-builder/build',
@@ -1640,6 +1637,11 @@ const ApiCartOptimizeRoute = ApiCartOptimizeRouteImport.update({
 const ApiBillingOptimizeRoute = ApiBillingOptimizeRouteImport.update({
   id: '/api/billing/optimize',
   path: '/api/billing/optimize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAutomationsIdRoute = ApiAutomationsIdRouteImport.update({
@@ -2063,6 +2065,11 @@ const ApiPublicEmailResendWebhookRoute =
     path: '/api/public/email/resend-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicBillingReturnRoute = ApiPublicBillingReturnRouteImport.update({
+  id: '/api/public/billing/return',
+  path: '/api/public/billing/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersOrderIdTransitionRoute =
   ApiOrdersOrderIdTransitionRouteImport.update({
     id: '/api/orders/$orderId/transition',
@@ -2115,6 +2122,12 @@ const ApiPublicIntegrationsInboundProviderRoute =
   ApiPublicIntegrationsInboundProviderRouteImport.update({
     id: '/api/public/integrations/inbound/$provider',
     path: '/api/public/integrations/inbound/$provider',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicBillingCallbackProviderRoute =
+  ApiPublicBillingCallbackProviderRouteImport.update({
+    id: '/api/public/billing/callback/$provider',
+    path: '/api/public/billing/callback/$provider',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -2227,6 +2240,7 @@ export interface FileRoutesByFullPath {
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
   '/api/cart/optimize': typeof ApiCartOptimizeRoute
   '/api/checkout/optimize': typeof ApiCheckoutOptimizeRoute
@@ -2276,8 +2290,6 @@ export interface FileRoutesByFullPath {
   '/api/seo/analyze': typeof ApiSeoAnalyzeRoute
   '/api/shipping/options': typeof ApiShippingOptionsRoute
   '/api/site-builder/build': typeof ApiSiteBuilderBuildRoute
-  '/api/subscription/callback': typeof ApiSubscriptionCallbackRoute
-  '/api/subscription/init': typeof ApiSubscriptionInitRoute
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
@@ -2387,6 +2399,7 @@ export interface FileRoutesByFullPath {
   '/hooks/agents/vip-concierge': typeof HooksAgentsVipConciergeRoute
   '/hooks/agents/web-prospector': typeof HooksAgentsWebProspectorRoute
   '/hooks/agents/winback-roi': typeof HooksAgentsWinbackRoiRoute
+  '/hooks/billing/renew': typeof HooksBillingRenewRoute
   '/hooks/engines/abandoned-cart': typeof HooksEnginesAbandonedCartRoute
   '/hooks/engines/abandoned-cart-all': typeof HooksEnginesAbandonedCartAllRoute
   '/hooks/engines/dispatch': typeof HooksEnginesDispatchRoute
@@ -2423,6 +2436,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
   '/api/orders/$orderId/transition': typeof ApiOrdersOrderIdTransitionRoute
+  '/api/public/billing/return': typeof ApiPublicBillingReturnRoute
   '/api/public/email/resend-webhook': typeof ApiPublicEmailResendWebhookRoute
   '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/marq/events': typeof ApiPublicMarqEventsRoute
@@ -2446,6 +2460,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/public/billing/callback/$provider': typeof ApiPublicBillingCallbackProviderRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRoutesByTo {
@@ -2556,6 +2571,7 @@ export interface FileRoutesByTo {
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
   '/api/cart/optimize': typeof ApiCartOptimizeRoute
   '/api/checkout/optimize': typeof ApiCheckoutOptimizeRoute
@@ -2605,8 +2621,6 @@ export interface FileRoutesByTo {
   '/api/seo/analyze': typeof ApiSeoAnalyzeRoute
   '/api/shipping/options': typeof ApiShippingOptionsRoute
   '/api/site-builder/build': typeof ApiSiteBuilderBuildRoute
-  '/api/subscription/callback': typeof ApiSubscriptionCallbackRoute
-  '/api/subscription/init': typeof ApiSubscriptionInitRoute
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
@@ -2716,6 +2730,7 @@ export interface FileRoutesByTo {
   '/hooks/agents/vip-concierge': typeof HooksAgentsVipConciergeRoute
   '/hooks/agents/web-prospector': typeof HooksAgentsWebProspectorRoute
   '/hooks/agents/winback-roi': typeof HooksAgentsWinbackRoiRoute
+  '/hooks/billing/renew': typeof HooksBillingRenewRoute
   '/hooks/engines/abandoned-cart': typeof HooksEnginesAbandonedCartRoute
   '/hooks/engines/abandoned-cart-all': typeof HooksEnginesAbandonedCartAllRoute
   '/hooks/engines/dispatch': typeof HooksEnginesDispatchRoute
@@ -2752,6 +2767,7 @@ export interface FileRoutesByTo {
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
   '/api/orders/$orderId/transition': typeof ApiOrdersOrderIdTransitionRoute
+  '/api/public/billing/return': typeof ApiPublicBillingReturnRoute
   '/api/public/email/resend-webhook': typeof ApiPublicEmailResendWebhookRoute
   '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/marq/events': typeof ApiPublicMarqEventsRoute
@@ -2775,6 +2791,7 @@ export interface FileRoutesByTo {
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/public/billing/callback/$provider': typeof ApiPublicBillingCallbackProviderRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRoutesById {
@@ -2888,6 +2905,7 @@ export interface FileRoutesById {
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
   '/api/cart/optimize': typeof ApiCartOptimizeRoute
   '/api/checkout/optimize': typeof ApiCheckoutOptimizeRoute
@@ -2937,8 +2955,6 @@ export interface FileRoutesById {
   '/api/seo/analyze': typeof ApiSeoAnalyzeRoute
   '/api/shipping/options': typeof ApiShippingOptionsRoute
   '/api/site-builder/build': typeof ApiSiteBuilderBuildRoute
-  '/api/subscription/callback': typeof ApiSubscriptionCallbackRoute
-  '/api/subscription/init': typeof ApiSubscriptionInitRoute
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
@@ -3048,6 +3064,7 @@ export interface FileRoutesById {
   '/hooks/agents/vip-concierge': typeof HooksAgentsVipConciergeRoute
   '/hooks/agents/web-prospector': typeof HooksAgentsWebProspectorRoute
   '/hooks/agents/winback-roi': typeof HooksAgentsWinbackRoiRoute
+  '/hooks/billing/renew': typeof HooksBillingRenewRoute
   '/hooks/engines/abandoned-cart': typeof HooksEnginesAbandonedCartRoute
   '/hooks/engines/abandoned-cart-all': typeof HooksEnginesAbandonedCartAllRoute
   '/hooks/engines/dispatch': typeof HooksEnginesDispatchRoute
@@ -3084,6 +3101,7 @@ export interface FileRoutesById {
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
   '/api/orders/$orderId/transition': typeof ApiOrdersOrderIdTransitionRoute
+  '/api/public/billing/return': typeof ApiPublicBillingReturnRoute
   '/api/public/email/resend-webhook': typeof ApiPublicEmailResendWebhookRoute
   '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/marq/events': typeof ApiPublicMarqEventsRoute
@@ -3107,6 +3125,7 @@ export interface FileRoutesById {
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/_authenticated/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/public/billing/callback/$provider': typeof ApiPublicBillingCallbackProviderRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRouteTypes {
@@ -3220,6 +3239,7 @@ export interface FileRouteTypes {
     | '/api/analytics/summary'
     | '/api/audit/trail'
     | '/api/automations/$id'
+    | '/api/billing/checkout'
     | '/api/billing/optimize'
     | '/api/cart/optimize'
     | '/api/checkout/optimize'
@@ -3269,8 +3289,6 @@ export interface FileRouteTypes {
     | '/api/seo/analyze'
     | '/api/shipping/options'
     | '/api/site-builder/build'
-    | '/api/subscription/callback'
-    | '/api/subscription/init'
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
@@ -3380,6 +3398,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/vip-concierge'
     | '/hooks/agents/web-prospector'
     | '/hooks/agents/winback-roi'
+    | '/hooks/billing/renew'
     | '/hooks/engines/abandoned-cart'
     | '/hooks/engines/abandoned-cart-all'
     | '/hooks/engines/dispatch'
@@ -3416,6 +3435,7 @@ export interface FileRouteTypes {
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
     | '/api/orders/$orderId/transition'
+    | '/api/public/billing/return'
     | '/api/public/email/resend-webhook'
     | '/api/public/email/unsubscribe'
     | '/api/public/marq/events'
@@ -3439,6 +3459,7 @@ export interface FileRouteTypes {
     | '/s/$slug/orders/$orderId'
     | '/s/$slug/products/$productId'
     | '/admin/agents/'
+    | '/api/public/billing/callback/$provider'
     | '/api/public/integrations/inbound/$provider'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -3549,6 +3570,7 @@ export interface FileRouteTypes {
     | '/api/analytics/summary'
     | '/api/audit/trail'
     | '/api/automations/$id'
+    | '/api/billing/checkout'
     | '/api/billing/optimize'
     | '/api/cart/optimize'
     | '/api/checkout/optimize'
@@ -3598,8 +3620,6 @@ export interface FileRouteTypes {
     | '/api/seo/analyze'
     | '/api/shipping/options'
     | '/api/site-builder/build'
-    | '/api/subscription/callback'
-    | '/api/subscription/init'
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
@@ -3709,6 +3729,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/vip-concierge'
     | '/hooks/agents/web-prospector'
     | '/hooks/agents/winback-roi'
+    | '/hooks/billing/renew'
     | '/hooks/engines/abandoned-cart'
     | '/hooks/engines/abandoned-cart-all'
     | '/hooks/engines/dispatch'
@@ -3745,6 +3766,7 @@ export interface FileRouteTypes {
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
     | '/api/orders/$orderId/transition'
+    | '/api/public/billing/return'
     | '/api/public/email/resend-webhook'
     | '/api/public/email/unsubscribe'
     | '/api/public/marq/events'
@@ -3768,6 +3790,7 @@ export interface FileRouteTypes {
     | '/s/$slug/orders/$orderId'
     | '/s/$slug/products/$productId'
     | '/admin/agents'
+    | '/api/public/billing/callback/$provider'
     | '/api/public/integrations/inbound/$provider'
   id:
     | '__root__'
@@ -3880,6 +3903,7 @@ export interface FileRouteTypes {
     | '/api/analytics/summary'
     | '/api/audit/trail'
     | '/api/automations/$id'
+    | '/api/billing/checkout'
     | '/api/billing/optimize'
     | '/api/cart/optimize'
     | '/api/checkout/optimize'
@@ -3929,8 +3953,6 @@ export interface FileRouteTypes {
     | '/api/seo/analyze'
     | '/api/shipping/options'
     | '/api/site-builder/build'
-    | '/api/subscription/callback'
-    | '/api/subscription/init'
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
@@ -4040,6 +4062,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/vip-concierge'
     | '/hooks/agents/web-prospector'
     | '/hooks/agents/winback-roi'
+    | '/hooks/billing/renew'
     | '/hooks/engines/abandoned-cart'
     | '/hooks/engines/abandoned-cart-all'
     | '/hooks/engines/dispatch'
@@ -4076,6 +4099,7 @@ export interface FileRouteTypes {
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
     | '/api/orders/$orderId/transition'
+    | '/api/public/billing/return'
     | '/api/public/email/resend-webhook'
     | '/api/public/email/unsubscribe'
     | '/api/public/marq/events'
@@ -4099,6 +4123,7 @@ export interface FileRouteTypes {
     | '/s/$slug/orders/$orderId'
     | '/s/$slug/products/$productId'
     | '/_authenticated/admin/agents/'
+    | '/api/public/billing/callback/$provider'
     | '/api/public/integrations/inbound/$provider'
   fileRoutesById: FileRoutesById
 }
@@ -4171,6 +4196,7 @@ export interface RootRouteChildren {
   ApiAnalyticsSmartRoute: typeof ApiAnalyticsSmartRoute
   ApiAnalyticsSummaryRoute: typeof ApiAnalyticsSummaryRoute
   ApiAuditTrailRoute: typeof ApiAuditTrailRoute
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
   ApiBillingOptimizeRoute: typeof ApiBillingOptimizeRoute
   ApiCartOptimizeRoute: typeof ApiCartOptimizeRoute
   ApiCheckoutOptimizeRoute: typeof ApiCheckoutOptimizeRoute
@@ -4213,8 +4239,6 @@ export interface RootRouteChildren {
   ApiSeoAnalyzeRoute: typeof ApiSeoAnalyzeRoute
   ApiShippingOptionsRoute: typeof ApiShippingOptionsRoute
   ApiSiteBuilderBuildRoute: typeof ApiSiteBuilderBuildRoute
-  ApiSubscriptionCallbackRoute: typeof ApiSubscriptionCallbackRoute
-  ApiSubscriptionInitRoute: typeof ApiSubscriptionInitRoute
   ApiSystemBackupRoute: typeof ApiSystemBackupRoute
   ApiSystemDeploymentRoute: typeof ApiSystemDeploymentRoute
   ApiTelegramStatusRoute: typeof ApiTelegramStatusRoute
@@ -4324,6 +4348,7 @@ export interface RootRouteChildren {
   HooksAgentsVipConciergeRoute: typeof HooksAgentsVipConciergeRoute
   HooksAgentsWebProspectorRoute: typeof HooksAgentsWebProspectorRoute
   HooksAgentsWinbackRoiRoute: typeof HooksAgentsWinbackRoiRoute
+  HooksBillingRenewRoute: typeof HooksBillingRenewRoute
   HooksEnginesAbandonedCartRoute: typeof HooksEnginesAbandonedCartRoute
   HooksEnginesAbandonedCartAllRoute: typeof HooksEnginesAbandonedCartAllRoute
   HooksEnginesDispatchRoute: typeof HooksEnginesDispatchRoute
@@ -4345,6 +4370,7 @@ export interface RootRouteChildren {
   ApiDataIndexRoute: typeof ApiDataIndexRoute
   ApiOrdersOrderIdTelegramMessageRoute: typeof ApiOrdersOrderIdTelegramMessageRoute
   ApiOrdersOrderIdTransitionRoute: typeof ApiOrdersOrderIdTransitionRoute
+  ApiPublicBillingReturnRoute: typeof ApiPublicBillingReturnRoute
   ApiPublicEmailResendWebhookRoute: typeof ApiPublicEmailResendWebhookRoute
   ApiPublicEmailUnsubscribeRoute: typeof ApiPublicEmailUnsubscribeRoute
   ApiPublicMarqEventsRoute: typeof ApiPublicMarqEventsRoute
@@ -4364,6 +4390,7 @@ export interface RootRouteChildren {
   ApiTelegramUserSendCodeRoute: typeof ApiTelegramUserSendCodeRoute
   ApiTelegramUserSignInRoute: typeof ApiTelegramUserSignInRoute
   ApiTelegramUserStatusRoute: typeof ApiTelegramUserStatusRoute
+  ApiPublicBillingCallbackProviderRoute: typeof ApiPublicBillingCallbackProviderRoute
   ApiPublicIntegrationsInboundProviderRoute: typeof ApiPublicIntegrationsInboundProviderRoute
 }
 
@@ -4962,6 +4989,13 @@ declare module '@tanstack/react-router' {
       path: '/hooks/engines/abandoned-cart'
       fullPath: '/hooks/engines/abandoned-cart'
       preLoaderRoute: typeof HooksEnginesAbandonedCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hooks/billing/renew': {
+      id: '/hooks/billing/renew'
+      path: '/hooks/billing/renew'
+      fullPath: '/hooks/billing/renew'
+      preLoaderRoute: typeof HooksBillingRenewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hooks/agents/winback-roi': {
@@ -5727,20 +5761,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSystemBackupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/subscription/init': {
-      id: '/api/subscription/init'
-      path: '/api/subscription/init'
-      fullPath: '/api/subscription/init'
-      preLoaderRoute: typeof ApiSubscriptionInitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/subscription/callback': {
-      id: '/api/subscription/callback'
-      path: '/api/subscription/callback'
-      fullPath: '/api/subscription/callback'
-      preLoaderRoute: typeof ApiSubscriptionCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/site-builder/build': {
       id: '/api/site-builder/build'
       path: '/api/site-builder/build'
@@ -6082,6 +6102,13 @@ declare module '@tanstack/react-router' {
       path: '/api/billing/optimize'
       fullPath: '/api/billing/optimize'
       preLoaderRoute: typeof ApiBillingOptimizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/automations/$id': {
@@ -6609,6 +6636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailResendWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/billing/return': {
+      id: '/api/public/billing/return'
+      path: '/api/public/billing/return'
+      fullPath: '/api/public/billing/return'
+      preLoaderRoute: typeof ApiPublicBillingReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orders/$orderId/transition': {
       id: '/api/orders/$orderId/transition'
       path: '/api/orders/$orderId/transition'
@@ -6670,6 +6704,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/integrations/inbound/$provider'
       fullPath: '/api/public/integrations/inbound/$provider'
       preLoaderRoute: typeof ApiPublicIntegrationsInboundProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/billing/callback/$provider': {
+      id: '/api/public/billing/callback/$provider'
+      path: '/api/public/billing/callback/$provider'
+      fullPath: '/api/public/billing/callback/$provider'
+      preLoaderRoute: typeof ApiPublicBillingCallbackProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -6995,6 +7036,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAnalyticsSmartRoute: ApiAnalyticsSmartRoute,
   ApiAnalyticsSummaryRoute: ApiAnalyticsSummaryRoute,
   ApiAuditTrailRoute: ApiAuditTrailRoute,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
   ApiBillingOptimizeRoute: ApiBillingOptimizeRoute,
   ApiCartOptimizeRoute: ApiCartOptimizeRoute,
   ApiCheckoutOptimizeRoute: ApiCheckoutOptimizeRoute,
@@ -7037,8 +7079,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSeoAnalyzeRoute: ApiSeoAnalyzeRoute,
   ApiShippingOptionsRoute: ApiShippingOptionsRoute,
   ApiSiteBuilderBuildRoute: ApiSiteBuilderBuildRoute,
-  ApiSubscriptionCallbackRoute: ApiSubscriptionCallbackRoute,
-  ApiSubscriptionInitRoute: ApiSubscriptionInitRoute,
   ApiSystemBackupRoute: ApiSystemBackupRoute,
   ApiSystemDeploymentRoute: ApiSystemDeploymentRoute,
   ApiTelegramStatusRoute: ApiTelegramStatusRoute,
@@ -7152,6 +7192,7 @@ const rootRouteChildren: RootRouteChildren = {
   HooksAgentsVipConciergeRoute: HooksAgentsVipConciergeRoute,
   HooksAgentsWebProspectorRoute: HooksAgentsWebProspectorRoute,
   HooksAgentsWinbackRoiRoute: HooksAgentsWinbackRoiRoute,
+  HooksBillingRenewRoute: HooksBillingRenewRoute,
   HooksEnginesAbandonedCartRoute: HooksEnginesAbandonedCartRoute,
   HooksEnginesAbandonedCartAllRoute: HooksEnginesAbandonedCartAllRoute,
   HooksEnginesDispatchRoute: HooksEnginesDispatchRoute,
@@ -7176,6 +7217,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDataIndexRoute: ApiDataIndexRoute,
   ApiOrdersOrderIdTelegramMessageRoute: ApiOrdersOrderIdTelegramMessageRoute,
   ApiOrdersOrderIdTransitionRoute: ApiOrdersOrderIdTransitionRoute,
+  ApiPublicBillingReturnRoute: ApiPublicBillingReturnRoute,
   ApiPublicEmailResendWebhookRoute: ApiPublicEmailResendWebhookRoute,
   ApiPublicEmailUnsubscribeRoute: ApiPublicEmailUnsubscribeRoute,
   ApiPublicMarqEventsRoute: ApiPublicMarqEventsRoute,
@@ -7197,6 +7239,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTelegramUserSendCodeRoute: ApiTelegramUserSendCodeRoute,
   ApiTelegramUserSignInRoute: ApiTelegramUserSignInRoute,
   ApiTelegramUserStatusRoute: ApiTelegramUserStatusRoute,
+  ApiPublicBillingCallbackProviderRoute: ApiPublicBillingCallbackProviderRoute,
   ApiPublicIntegrationsInboundProviderRoute:
     ApiPublicIntegrationsInboundProviderRoute,
 }

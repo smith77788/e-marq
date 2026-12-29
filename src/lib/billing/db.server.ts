@@ -48,7 +48,12 @@ export type BillingDatabase = {
   public: {
     Tables: {
       subscription_payments: Table<PaymentRow>;
-      billing_payment_methods: Table<{ tenant_id: string; provider: BillingProvider; token: string; payer: Payer }>;
+      billing_payment_methods: Table<{
+        tenant_id: string;
+        provider: BillingProvider;
+        token: string;
+        payer: Payer;
+      }>;
       billing_alerts: Table<{
         tenant_id: string | null;
         kind: string;
@@ -109,6 +114,7 @@ export type BillingDatabase = {
         "completed" | "already_completed" | "amount_mismatch"
       >;
       billing_fail_payment: Fn<{ _payment_id: string; _error: string }, undefined>;
+      billing_refund_payment: Fn<{ _payment_id: string; _reason: string }, undefined>;
       billing_claim_renewals: Fn<{ _limit: number }, ClaimedRenewal[]>;
       billing_issue_documents: Fn<Record<string, never>, number>;
     };

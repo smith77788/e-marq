@@ -72,6 +72,8 @@ export type MonoInvoiceStatus = {
   invoiceId: string;
   status: "created" | "processing" | "hold" | "success" | "failure" | "reversed" | "expired";
   amount: number;
+  /** What is left after refunds. */
+  finalAmount?: number;
   ccy: number;
   reference?: string;
   destination?: string;
