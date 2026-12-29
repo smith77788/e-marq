@@ -10,6 +10,7 @@ import {
   redactSecrets,
 } from "./errors";
 import { evaluate, type EvaluateInput, type JobFact } from "./evaluate";
+import { readSyncReply } from "./heal.server";
 import { getPlaybook } from "./playbook";
 import { missingWebhookFields } from "./webhookErrors.server";
 
@@ -140,6 +141,20 @@ describe("missingWebhookFields", () => {
     expect(missingWebhookFields("generic", "orders", { name: "x" })).toEqual([
       "total_cents/total/amount",
     ]);
+  });
+});
+
+describe("readSyncReply", () => {
+  it.each([
+    [200, { ok: true, imported: 3, failed: 0 }, null, false],
+    [200, { ok: true, done: false, imported: 3 }, null, true],
+    [409, { code: "busy" }, null, true],
+    [409, { error: "Вимкнено" }, "Вимкнено", false],
+    [200, { ok: true, done: true, imported: 0, updated: 5, failed: 1 }, null, false],
+    [200, { ok: true, imported: 0, failed: 2 }, "2 рядків з помилками", false],
+    [502, null, "помилка 502", false],
+  ])("%s %j", (status, body, failure, inBackground) => {
+    expect(readSyncReply(status, body)).toEqual({ failure, inBackground });
   });
 });
 

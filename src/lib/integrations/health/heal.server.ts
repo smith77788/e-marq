@@ -7,6 +7,7 @@
  *
  * Усе це лише читає дані магазину: нічого не змінює на боці Shopify чи CRM.
  */
+import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import type { EntityKind } from "@/lib/integrations/parser";
@@ -23,6 +24,14 @@ import { getPlaybook } from "./playbook";
 import { getIntegration } from "@/lib/integrations/catalog";
 
 const SYNC_TIMEOUT_MS = 90_000;
+const SyncReplySchema = z.object({
+  error: z.string().optional(),
+  code: z.string().optional(),
+  done: z.boolean().optional(),
+  imported: z.number().optional(),
+  updated: z.number().optional(),
+  failed: z.number().optional(),
+});
 const ENTITIES = ["products", "customers", "orders"] as const;
 
 export type HealResult = {
@@ -109,13 +118,22 @@ export async function healIncident(input: {
     if (jobErr) throw new HealError(jobErr.message, 500);
   }
 
-  const failure = await runSync(input, integ, scope.entities);
-  await logAction(input, incident.id, scope, failure === null, failure ?? "Імпорт виконано");
+  const { failure, inBackground } = await runSync(input, integ, scope.entities);
+  await logAction(
+    input,
+    incident.id,
+    scope,
+    failure === null,
+    failure ?? (inBackground ? "Імпорт запущено" : "Імпорт виконано"),
+  );
   if (failure !== null)
     return reply("still_failing", `Звʼязок є, але імпорт не вдався: ${failure}`);
 
   await resolveIncidents([incident.id]);
-  return reply("fixed", "Звʼязок працює, дані оновлено.");
+  return reply(
+    "fixed",
+    inBackground ? "Звʼязок працює, імпорт триває у фоні." : "Звʼязок працює, дані оновлено.",
+  );
 }
 
 /** Поки звʼязку не було, застаріли всі типи даних, тому оновлюємо все, що джерело вміє. */
@@ -132,12 +150,32 @@ function entitiesToSync(integ: IntegrationRow, broken: string[]): EntityKind[] {
   );
 }
 
-/** Повертає null, якщо все імпортовано, інакше текст помилки. */
+type SyncOutcome = {
+  /** null, якщо помилки немає. */
+  failure: string | null;
+  /** Імпорт великий або вже виконується: його завершить фоновий процес. */
+  inBackground: boolean;
+};
+
+/** Відповідь маршруту синхронізації → що сказати власнику. */
+export function readSyncReply(status: number, json: unknown): SyncOutcome {
+  const body = SyncReplySchema.catch({}).parse(json);
+  if (status === 409 && body.code === "busy") return { failure: null, inBackground: true };
+  if (status < 200 || status >= 300) {
+    return { failure: body.error ?? `помилка ${status}`, inBackground: false };
+  }
+  const saved = (body.imported ?? 0) + (body.updated ?? 0);
+  if ((body.failed ?? 0) > 0 && saved === 0) {
+    return { failure: `${body.failed} рядків з помилками`, inBackground: false };
+  }
+  return { failure: null, inBackground: body.done === false };
+}
+
 async function runSync(
   input: { tenantId: string; userToken: string; origin: string },
   integ: IntegrationRow,
   entities: string[],
-): Promise<string | null> {
+): Promise<SyncOutcome> {
   const dntrade = integ.provider === "dntrade";
   const kinds = entitiesToSync(integ, entities);
   const requests = dntrade
@@ -147,6 +185,7 @@ async function runSync(
         body: { tenantId: input.tenantId, entityKind },
       }));
 
+  let inBackground = false;
   for (const req of requests) {
     try {
       const res = await fetch(input.origin + req.path, {
@@ -158,20 +197,18 @@ async function runSync(
         body: JSON.stringify(req.body),
         signal: AbortSignal.timeout(SYNC_TIMEOUT_MS),
       });
-      const json = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        imported?: number;
-        failed?: number;
-      };
-      if (!res.ok) return json.error ?? `помилка ${res.status}`;
-      if ((json.failed ?? 0) > 0 && !json.imported) return `${json.failed} рядків з помилками`;
+      const outcome = readSyncReply(res.status, await res.json().catch(() => null));
+      if (outcome.failure !== null) return outcome;
+      inBackground ||= outcome.inBackground;
     } catch (err) {
-      return err instanceof Error && err.name === "TimeoutError"
-        ? "магазин відповідає надто довго"
-        : "не вдалося запустити імпорт";
+      const failure =
+        err instanceof Error && err.name === "TimeoutError"
+          ? "магазин відповідає надто довго"
+          : "не вдалося запустити імпорт";
+      return { failure, inBackground: false };
     }
   }
-  return null;
+  return { failure: null, inBackground };
 }
 
 async function logAction(
