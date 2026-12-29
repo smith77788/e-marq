@@ -12,11 +12,10 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { authorizeAgentRequest, jsonError, jsonOk } from "@/lib/acos/agentRuntime";
 import { dispatchTenantOutbound, pickChannelForCustomer } from "@/lib/acos/channels";
 
-import { LOVABLE_AI_URL, DEFAULT_AI_MODEL, isLovableAiEnabled } from "@/lib/acos/aiKillswitch";
-
-const MODEL = DEFAULT_AI_MODEL;
+import { aiChat, isAnyAiEnabled } from "@/lib/acos/aiGateway";
 
 async function aiOffer(opts: {
+  tenantId: string;
   brandName: string;
   firstName: string;
   daysSince: number;
@@ -28,30 +27,18 @@ async function aiOffer(opts: {
       ? `Want me to set aside a ${opts.favoriteProduct} for you?`
       : "Anything you'd like me to put on hold for you?"
   }`;
-  // AI killswitch: за замовчуванням вимкнено → одразу детермінований шаблон.
-  if (!isLovableAiEnabled()) return fallback;
-  const apiKey = process.env.LOVABLE_API_KEY!;
+  // Без ключів AI-провайдерів → одразу детермінований шаблон.
+  if (!isAnyAiEnabled()) return fallback;
   const sys = `You write SHORT winback messages for D2C brand "${opts.brandName}". Tone: warm, friendly, never desperate. 1-2 short sentences. Never mention "discount". Never claim to be AI.`;
   const user = `Customer "${opts.firstName}" hasn't ordered in ${opts.daysSince} days. Lifetime: $${(opts.totalSpent / 100).toFixed(0)}.${opts.favoriteProduct ? ` Favorite: ${opts.favoriteProduct}.` : ""} Write a personal nudge.`;
-  try {
-    const res = await fetch(LOVABLE_AI_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: "system", content: sys },
-          { role: "user", content: user },
-        ],
-        temperature: 0.7,
-      }),
-    });
-    if (!res.ok) return fallback;
-    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    return json.choices?.[0]?.message?.content?.trim() ?? fallback;
-  } catch {
-    return fallback;
-  }
+  const result = await aiChat({
+    tenantId: opts.tenantId,
+    task: "brand_copywriting",
+    agent: "winback_one",
+    system: sys,
+    user,
+  });
+  return result.content ?? fallback;
 }
 
 export const Route = createFileRoute("/hooks/engines/winback-one")({
@@ -116,6 +103,7 @@ export const Route = createFileRoute("/hooks/engines/winback-one")({
         const firstName = (customer.name ?? "").split(" ")[0] || "there";
 
         const text = await aiOffer({
+          tenantId: body.tenant_id,
           brandName: tenantCfg?.brand_name ?? "Brand",
           firstName,
           daysSince,
