@@ -79,6 +79,7 @@ const PAGES_OWNER: StaticEntry[] = [
   { label: "Команда", hint: "/brand/team", to: "/brand/team", icon: Users },
   { label: "Налаштування магазину", hint: "/brand/settings", to: "/brand/settings", icon: Compass },
   { label: "Тарифний план", hint: "/brand/billing", to: "/brand/billing", icon: Compass },
+  { label: "Партнерський кабінет", hint: "/partner", to: "/partner", icon: Compass },
   { label: "Профіль", hint: "/profile", to: "/profile", icon: Compass },
   { label: "Журнал запитів", hint: "/brand/ingest-logs", to: "/brand/ingest-logs", icon: Compass },
 ];
@@ -96,6 +97,7 @@ const PAGES_ADMIN: StaticEntry[] = [
   { label: "Права адмінів", hint: "/admin/permissions", to: "/admin/permissions", icon: Compass },
   { label: "Каталог тарифів", hint: "/admin/plans", to: "/admin/plans", icon: Compass },
   { label: "Заявки на оплату", hint: "/admin/topup-requests", to: "/admin/topup-requests", icon: Compass },
+  { label: "Партнери і виплати", hint: "/admin/partners", to: "/admin/partners", icon: Compass },
   // AI-Агенти (адмін)
   { label: "Команди системи", hint: "/admin/commands", to: "/admin/commands", icon: Compass },
   { label: "Рішення агентів (адмін)", hint: "/admin/decisions", to: "/admin/decisions", icon: Compass },

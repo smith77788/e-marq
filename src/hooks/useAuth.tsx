@@ -87,11 +87,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       void supabase.auth
         .getSession()
-        .then(({ data }) => {
+        .then(async ({ data }) => {
           setSession(data.session);
           setUser(data.session?.user ?? null);
           if (data.session?.user) {
-            void checkSuperAdmin(data.session.user.id);
+            // `loading` must cover the role too: admin pages redirect to /brand
+            // as soon as loading ends and the role is not known yet.
+            await checkSuperAdmin(data.session.user.id);
           }
         })
         .catch((err) => {

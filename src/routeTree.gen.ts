@@ -28,6 +28,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TrackSplatRouteImport } from './routes/track.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
 import { Route as HooksIngestRouteImport } from './routes/hooks/ingest'
 import { Route as HandbookDntradeWebhookRouteImport } from './routes/handbook.dntrade-webhook'
@@ -64,6 +65,7 @@ import { Route as ApiDocsRouteImport } from './routes/api/docs'
 import { Route as ApiAutomationsRouteImport } from './routes/api/automations'
 import { Route as ApiAbTestingRouteImport } from './routes/api/ab-testing'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedPartnerRouteImport } from './routes/_authenticated/partner'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
@@ -271,6 +273,7 @@ import { Route as ApiAiAskRouteImport } from './routes/api/ai.ask'
 import { Route as ApiAdminSecretsRouteImport } from './routes/api/admin.secrets'
 import { Route as ApiAccessLogsRouteImport } from './routes/api/access.logs'
 import { Route as AuthenticatedInviteTokenRouteImport } from './routes/_authenticated/invite.$token'
+import { Route as AuthenticatedConnectCodeRouteImport } from './routes/_authenticated/connect.$code'
 import { Route as AuthenticatedBrandTeamRouteImport } from './routes/_authenticated/brand.team'
 import { Route as AuthenticatedBrandSiteBuilderRouteImport } from './routes/_authenticated/brand.site-builder'
 import { Route as AuthenticatedBrandSettingsRouteImport } from './routes/_authenticated/brand.settings'
@@ -297,6 +300,7 @@ import { Route as AuthenticatedAdminTenantsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminSelfHealRouteImport } from './routes/_authenticated/admin.self-heal'
 import { Route as AuthenticatedAdminPlansRouteImport } from './routes/_authenticated/admin.plans'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
+import { Route as AuthenticatedAdminPartnersRouteImport } from './routes/_authenticated/admin.partners'
 import { Route as AuthenticatedAdminOverviewRouteImport } from './routes/_authenticated/admin.overview'
 import { Route as AuthenticatedAdminOutcomesRouteImport } from './routes/_authenticated/admin.outcomes'
 import { Route as AuthenticatedAdminLeadRadarRouteImport } from './routes/_authenticated/admin.lead-radar'
@@ -431,6 +435,11 @@ const TrackSplatRoute = TrackSplatRouteImport.update({
 const SSlugRoute = SSlugRouteImport.update({
   id: '/s/$slug',
   path: '/s/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MSlugRoute = MSlugRouteImport.update({
@@ -611,6 +620,11 @@ const ApiAbTestingRoute = ApiAbTestingRouteImport.update({
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPartnerRoute = AuthenticatedPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
@@ -1730,6 +1744,12 @@ const AuthenticatedInviteTokenRoute =
     path: '/invite/$token',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedConnectCodeRoute =
+  AuthenticatedConnectCodeRouteImport.update({
+    id: '/connect/$code',
+    path: '/connect/$code',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedBrandTeamRoute = AuthenticatedBrandTeamRouteImport.update({
   id: '/brand/team',
   path: '/brand/team',
@@ -1878,6 +1898,12 @@ const AuthenticatedAdminPermissionsRoute =
   AuthenticatedAdminPermissionsRouteImport.update({
     id: '/admin/permissions',
     path: '/admin/permissions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAdminPartnersRoute =
+  AuthenticatedAdminPartnersRouteImport.update({
+    id: '/admin/partners',
+    path: '/admin/partners',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAdminOverviewRoute =
@@ -2137,6 +2163,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/partner': typeof AuthenticatedPartnerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
@@ -2173,6 +2200,7 @@ export interface FileRoutesByFullPath {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -2184,6 +2212,7 @@ export interface FileRoutesByFullPath {
   '/admin/lead-radar': typeof AuthenticatedAdminLeadRadarRoute
   '/admin/outcomes': typeof AuthenticatedAdminOutcomesRoute
   '/admin/overview': typeof AuthenticatedAdminOverviewRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/self-heal': typeof AuthenticatedAdminSelfHealRoute
@@ -2210,6 +2239,7 @@ export interface FileRoutesByFullPath {
   '/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
   '/brand/team': typeof AuthenticatedBrandTeamRoute
+  '/connect/$code': typeof AuthenticatedConnectCodeRoute
   '/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
@@ -2467,6 +2497,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/partner': typeof AuthenticatedPartnerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
@@ -2503,6 +2534,7 @@ export interface FileRoutesByTo {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/r/$code': typeof RCodeRoute
   '/track/$': typeof TrackSplatRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/commands': typeof AuthenticatedAdminCommandsRoute
@@ -2513,6 +2545,7 @@ export interface FileRoutesByTo {
   '/admin/lead-radar': typeof AuthenticatedAdminLeadRadarRoute
   '/admin/outcomes': typeof AuthenticatedAdminOutcomesRoute
   '/admin/overview': typeof AuthenticatedAdminOverviewRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/admin/self-heal': typeof AuthenticatedAdminSelfHealRoute
@@ -2539,6 +2572,7 @@ export interface FileRoutesByTo {
   '/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
   '/brand/team': typeof AuthenticatedBrandTeamRoute
+  '/connect/$code': typeof AuthenticatedConnectCodeRoute
   '/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
@@ -2798,6 +2832,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/partner': typeof AuthenticatedPartnerRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
@@ -2834,6 +2869,7 @@ export interface FileRoutesById {
   '/handbook/dntrade-webhook': typeof HandbookDntradeWebhookRoute
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
   '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
@@ -2845,6 +2881,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/lead-radar': typeof AuthenticatedAdminLeadRadarRoute
   '/_authenticated/admin/outcomes': typeof AuthenticatedAdminOutcomesRoute
   '/_authenticated/admin/overview': typeof AuthenticatedAdminOverviewRoute
+  '/_authenticated/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/plans': typeof AuthenticatedAdminPlansRoute
   '/_authenticated/admin/self-heal': typeof AuthenticatedAdminSelfHealRoute
@@ -2871,6 +2908,7 @@ export interface FileRoutesById {
   '/_authenticated/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/_authenticated/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
   '/_authenticated/brand/team': typeof AuthenticatedBrandTeamRoute
+  '/_authenticated/connect/$code': typeof AuthenticatedConnectCodeRoute
   '/_authenticated/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
@@ -3130,6 +3168,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/dashboard'
     | '/onboarding'
+    | '/partner'
     | '/profile'
     | '/api/ab-testing'
     | '/api/automations'
@@ -3166,6 +3205,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/r/$code'
     | '/s/$slug'
     | '/track/$'
     | '/admin/audit-log'
@@ -3177,6 +3217,7 @@ export interface FileRouteTypes {
     | '/admin/lead-radar'
     | '/admin/outcomes'
     | '/admin/overview'
+    | '/admin/partners'
     | '/admin/permissions'
     | '/admin/plans'
     | '/admin/self-heal'
@@ -3203,6 +3244,7 @@ export interface FileRouteTypes {
     | '/brand/settings'
     | '/brand/site-builder'
     | '/brand/team'
+    | '/connect/$code'
     | '/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
@@ -3460,6 +3502,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/dashboard'
     | '/onboarding'
+    | '/partner'
     | '/profile'
     | '/api/ab-testing'
     | '/api/automations'
@@ -3496,6 +3539,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/r/$code'
     | '/track/$'
     | '/admin/audit-log'
     | '/admin/commands'
@@ -3506,6 +3550,7 @@ export interface FileRouteTypes {
     | '/admin/lead-radar'
     | '/admin/outcomes'
     | '/admin/overview'
+    | '/admin/partners'
     | '/admin/permissions'
     | '/admin/plans'
     | '/admin/self-heal'
@@ -3532,6 +3577,7 @@ export interface FileRouteTypes {
     | '/brand/settings'
     | '/brand/site-builder'
     | '/brand/team'
+    | '/connect/$code'
     | '/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
@@ -3790,6 +3836,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/_authenticated/partner'
     | '/_authenticated/profile'
     | '/api/ab-testing'
     | '/api/automations'
@@ -3826,6 +3873,7 @@ export interface FileRouteTypes {
     | '/handbook/dntrade-webhook'
     | '/hooks/ingest'
     | '/m/$slug'
+    | '/r/$code'
     | '/s/$slug'
     | '/track/$'
     | '/_authenticated/admin/audit-log'
@@ -3837,6 +3885,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/lead-radar'
     | '/_authenticated/admin/outcomes'
     | '/_authenticated/admin/overview'
+    | '/_authenticated/admin/partners'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/plans'
     | '/_authenticated/admin/self-heal'
@@ -3863,6 +3912,7 @@ export interface FileRouteTypes {
     | '/_authenticated/brand/settings'
     | '/_authenticated/brand/site-builder'
     | '/_authenticated/brand/team'
+    | '/_authenticated/connect/$code'
     | '/_authenticated/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
@@ -4154,6 +4204,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   HooksIngestRoute: typeof HooksIngestRoute
   MSlugRoute: typeof MSlugRoute
+  RCodeRoute: typeof RCodeRoute
   SSlugRoute: typeof SSlugRouteWithChildren
   TrackSplatRoute: typeof TrackSplatRoute
   ApiAccessLogsRoute: typeof ApiAccessLogsRoute
@@ -4502,6 +4553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/m/$slug': {
       id: '/m/$slug'
       path: '/m/$slug'
@@ -4752,6 +4810,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/partner': {
+      id: '/_authenticated/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AuthenticatedPartnerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/onboarding': {
@@ -6203,6 +6268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInviteTokenRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/connect/$code': {
+      id: '/_authenticated/connect/$code'
+      path: '/connect/$code'
+      fullPath: '/connect/$code'
+      preLoaderRoute: typeof AuthenticatedConnectCodeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/brand/team': {
       id: '/_authenticated/brand/team'
       path: '/brand/team'
@@ -6383,6 +6455,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/permissions'
       fullPath: '/admin/permissions'
       preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/partners': {
+      id: '/_authenticated/admin/partners'
+      path: '/admin/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AuthenticatedAdminPartnersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/overview': {
@@ -6723,6 +6802,7 @@ const AuthenticatedBrandProductsRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedPartnerRoute: typeof AuthenticatedPartnerRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedAdminAuditLogRoute: typeof AuthenticatedAdminAuditLogRoute
   AuthenticatedAdminCommandsRoute: typeof AuthenticatedAdminCommandsRoute
@@ -6733,6 +6813,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminLeadRadarRoute: typeof AuthenticatedAdminLeadRadarRoute
   AuthenticatedAdminOutcomesRoute: typeof AuthenticatedAdminOutcomesRoute
   AuthenticatedAdminOverviewRoute: typeof AuthenticatedAdminOverviewRoute
+  AuthenticatedAdminPartnersRoute: typeof AuthenticatedAdminPartnersRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlansRoute: typeof AuthenticatedAdminPlansRoute
   AuthenticatedAdminSelfHealRoute: typeof AuthenticatedAdminSelfHealRoute
@@ -6759,6 +6840,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBrandSettingsRoute: typeof AuthenticatedBrandSettingsRoute
   AuthenticatedBrandSiteBuilderRoute: typeof AuthenticatedBrandSiteBuilderRoute
   AuthenticatedBrandTeamRoute: typeof AuthenticatedBrandTeamRoute
+  AuthenticatedConnectCodeRoute: typeof AuthenticatedConnectCodeRoute
   AuthenticatedInviteTokenRoute: typeof AuthenticatedInviteTokenRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedBrandIndexRoute: typeof AuthenticatedBrandIndexRoute
@@ -6769,6 +6851,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedPartnerRoute: AuthenticatedPartnerRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedAdminAuditLogRoute: AuthenticatedAdminAuditLogRoute,
   AuthenticatedAdminCommandsRoute: AuthenticatedAdminCommandsRoute,
@@ -6780,6 +6863,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminLeadRadarRoute: AuthenticatedAdminLeadRadarRoute,
   AuthenticatedAdminOutcomesRoute: AuthenticatedAdminOutcomesRoute,
   AuthenticatedAdminOverviewRoute: AuthenticatedAdminOverviewRoute,
+  AuthenticatedAdminPartnersRoute: AuthenticatedAdminPartnersRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminPlansRoute: AuthenticatedAdminPlansRoute,
   AuthenticatedAdminSelfHealRoute: AuthenticatedAdminSelfHealRoute,
@@ -6806,6 +6890,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedBrandSettingsRoute: AuthenticatedBrandSettingsRoute,
   AuthenticatedBrandSiteBuilderRoute: AuthenticatedBrandSiteBuilderRoute,
   AuthenticatedBrandTeamRoute: AuthenticatedBrandTeamRoute,
+  AuthenticatedConnectCodeRoute: AuthenticatedConnectCodeRoute,
   AuthenticatedInviteTokenRoute: AuthenticatedInviteTokenRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedBrandIndexRoute: AuthenticatedBrandIndexRoute,
@@ -6978,6 +7063,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   HooksIngestRoute: HooksIngestRoute,
   MSlugRoute: MSlugRoute,
+  RCodeRoute: RCodeRoute,
   SSlugRoute: SSlugRouteWithChildren,
   TrackSplatRoute: TrackSplatRoute,
   ApiAccessLogsRoute: ApiAccessLogsRoute,

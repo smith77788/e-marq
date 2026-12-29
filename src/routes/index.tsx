@@ -7,6 +7,10 @@ import {
   CheckCircle2,
   Crown,
   Database,
+  Handshake,
+  Percent,
+  Store,
+  Wallet,
   Sparkles,
   TrendingUp,
   Users,
@@ -109,6 +113,12 @@ function Index() {
     { icon: Database, title: t("home.why.memTitle"), desc: t("home.why.memDesc") },
     { icon: Users, title: t("home.why.queueTitle"), desc: t("home.why.queueDesc") },
     { icon: CheckCircle2, title: t("home.why.shopTitle"), desc: t("home.why.shopDesc") },
+  ];
+
+  const partner = [
+    { icon: Store, title: t("home.partner.s1Title"), desc: t("home.partner.s1Desc") },
+    { icon: Percent, title: t("home.partner.s2Title"), desc: t("home.partner.s2Desc") },
+    { icon: Wallet, title: t("home.partner.s3Title"), desc: t("home.partner.s3Desc") },
   ];
 
   return (
@@ -234,6 +244,39 @@ function Index() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Partners */}
+      <section id="partners" className="border-t border-border bg-muted/30">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              {t("home.partner.eyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {t("home.partner.title")}
+            </h2>
+            <p className="mt-4 text-base text-muted-foreground">{t("home.partner.body")}</p>
+          </div>
+          <div className="mt-10 grid gap-8 sm:grid-cols-3">
+            {partner.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title}>
+                  <Icon className="h-5 w-5 text-primary" />
+                  <h3 className="mt-3 text-base font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+          <Button asChild size="lg" className="mt-10">
+            <Link to="/signup" search={{ next: "partner" }}>
+              <Handshake className="mr-2 h-4 w-4" />
+              {t("home.partner.cta")}
+            </Link>
+          </Button>
         </div>
       </section>
 

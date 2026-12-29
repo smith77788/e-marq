@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
+import { PartnerAccessCard } from "@/components/partner/PartnerAccessCard";
 import { useTenantContext } from "@/hooks/useTenantContext";
 
 type Search = { tenant?: string };
@@ -114,6 +115,7 @@ function TeamPage() {
       <InviteCreator tenantId={tenantId} brandName={brandName} tenantSlug={tenantSlug} />
       <PendingInvitations tenantId={tenantId} brandName={brandName} />
       <ActiveMembers tenantId={tenantId} />
+      <PartnerAccessCard tenantId={tenantId} isOwner={tenant?.membership_role === "owner"} />
     </div>
   );
 }
