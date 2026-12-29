@@ -41,6 +41,7 @@ function findMentionedProduct(reply: string, catalogue: ProductLite[]): ProductL
 }
 
 async function aiReply(opts: {
+  tenantId: string;
   brandName: string;
   storefrontBase: string | null;
   customerName: string | null;
@@ -94,12 +95,14 @@ async function aiReply(opts: {
   ];
 
   const result = await aiMultiTurn({
+    tenantId: opts.tenantId,
+    task: "short_reply",
+    agent: "sales_bot",
     system: sys,
     messages: opts.history.slice(-8).map((h) => ({
       role: h.direction === "inbound" ? "user" : "assistant",
       content: h.body,
     })),
-    temperature: 0.4,
   });
   let out = result.content;
   if (!out) return null;
@@ -225,6 +228,7 @@ export async function runSalesBotForTenant(
       .limit(1);
 
     const reply = await aiReply({
+      tenantId,
       brandName,
       storefrontBase,
       customerName: customer?.name ?? null,

@@ -54,6 +54,7 @@ import { Route as ApiLeadsRouteImport } from './routes/api/leads'
 import { Route as ApiJobsRouteImport } from './routes/api/jobs'
 import { Route as ApiIntegrationsRouteImport } from './routes/api/integrations'
 import { Route as ApiInsightsRouteImport } from './routes/api/insights'
+import { Route as ApiIngestionRouteImport } from './routes/api/ingestion'
 import { Route as ApiIncidentsRouteImport } from './routes/api/incidents'
 import { Route as ApiImportRouteImport } from './routes/api/import'
 import { Route as ApiExportRouteImport } from './routes/api/export'
@@ -560,6 +561,11 @@ const ApiIntegrationsRoute = ApiIntegrationsRouteImport.update({
 const ApiInsightsRoute = ApiInsightsRouteImport.update({
   id: '/api/insights',
   path: '/api/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIngestionRoute = ApiIngestionRouteImport.update({
+  id: '/api/ingestion',
+  path: '/api/ingestion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiIncidentsRoute = ApiIncidentsRouteImport.update({
@@ -2140,6 +2146,7 @@ export interface FileRoutesByFullPath {
   '/api/export': typeof ApiExportRoute
   '/api/import': typeof ApiImportRoute
   '/api/incidents': typeof ApiIncidentsRoute
+  '/api/ingestion': typeof ApiIngestionRoute
   '/api/insights': typeof ApiInsightsRoute
   '/api/integrations': typeof ApiIntegrationsRouteWithChildren
   '/api/jobs': typeof ApiJobsRoute
@@ -2469,6 +2476,7 @@ export interface FileRoutesByTo {
   '/api/export': typeof ApiExportRoute
   '/api/import': typeof ApiImportRoute
   '/api/incidents': typeof ApiIncidentsRoute
+  '/api/ingestion': typeof ApiIngestionRoute
   '/api/insights': typeof ApiInsightsRoute
   '/api/integrations': typeof ApiIntegrationsRouteWithChildren
   '/api/jobs': typeof ApiJobsRoute
@@ -2799,6 +2807,7 @@ export interface FileRoutesById {
   '/api/export': typeof ApiExportRoute
   '/api/import': typeof ApiImportRoute
   '/api/incidents': typeof ApiIncidentsRoute
+  '/api/ingestion': typeof ApiIngestionRoute
   '/api/insights': typeof ApiInsightsRoute
   '/api/integrations': typeof ApiIntegrationsRouteWithChildren
   '/api/jobs': typeof ApiJobsRoute
@@ -3130,6 +3139,7 @@ export interface FileRouteTypes {
     | '/api/export'
     | '/api/import'
     | '/api/incidents'
+    | '/api/ingestion'
     | '/api/insights'
     | '/api/integrations'
     | '/api/jobs'
@@ -3459,6 +3469,7 @@ export interface FileRouteTypes {
     | '/api/export'
     | '/api/import'
     | '/api/incidents'
+    | '/api/ingestion'
     | '/api/insights'
     | '/api/integrations'
     | '/api/jobs'
@@ -3788,6 +3799,7 @@ export interface FileRouteTypes {
     | '/api/export'
     | '/api/import'
     | '/api/incidents'
+    | '/api/ingestion'
     | '/api/insights'
     | '/api/integrations'
     | '/api/jobs'
@@ -4116,6 +4128,7 @@ export interface RootRouteChildren {
   ApiExportRoute: typeof ApiExportRoute
   ApiImportRoute: typeof ApiImportRoute
   ApiIncidentsRoute: typeof ApiIncidentsRoute
+  ApiIngestionRoute: typeof ApiIngestionRoute
   ApiInsightsRoute: typeof ApiInsightsRoute
   ApiIntegrationsRoute: typeof ApiIntegrationsRouteWithChildren
   ApiJobsRoute: typeof ApiJobsRoute
@@ -4669,6 +4682,13 @@ declare module '@tanstack/react-router' {
       path: '/api/insights'
       fullPath: '/api/insights'
       preLoaderRoute: typeof ApiInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ingestion': {
+      id: '/api/ingestion'
+      path: '/api/ingestion'
+      fullPath: '/api/ingestion'
+      preLoaderRoute: typeof ApiIngestionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/incidents': {
@@ -6932,6 +6952,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiExportRoute: ApiExportRoute,
   ApiImportRoute: ApiImportRoute,
   ApiIncidentsRoute: ApiIncidentsRoute,
+  ApiIngestionRoute: ApiIngestionRoute,
   ApiInsightsRoute: ApiInsightsRoute,
   ApiIntegrationsRoute: ApiIntegrationsRouteWithChildren,
   ApiJobsRoute: ApiJobsRoute,

@@ -8,7 +8,14 @@
  * 4. Customer Segmentation — сегментація клієнтів
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { aiChat, isAnyAiEnabled } from "./aiGateway";
+import { z } from "zod";
+import { runAiTask } from "@/lib/ai/router";
+import { isAnyAiEnabled } from "./aiGateway";
+
+const churnSchema = z.object({
+  probability: z.number().min(0).max(1),
+  factors: z.array(z.string()),
+});
 
 /**
  * Прогноз відтоку клієнтів за допомогою AI.
@@ -62,25 +69,24 @@ export async function predictChurnWithAI(
     // For borderline cases, ask AI (up to BATCH_AI_LIMIT calls per batch)
     if (isAnyAiEnabled() && score >= 25 && score <= 65 && aiCallsUsed < BATCH_AI_LIMIT) {
       aiCallsUsed++;
-      const result = await aiChat({
-        system: `You are a churn prediction model. Output ONLY valid JSON: {"probability": 0.0-1.0, "factors": ["string"]}. No other text.`,
+      const result = await runAiTask({
+        tenantId,
+        task: "basic_scoring",
+        agent: "churn_prediction",
+        schema: churnSchema,
+        system: `You are a churn prediction model. Return the probability from 0 to 1 that the customer will not buy again, and the factors behind it in Ukrainian.`,
         user: `Orders: ${c.total_orders}\nSpent: ${c.total_spent_cents / 100} UAH\nDays since last order: ${daysSinceLastOrder}\nHeuristic score: ${score}/100`,
-        temperature: 0.1,
       });
-
-      try {
-        const parsed = JSON.parse(result.content ?? "{}") as { probability?: number; factors?: string[] };
+      if (result.ok) {
         results.push({
           customer_id: c.id,
-          churn_probability: typeof parsed.probability === "number"
-            ? Math.max(0, Math.min(1, parsed.probability))
-            : heuristicProb,
-          factors: Array.isArray(parsed.factors) && parsed.factors.length > 0 ? parsed.factors : factors,
+          churn_probability: result.data.probability,
+          factors: result.data.factors.length > 0 ? result.data.factors : factors,
         });
         continue;
-      } catch {
-        /* fall through to heuristic */
       }
+      // AI is unavailable, so score the rest without waiting on it for every customer.
+      aiCallsUsed = BATCH_AI_LIMIT;
     }
 
     results.push({ customer_id: c.id, churn_probability: heuristicProb, factors });
