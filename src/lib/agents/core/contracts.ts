@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 
-export const AGENT_TYPES = ["retention", "aov_booster", "inventory_guard"] as const;
+export const AGENT_TYPES = ["retention", "aov_booster", "inventory_guard", "trend_sniper"] as const;
 export const agentTypeSchema = z.enum(AGENT_TYPES);
 export type AgentType = z.infer<typeof agentTypeSchema>;
 
@@ -30,6 +30,8 @@ const uniqueUuids = (min: number, max: number) =>
 /** Верхня межа знижки, яку агент узагалі може запропонувати. Дублюється у SQL. */
 export const MAX_DISCOUNT_PCT = 30;
 export const MAX_CAMPAIGN_AUDIENCE = 200;
+/** Стеля підвищення ціни. Дублюється у SQL (_apply_price_change). */
+export const MAX_PRICE_RISE_PCT = 10;
 
 // ─── ROI ─────────────────────────────────────────────────────────────────────
 
@@ -55,14 +57,26 @@ export const roiSchema = z
   .superRefine((r, ctx) => {
     const gross = Math.round((r.expected_revenue_cents * r.gross_margin_pct) / 100);
     if (Math.abs(gross - r.gross_profit_cents) > 1) {
-      ctx.addIssue({ code: "custom", path: ["gross_profit_cents"], message: "Не збігається з маржею" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["gross_profit_cents"],
+        message: "Не збігається з маржею",
+      });
     }
     if (r.net_profit_cents !== r.gross_profit_cents - r.action_cost_cents) {
-      ctx.addIssue({ code: "custom", path: ["net_profit_cents"], message: "Не збігається з витратами" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["net_profit_cents"],
+        message: "Не збігається з витратами",
+      });
     }
     const expected = roiPct(r.net_profit_cents, r.action_cost_cents + r.capital_required_cents);
     if (expected !== r.roi_pct) {
-      ctx.addIssue({ code: "custom", path: ["roi_pct"], message: "ROI не збігається з розрахунком" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["roi_pct"],
+        message: "ROI не збігається з розрахунком",
+      });
     }
   });
 export type Roi = z.infer<typeof roiSchema>;
@@ -170,12 +184,24 @@ export const restockPayloadSchema = z
   })
   .strict();
 
+/** Тимчасове підвищення ціни; через valid_days ціна повертається сама. */
+export const priceChangePayloadSchema = z
+  .object({
+    action: z.literal("price_change"),
+    product_id: uuid,
+    old_price_cents: cents.min(1),
+    new_price_cents: cents.min(1),
+    valid_days: z.number().int().min(1).max(30),
+  })
+  .strict();
+
 export const executionPayloadSchema = z
   .discriminatedUnion("action", [
     winbackPayloadSchema,
     bundlePayloadSchema,
     upsellPayloadSchema,
     restockPayloadSchema,
+    priceChangePayloadSchema,
   ])
   .superRefine((p, ctx) => {
     if (p.action === "winback_campaign") {
@@ -193,6 +219,17 @@ export const executionPayloadSchema = z
         code: "custom",
         path: ["message_template"],
         message: "Апсейл не має промокоду",
+      });
+    }
+    if (
+      p.action === "price_change" &&
+      (p.new_price_cents <= p.old_price_cents ||
+        p.new_price_cents * 100 > p.old_price_cents * (100 + MAX_PRICE_RISE_PCT))
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["new_price_cents"],
+        message: `Ціну можна лише підняти й не більше ніж на ${MAX_PRICE_RISE_PCT}%`,
       });
     }
     if (p.action === "create_bundle") {
@@ -235,9 +272,7 @@ export const rollbackPayloadSchema = z.discriminatedUnion("action", [
       promotion_id: uuid.optional(),
     })
     .strict(),
-  z
-    .object({ action: z.literal("cancel_upsell"), message_ids: z.array(uuid).optional() })
-    .strict(),
+  z.object({ action: z.literal("cancel_upsell"), message_ids: z.array(uuid).optional() }).strict(),
   z
     .object({
       action: z.literal("cancel_restock"),
@@ -246,6 +281,7 @@ export const rollbackPayloadSchema = z.discriminatedUnion("action", [
       paused_bundle_ids: z.array(uuid).optional(),
     })
     .strict(),
+  z.object({ action: z.literal("restore_price"), price_change_id: uuid.optional() }).strict(),
 ]);
 export type RollbackPayload = z.infer<typeof rollbackPayloadSchema>;
 
@@ -254,11 +290,13 @@ const ROLLBACK_FOR: Record<ProposalAction, RollbackPayload["action"]> = {
   create_bundle: "remove_bundle",
   upsell_campaign: "cancel_upsell",
   restock_request: "cancel_restock",
+  price_change: "restore_price",
 };
 const ACTIONS_FOR: Record<AgentType, readonly ProposalAction[]> = {
   retention: ["winback_campaign"],
   aov_booster: ["create_bundle", "upsell_campaign"],
   inventory_guard: ["restock_request"],
+  trend_sniper: ["restock_request", "price_change"],
 };
 
 export function rollbackPlanFor(action: ProposalAction): RollbackPayload {

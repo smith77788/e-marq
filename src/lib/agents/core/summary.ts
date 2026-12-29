@@ -2,6 +2,8 @@
  * Математична сводка, яку отримують агенти. Усі числа вже пораховані в БД
  * або чистими функціями аналітики; сирих таблиць тут немає.
  */
+import type { TrendSignal } from "@/lib/trends/signals";
+
 export type DormantCustomer = {
   customer_id: string;
   recency_days: number;
@@ -54,6 +56,8 @@ export type AgentSummary = {
   products: ProductDemand[];
   pairs: ProductPair[];
   cross_sell: CrossSellAudience[];
+  /** Зовнішні сигнали попиту на товари магазину; порожньо, поки тем немає. */
+  trends: TrendSignal[];
   /** false — магазин зовнішній, і промокод MARQ у ньому не спрацює. */
   promo_codes_supported: boolean;
 };

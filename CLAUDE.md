@@ -22,6 +22,7 @@ TanStack Start (React 19, Vite, Nitro) on Workers, Supabase (PostgreSQL, Auth, R
 | `src/routes/hooks/*` | Cron and agent routes (`authorizeAgentRequest`) |
 | `src/lib/ingestion/` | CSV import: streaming parser, mapping, validation, server write |
 | `src/lib/analytics/` | Pure RFM and product analysis, compact LLM context |
+| `src/lib/trends/` | Outside demand signals for Trend Sniper. Only sources whose terms allow automated access |
 | `src/lib/integrations/` | Store connectors, integration catalogue |
 | `src/lib/acos/` | Older agent runtime. Many `*System.ts` modules have no callers: check before reusing one |
 | `supabase/migrations/`, `supabase/tests/` | Schema, and SQL tests run on a clean database |

@@ -17,6 +17,7 @@ import { InsightsPanel } from "@/components/owner/InsightsPanel";
 import { IntegrationGuide } from "@/components/owner/IntegrationGuide";
 import { KpiDashboard } from "@/components/owner/KpiDashboard";
 import { RevenueTrendChart } from "@/components/owner/RevenueTrendChart";
+import { TrendRadarCard } from "@/components/owner/TrendRadarCard";
 import { TopCustomers } from "@/components/owner/TopCustomers";
 import { AgentTimeline } from "@/components/owner/AgentTimeline";
 import { MemoryInspector } from "@/components/owner/MemoryInspector";
@@ -290,6 +291,8 @@ function BrandCockpitInner({
           <LifecycleDistribution tenantId={current.tenant_id} />
           <CohortRetention tenantId={current.tenant_id} />
         </div>
+
+        <TrendRadarCard tenantId={current.tenant_id} />
 
         <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t("brand.autonomousFleet")}

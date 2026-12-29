@@ -75,6 +75,7 @@ import { Route as SSlugFaqRouteImport } from './routes/s.$slug.faq'
 import { Route as SSlugCheckoutRouteImport } from './routes/s.$slug.checkout'
 import { Route as SSlugAccountRouteImport } from './routes/s.$slug.account'
 import { Route as SSlugAboutRouteImport } from './routes/s.$slug.about'
+import { Route as HooksTrendsCollectRouteImport } from './routes/hooks/trends.collect'
 import { Route as HooksTelegramPollRouteImport } from './routes/hooks/telegram.poll'
 import { Route as HooksTelegramNotifyOwnerRouteImport } from './routes/hooks/telegram.notify-owner'
 import { Route as HooksIntegrationsDntradeWeeklyDigestRouteImport } from './routes/hooks/integrations.dntrade-weekly-digest'
@@ -199,6 +200,8 @@ import { Route as HooksAgentsAntiFraudRouteImport } from './routes/hooks/agents.
 import { Route as HooksAgentsAnomalyDetectorRouteImport } from './routes/hooks/agents.anomaly-detector'
 import { Route as HooksAgentsActionWatchdogRouteImport } from './routes/hooks/agents.action-watchdog'
 import { Route as HooksActionsApplyRouteImport } from './routes/hooks/actions.apply'
+import { Route as ApiTrendsTopicRouteImport } from './routes/api/trends.topic'
+import { Route as ApiTrendsRadarRouteImport } from './routes/api/trends.radar'
 import { Route as ApiTelegramStatusRouteImport } from './routes/api/telegram.status'
 import { Route as ApiSystemDeploymentRouteImport } from './routes/api/system.deployment'
 import { Route as ApiSystemBackupRouteImport } from './routes/api/system.backup'
@@ -666,6 +669,11 @@ const SSlugAboutRoute = SSlugAboutRouteImport.update({
   id: '/about',
   path: '/about',
   getParentRoute: () => SSlugRoute,
+} as any)
+const HooksTrendsCollectRoute = HooksTrendsCollectRouteImport.update({
+  id: '/hooks/trends/collect',
+  path: '/hooks/trends/collect',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const HooksTelegramPollRoute = HooksTelegramPollRouteImport.update({
   id: '/hooks/telegram/poll',
@@ -1362,6 +1370,16 @@ const HooksAgentsActionWatchdogRoute =
 const HooksActionsApplyRoute = HooksActionsApplyRouteImport.update({
   id: '/hooks/actions/apply',
   path: '/hooks/actions/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTrendsTopicRoute = ApiTrendsTopicRouteImport.update({
+  id: '/api/trends/topic',
+  path: '/api/trends/topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTrendsRadarRoute = ApiTrendsRadarRouteImport.update({
+  id: '/api/trends/radar',
+  path: '/api/trends/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTelegramStatusRoute = ApiTelegramStatusRouteImport.update({
@@ -2274,6 +2292,8 @@ export interface FileRoutesByFullPath {
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
+  '/api/trends/radar': typeof ApiTrendsRadarRoute
+  '/api/trends/topic': typeof ApiTrendsTopicRoute
   '/hooks/actions/apply': typeof HooksActionsApplyRoute
   '/hooks/agents/action-watchdog': typeof HooksAgentsActionWatchdogRoute
   '/hooks/agents/anomaly-detector': typeof HooksAgentsAnomalyDetectorRoute
@@ -2398,6 +2418,7 @@ export interface FileRoutesByFullPath {
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
+  '/hooks/trends/collect': typeof HooksTrendsCollectRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
@@ -2602,6 +2623,8 @@ export interface FileRoutesByTo {
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
+  '/api/trends/radar': typeof ApiTrendsRadarRoute
+  '/api/trends/topic': typeof ApiTrendsTopicRoute
   '/hooks/actions/apply': typeof HooksActionsApplyRoute
   '/hooks/agents/action-watchdog': typeof HooksAgentsActionWatchdogRoute
   '/hooks/agents/anomaly-detector': typeof HooksAgentsAnomalyDetectorRoute
@@ -2726,6 +2749,7 @@ export interface FileRoutesByTo {
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
+  '/hooks/trends/collect': typeof HooksTrendsCollectRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
@@ -2933,6 +2957,8 @@ export interface FileRoutesById {
   '/api/system/backup': typeof ApiSystemBackupRoute
   '/api/system/deployment': typeof ApiSystemDeploymentRoute
   '/api/telegram/status': typeof ApiTelegramStatusRoute
+  '/api/trends/radar': typeof ApiTrendsRadarRoute
+  '/api/trends/topic': typeof ApiTrendsTopicRoute
   '/hooks/actions/apply': typeof HooksActionsApplyRoute
   '/hooks/agents/action-watchdog': typeof HooksAgentsActionWatchdogRoute
   '/hooks/agents/anomaly-detector': typeof HooksAgentsAnomalyDetectorRoute
@@ -3057,6 +3083,7 @@ export interface FileRoutesById {
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
+  '/hooks/trends/collect': typeof HooksTrendsCollectRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
@@ -3264,6 +3291,8 @@ export interface FileRouteTypes {
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
+    | '/api/trends/radar'
+    | '/api/trends/topic'
     | '/hooks/actions/apply'
     | '/hooks/agents/action-watchdog'
     | '/hooks/agents/anomaly-detector'
@@ -3388,6 +3417,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-weekly-digest'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
+    | '/hooks/trends/collect'
     | '/s/$slug/about'
     | '/s/$slug/account'
     | '/s/$slug/checkout'
@@ -3592,6 +3622,8 @@ export interface FileRouteTypes {
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
+    | '/api/trends/radar'
+    | '/api/trends/topic'
     | '/hooks/actions/apply'
     | '/hooks/agents/action-watchdog'
     | '/hooks/agents/anomaly-detector'
@@ -3716,6 +3748,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-weekly-digest'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
+    | '/hooks/trends/collect'
     | '/s/$slug/about'
     | '/s/$slug/account'
     | '/s/$slug/checkout'
@@ -3922,6 +3955,8 @@ export interface FileRouteTypes {
     | '/api/system/backup'
     | '/api/system/deployment'
     | '/api/telegram/status'
+    | '/api/trends/radar'
+    | '/api/trends/topic'
     | '/hooks/actions/apply'
     | '/hooks/agents/action-watchdog'
     | '/hooks/agents/anomaly-detector'
@@ -4046,6 +4081,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-weekly-digest'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
+    | '/hooks/trends/collect'
     | '/s/$slug/about'
     | '/s/$slug/account'
     | '/s/$slug/checkout'
@@ -4205,6 +4241,8 @@ export interface RootRouteChildren {
   ApiSystemBackupRoute: typeof ApiSystemBackupRoute
   ApiSystemDeploymentRoute: typeof ApiSystemDeploymentRoute
   ApiTelegramStatusRoute: typeof ApiTelegramStatusRoute
+  ApiTrendsRadarRoute: typeof ApiTrendsRadarRoute
+  ApiTrendsTopicRoute: typeof ApiTrendsTopicRoute
   HooksActionsApplyRoute: typeof HooksActionsApplyRoute
   HooksAgentsActionWatchdogRoute: typeof HooksAgentsActionWatchdogRoute
   HooksAgentsAnomalyDetectorRoute: typeof HooksAgentsAnomalyDetectorRoute
@@ -4329,6 +4367,7 @@ export interface RootRouteChildren {
   HooksIntegrationsDntradeWeeklyDigestRoute: typeof HooksIntegrationsDntradeWeeklyDigestRoute
   HooksTelegramNotifyOwnerRoute: typeof HooksTelegramNotifyOwnerRoute
   HooksTelegramPollRoute: typeof HooksTelegramPollRoute
+  HooksTrendsCollectRoute: typeof HooksTrendsCollectRoute
   ApiDataIndexRoute: typeof ApiDataIndexRoute
   ApiOrdersOrderIdTelegramMessageRoute: typeof ApiOrdersOrderIdTelegramMessageRoute
   ApiOrdersOrderIdTransitionRoute: typeof ApiOrdersOrderIdTransitionRoute
@@ -4817,6 +4856,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$slug/about'
       preLoaderRoute: typeof SSlugAboutRouteImport
       parentRoute: typeof SSlugRoute
+    }
+    '/hooks/trends/collect': {
+      id: '/hooks/trends/collect'
+      path: '/hooks/trends/collect'
+      fullPath: '/hooks/trends/collect'
+      preLoaderRoute: typeof HooksTrendsCollectRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/hooks/telegram/poll': {
       id: '/hooks/telegram/poll'
@@ -5684,6 +5730,20 @@ declare module '@tanstack/react-router' {
       path: '/hooks/actions/apply'
       fullPath: '/hooks/actions/apply'
       preLoaderRoute: typeof HooksActionsApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/trends/topic': {
+      id: '/api/trends/topic'
+      path: '/api/trends/topic'
+      fullPath: '/api/trends/topic'
+      preLoaderRoute: typeof ApiTrendsTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/trends/radar': {
+      id: '/api/trends/radar'
+      path: '/api/trends/radar'
+      fullPath: '/api/trends/radar'
+      preLoaderRoute: typeof ApiTrendsRadarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/telegram/status': {
@@ -7021,6 +7081,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSystemBackupRoute: ApiSystemBackupRoute,
   ApiSystemDeploymentRoute: ApiSystemDeploymentRoute,
   ApiTelegramStatusRoute: ApiTelegramStatusRoute,
+  ApiTrendsRadarRoute: ApiTrendsRadarRoute,
+  ApiTrendsTopicRoute: ApiTrendsTopicRoute,
   HooksActionsApplyRoute: HooksActionsApplyRoute,
   HooksAgentsActionWatchdogRoute: HooksAgentsActionWatchdogRoute,
   HooksAgentsAnomalyDetectorRoute: HooksAgentsAnomalyDetectorRoute,
@@ -7152,6 +7214,7 @@ const rootRouteChildren: RootRouteChildren = {
     HooksIntegrationsDntradeWeeklyDigestRoute,
   HooksTelegramNotifyOwnerRoute: HooksTelegramNotifyOwnerRoute,
   HooksTelegramPollRoute: HooksTelegramPollRoute,
+  HooksTrendsCollectRoute: HooksTrendsCollectRoute,
   ApiDataIndexRoute: ApiDataIndexRoute,
   ApiOrdersOrderIdTelegramMessageRoute: ApiOrdersOrderIdTelegramMessageRoute,
   ApiOrdersOrderIdTransitionRoute: ApiOrdersOrderIdTransitionRoute,

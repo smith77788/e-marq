@@ -64,6 +64,8 @@ export const Route = createFileRoute("/hooks/agents/cron-all")({
         const cronToken = getInternalCronToken();
 
         const started = Date.now();
+        // Спершу свіжі сигнали попиту: їх читає Trend Sniper у запусках нижче.
+        const trends = await callHook(origin, "trends/collect", cronToken, {});
         const results = await allSettledWithConcurrency(
           tenants ?? [],
           TENANT_FANOUT_CONCURRENCY,
@@ -116,6 +118,7 @@ export const Route = createFileRoute("/hooks/agents/cron-all")({
           failed_tenants: summary.filter((r) => !r.ok).length,
           results: summary,
           platform_lead_agents: platformSummary,
+          trends: { ok: trends.ok, error: trends.error, ...trends.body },
         };
         if (isTotalFailure(summary as Array<{ ok: boolean }>)) {
           return jsonError("all_tenant_runs_failed", 500, payload);

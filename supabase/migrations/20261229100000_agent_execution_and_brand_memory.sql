@@ -314,6 +314,8 @@ BEGIN
         'promotions_paused', cardinality(v_promos), 'bundles_paused', cardinality(v_bundles)),
       'rollback', jsonb_build_object('action', 'cancel_restock', 'request_ids', to_jsonb(v_ids),
         'paused_promotion_ids', to_jsonb(v_promos), 'paused_bundle_ids', to_jsonb(v_bundles)));
+  WHEN 'price_change' THEN
+    RETURN public._apply_price_change(v);  -- 20261229140000_trend_sniper.sql
   ELSE
     RAISE EXCEPTION 'unknown_action_type: %', v.action_type;
   END CASE;
@@ -363,6 +365,8 @@ BEGIN
     UPDATE public.purchase_requests SET status = 'cancelled' WHERE proposal_id = v.id AND status = 'open';
     PERFORM public._resume_paused(v.tenant_id, _rollback);
   END IF;
+
+  IF v.action_type = 'price_change' THEN PERFORM public._undo_price_change(v, _rollback); END IF;
 
   UPDATE public.promotions SET is_active = false WHERE proposal_id = v.id AND is_active;
   UPDATE public.product_bundles SET is_active = false WHERE proposal_id = v.id AND is_active;

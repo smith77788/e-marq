@@ -4648,6 +4648,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      price_changes: {
+        Row: {
+          closed_at: string | null;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          new_price_cents: number;
+          old_price_cents: number;
+          product_id: string;
+          proposal_id: string;
+          status: string;
+          tenant_id: string;
+        };
+        Insert: {
+          closed_at?: string | null;
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          new_price_cents: number;
+          old_price_cents: number;
+          product_id: string;
+          proposal_id: string;
+          status?: string;
+          tenant_id: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          new_price_cents?: number;
+          old_price_cents?: number;
+          product_id?: string;
+          proposal_id?: string;
+          status?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_changes_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_changes_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_changes_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       price_elasticity: {
         Row: {
           computed_at: string;
@@ -5112,6 +5173,52 @@ export type Database = {
           window_start?: string;
         };
         Relationships: [];
+      };
+      product_trend_topics: {
+        Row: {
+          chosen_by: string;
+          product_id: string;
+          tenant_id: string;
+          topic_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          chosen_by: string;
+          product_id: string;
+          tenant_id: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          chosen_by?: string;
+          product_id?: string;
+          tenant_id?: string;
+          topic_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_trend_topics_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: true;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_trend_topics_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_trend_topics_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "trend_topics";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       product_variants: {
         Row: {
@@ -6986,6 +7093,62 @@ export type Database = {
           },
         ];
       };
+      trend_observations: {
+        Row: {
+          day: string;
+          topic_id: string;
+          views: number;
+        };
+        Insert: {
+          day: string;
+          topic_id: string;
+          views: number;
+        };
+        Update: {
+          day?: string;
+          topic_id?: string;
+          views?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trend_observations_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "trend_topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      trend_topics: {
+        Row: {
+          article: string;
+          created_at: string;
+          id: string;
+          last_attempted_at: string | null;
+          last_error: string | null;
+          project: string;
+          source: string;
+        };
+        Insert: {
+          article: string;
+          created_at?: string;
+          id?: string;
+          last_attempted_at?: string | null;
+          last_error?: string | null;
+          project: string;
+          source: string;
+        };
+        Update: {
+          article?: string;
+          created_at?: string;
+          id?: string;
+          last_attempted_at?: string | null;
+          last_error?: string | null;
+          project?: string;
+          source?: string;
+        };
+        Relationships: [];
+      };
       ugc_items: {
         Row: {
           body: string | null;
@@ -7208,6 +7371,34 @@ export type Database = {
       };
     };
     Functions: {
+      get_products_without_topic: {
+        Args: { _limit: number; _tenant_id: string };
+        Returns: { name: string; product_id: string }[];
+      };
+      get_trend_products: {
+        Args: { _as_of?: string; _tenant_id: string };
+        Returns: {
+          article: string;
+          chosen_by: string;
+          currency: string;
+          has_variants: boolean;
+          lead_time_days: number | null;
+          name: string;
+          price_cents: number;
+          price_change_active: boolean;
+          product_id: string;
+          project: string;
+          stock: number;
+          topic_id: string;
+          units_7d: number;
+          units_on_order: number;
+          units_prior_28d: number;
+        }[];
+      };
+      get_trend_topics_to_collect: {
+        Args: { _limit: number; _not_since: string };
+        Returns: { article: string; last_day: string | null; project: string; topic_id: string }[];
+      };
       review_agent_proposal: {
         Args: { _proposal_id: string; _approve: boolean; _reason?: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
@@ -7233,6 +7424,16 @@ export type Database = {
       get_tenant_payment_settings: {
         Args: { _tenant_id: string };
         Returns: Json;
+      };
+      set_product_trend_topic: {
+        Args: {
+          _article: string;
+          _chosen_by: string;
+          _product_id: string;
+          _project: string;
+          _tenant_id: string;
+        };
+        Returns: undefined;
       };
       update_tenant_payment_settings: {
         Args: {
