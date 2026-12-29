@@ -167,29 +167,46 @@ async function retryOutboundDispatch(
   return { ok: false, error: lastError };
 }
 
-/** Process all due outbound messages for a tenant. */
+/**
+ * Process all due outbound messages for a tenant.
+ *
+ * Rows are claimed atomically (pending → sending), so parallel cron jobs never
+ * message a customer twice, and a proposal's messages leave only while that
+ * proposal is APPROVED and executed.
+ */
 export async function dispatchTenantOutbound(
   tenantId: string,
   limit = 50,
 ): Promise<{ sent: number; failed: number; skipped: number }> {
-  const { data: rows, error } = await supabaseAdmin
-    .from("outbound_messages")
-    .select("id, tenant_id, customer_id, channel, body, metadata")
-    .eq("tenant_id", tenantId)
-    .eq("status", "pending")
-    .lte("scheduled_for", new Date().toISOString())
-    .order("scheduled_for", { ascending: true })
-    .limit(limit);
-  if (error) throw error;
+  // Small batches: if the worker dies, only one batch is left with unknown delivery.
+  const total = { sent: 0, failed: 0, skipped: 0 };
+  for (let left = limit; left > 0; left -= CLAIM_BATCH) {
+    const batch = Math.min(CLAIM_BATCH, left);
+    const { data, error } = await supabaseAdmin.rpc("claim_outbound_messages", {
+      _tenant_id: tenantId,
+      _limit: batch,
+    });
+    if (error) throw error;
+    const rows = (data ?? []) as OutboundRow[];
+    const { sent, failed } = await sendClaimed(rows);
+    total.sent += sent;
+    total.failed += failed;
+    if (rows.length < batch) break;
+  }
+  return total;
+}
+
+const CLAIM_BATCH = 10;
+
+async function sendClaimed(rows: OutboundRow[]): Promise<{ sent: number; failed: number }> {
   let sent = 0,
-    failed = 0,
-    skipped = 0;
-  for (const r of (rows ?? []) as OutboundRow[]) {
-    if (r.channel !== "telegram" && r.channel !== "email") {
-      skipped++;
-      continue;
-    }
-    const result = await retryOutboundDispatch(r);
+    failed = 0;
+  for (const r of rows) {
+    // One failed send must not leave the rest of the claimed batch in 'sending'.
+    const result = await retryOutboundDispatch(r).catch((e: unknown) => ({
+      ok: false as const,
+      error: e instanceof Error ? e.message : String(e),
+    }));
     const now = new Date().toISOString();
     if (result.ok) {
       await supabaseAdmin
@@ -216,7 +233,7 @@ export async function dispatchTenantOutbound(
       failed++;
     }
   }
-  return { sent, failed, skipped };
+  return { sent, failed };
 }
 
 /** Pick best channel for a customer. Telegram first (free + interactive), email fallback. */

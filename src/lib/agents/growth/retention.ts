@@ -45,7 +45,9 @@ export const retentionAgent: GrowthAgent = {
     if (audience.length < MIN_AUDIENCE) {
       return {
         candidates: [],
-        skipped: [`Клієнтів, яких варто повертати: ${audience.length}, потрібно від ${MIN_AUDIENCE}`],
+        skipped: [
+          `Клієнтів, яких варто повертати: ${audience.length}, потрібно від ${MIN_AUDIENCE}`,
+        ],
       };
     }
 

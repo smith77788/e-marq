@@ -69,6 +69,7 @@ const PAGES_OWNER: StaticEntry[] = [
   { label: "Конструктор сайту", hint: "/brand/site-builder", to: "/brand/site-builder", icon: Compass },
   // AI-Агенти
   { label: "Інсайти", hint: "/brand/insights", to: "/brand/insights", icon: Lightbulb },
+  { label: "Пропозиції агентів", hint: "/brand/proposals", to: "/brand/proposals", icon: Bot },
   { label: "Рішення агентів", hint: "/brand/decisions", to: "/brand/decisions", icon: Bot },
   { label: "Автоматизація", hint: "/brand/acos-loop", to: "/brand/acos-loop", icon: Bot },
   { label: "ROI від AI", hint: "/brand/roi", to: "/brand/roi", icon: Compass },

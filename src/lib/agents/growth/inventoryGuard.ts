@@ -1,10 +1,5 @@
 /** Inventory Guard: знаходить товари, які закінчаться раніше, ніж приїде поповнення. */
-import {
-  blendedMargin,
-  evidenceConfidence,
-  marginNote,
-  type GrowthAgent,
-} from "../core/agent";
+import { blendedMargin, evidenceConfidence, marginNote, type GrowthAgent } from "../core/agent";
 import { computeRoi, rollbackPlanFor } from "../core/contracts";
 import type { ProductDemand } from "../core/summary";
 import { formatMoney } from "@/lib/money";
@@ -91,7 +86,9 @@ export const inventoryGuardAgent: GrowthAgent = {
           ],
         });
         const stockout =
-          s.daysUntilStockout < 1 ? "закінчується сьогодні" : `закінчиться за ${Math.floor(s.daysUntilStockout)} дн.`;
+          s.daysUntilStockout < 1
+            ? "закінчується сьогодні"
+            : `закінчиться за ${Math.floor(s.daysUntilStockout)} дн.`;
         return {
           draft: {
             agent_type: "inventory_guard" as const,

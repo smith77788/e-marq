@@ -131,6 +131,12 @@ const AI_AGENTS: NavGroup = {
       tone: "text-warning",
     },
     {
+      labelKey: "sb.proposals" as TKey,
+      to: "/brand/proposals",
+      icon: Sparkles,
+      tone: "text-primary",
+    },
+    {
       labelKey: "sb.decisions" as TKey,
       to: "/brand/decisions",
       icon: Inbox,

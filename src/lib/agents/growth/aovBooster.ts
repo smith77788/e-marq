@@ -60,8 +60,7 @@ export const aovBoosterAgent: GrowthAgent = {
       const bought = byId.get(audience.bought_product_id);
       const target = byId.get(audience.target_product_id);
       const pair = pairs.find(
-        ({ a, b }) =>
-          (a === bought && b === target) || (a === target && b === bought),
+        ({ a, b }) => (a === bought && b === target) || (a === target && b === bought),
       );
       if (!bought || !target || !pair) continue;
       const c = upsellCandidate(bought, target, pair.pair, audience.customer_ids, summary, memory);
@@ -233,7 +232,10 @@ function upsellCandidate(
 
 /** Назва товару в тексті повідомлення: без символів, які заборонені в шаблоні. */
 function plain(name: string): string {
-  return name.replace(/[<>{}]/g, "").trim().slice(0, 100);
+  return name
+    .replace(/[<>{}]/g, "")
+    .trim()
+    .slice(0, 100);
 }
 
 const clip = (s: string) => (s.length <= 800 ? s : `${s.slice(0, 799)}…`);

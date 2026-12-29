@@ -990,6 +990,54 @@ export type Database = {
           },
         ];
       };
+      brand_preferences: {
+        Row: {
+          action_type: string;
+          agent_type: string;
+          created_at: string;
+          decided_by: string | null;
+          discount_pct: number | null;
+          id: string;
+          message_template: string | null;
+          product_ids: string[];
+          proposal_id: string | null;
+          reason: string | null;
+          signal: string;
+          tenant_id: string;
+          title: string;
+        };
+        Insert: {
+          action_type: string;
+          agent_type: string;
+          created_at?: string;
+          decided_by?: string | null;
+          discount_pct?: number | null;
+          id?: string;
+          message_template?: string | null;
+          product_ids?: string[];
+          proposal_id?: string | null;
+          reason?: string | null;
+          signal: string;
+          tenant_id: string;
+          title: string;
+        };
+        Update: {
+          action_type?: string;
+          agent_type?: string;
+          created_at?: string;
+          decided_by?: string | null;
+          discount_pct?: number | null;
+          id?: string;
+          message_template?: string | null;
+          product_ids?: string[];
+          proposal_id?: string | null;
+          reason?: string | null;
+          signal?: string;
+          tenant_id?: string;
+          title?: string;
+        };
+        Relationships: [];
+      };
       budget_recommendations: {
         Row: {
           cac_cents: number;
@@ -3834,6 +3882,7 @@ export type Database = {
       };
       outbound_messages: {
         Row: {
+          proposal_id: string | null;
           actual_revenue_cents: number | null;
           body: string;
           channel: string;
@@ -3858,6 +3907,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          proposal_id?: string | null;
           actual_revenue_cents?: number | null;
           body: string;
           channel: string;
@@ -3882,6 +3932,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          proposal_id?: string | null;
           actual_revenue_cents?: number | null;
           body?: string;
           channel?: string;
@@ -4846,6 +4897,7 @@ export type Database = {
       };
       product_bundles: {
         Row: {
+          proposal_id: string | null;
           affinity_score: number;
           agent: string | null;
           bundle_price_cents: number;
@@ -4862,6 +4914,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          proposal_id?: string | null;
           affinity_score?: number;
           agent?: string | null;
           bundle_price_cents?: number;
@@ -4878,6 +4931,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          proposal_id?: string | null;
           affinity_score?: number;
           agent?: string | null;
           bundle_price_cents?: number;
@@ -5293,6 +5347,7 @@ export type Database = {
       };
       promotions: {
         Row: {
+          proposal_id: string | null;
           agent: string | null;
           applies_to_product_ids: string[] | null;
           applies_to_segment: string | null;
@@ -5316,6 +5371,7 @@ export type Database = {
           value: number;
         };
         Insert: {
+          proposal_id?: string | null;
           agent?: string | null;
           applies_to_product_ids?: string[] | null;
           applies_to_segment?: string | null;
@@ -5339,6 +5395,7 @@ export type Database = {
           value?: number;
         };
         Update: {
+          proposal_id?: string | null;
           agent?: string | null;
           applies_to_product_ids?: string[] | null;
           applies_to_segment?: string | null;
@@ -5468,6 +5525,45 @@ export type Database = {
           count?: number;
           id?: number;
           ip_hash?: string;
+        };
+        Relationships: [];
+      };
+      purchase_requests: {
+        Row: {
+          created_at: string;
+          id: string;
+          product_id: string;
+          proposal_id: string | null;
+          quantity: number;
+          received_at: string | null;
+          status: string;
+          tenant_id: string;
+          unit_cost_cents: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          product_id: string;
+          proposal_id?: string | null;
+          quantity: number;
+          received_at?: string | null;
+          status?: string;
+          tenant_id: string;
+          unit_cost_cents?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          product_id?: string;
+          proposal_id?: string | null;
+          quantity?: number;
+          received_at?: string | null;
+          status?: string;
+          tenant_id?: string;
+          unit_cost_cents?: number | null;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -7227,6 +7323,28 @@ export type Database = {
       complete_proposal_rollback: {
         Args: { _proposal_id: string; _ok: boolean; _error?: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      create_agent_proposal: {
+        Args: { _tenant_id: string; _draft: Json; _facts?: Json };
+        Returns: string | null;
+      };
+      execute_agent_proposal: { Args: { _proposal_id: string }; Returns: Json };
+      settle_agent_proposal: {
+        Args: { _proposal_id: string; _ok: boolean; _error?: string };
+        Returns: undefined;
+      };
+      rollback_agent_proposal: { Args: { _proposal_id: string }; Returns: Json };
+      recover_stuck_proposals: { Args: never; Returns: number };
+      receive_purchase_request: { Args: { _request_id: string }; Returns: undefined };
+      claim_outbound_messages: {
+        Args: { _tenant_id: string; _limit?: number };
+        Returns: Database["public"]["Tables"]["outbound_messages"]["Row"][];
+      };
+      tenant_has_external_store: { Args: { _tenant_id: string }; Returns: boolean };
+      get_agent_proposal_totals: { Args: { _tenant_id: string }; Returns: Json };
+      get_agent_workspace_facts: {
+        Args: { _tenant_id: string; _customer_ids: string[] };
+        Returns: Json;
       };
       recompute_customer_stats: { Args: { _customer_ids: string[] }; Returns: undefined };
       _agent_slug_for: { Args: { _agent_id: string }; Returns: string };

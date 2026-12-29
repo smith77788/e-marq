@@ -17,6 +17,7 @@ import {
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ProposalInbox } from "@/components/owner/proposals/ProposalInbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { formatMoney, formatMoneyCompact } from "@/lib/money";
@@ -170,51 +171,54 @@ export function CockpitHero({ tenantId }: Props) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <HeroCard
-        icon={BadgeDollarSign}
-        label={t("hero.revenue30")}
-        value={fmtUah(computed.rev30)}
-        sub={`${fmtUah(computed.rev7)} ${t("hero.thisWeek")}`}
-        delta={computed.revDelta}
-        series={computed.series}
-        seriesKey="revenue"
-        tone="default"
-      />
-      <HeroCard
-        icon={Sparkles}
-        label={t("hero.aiAttributed")}
-        value={fmtUah(computed.ai30)}
-        sub={`${computed.aiShare}% ${t("hero.ofRevenue")} · ${fmtUah(computed.ai7)} ${t("hero.7d")}`}
-        series={computed.series}
-        seriesKey="ai"
-        tone="primary"
-        badge={t("hero.autonomous")}
-      />
-      <HeroCard
-        icon={Bot}
-        label={t("hero.conversion7")}
-        value={`${computed.convRate}%`}
-        sub={`${computed.conv7} ${t("hero.converted")} ${computed.sent7}`}
-        series={computed.series}
-        seriesKey="ai"
-        tone="accent"
-      />
-      <HeroCard
-        icon={Users}
-        label={t("hero.customers")}
-        value={computed.totalCustomers.toLocaleString()}
-        sub={`${computed.activeCustomers} ${t("hero.active")} ${computed.agentHealth}%`}
-        series={computed.series}
-        seriesKey="runs"
-        tone={
-          computed.agentHealth >= 90
-            ? "success"
-            : computed.agentHealth >= 70
-              ? "warning"
-              : "destructive"
-        }
-      />
+    <div className="space-y-4">
+      <ProposalInbox tenantId={tenantId} compact />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <HeroCard
+          icon={BadgeDollarSign}
+          label={t("hero.revenue30")}
+          value={fmtUah(computed.rev30)}
+          sub={`${fmtUah(computed.rev7)} ${t("hero.thisWeek")}`}
+          delta={computed.revDelta}
+          series={computed.series}
+          seriesKey="revenue"
+          tone="default"
+        />
+        <HeroCard
+          icon={Sparkles}
+          label={t("hero.aiAttributed")}
+          value={fmtUah(computed.ai30)}
+          sub={`${computed.aiShare}% ${t("hero.ofRevenue")} · ${fmtUah(computed.ai7)} ${t("hero.7d")}`}
+          series={computed.series}
+          seriesKey="ai"
+          tone="primary"
+          badge={t("hero.autonomous")}
+        />
+        <HeroCard
+          icon={Bot}
+          label={t("hero.conversion7")}
+          value={`${computed.convRate}%`}
+          sub={`${computed.conv7} ${t("hero.converted")} ${computed.sent7}`}
+          series={computed.series}
+          seriesKey="ai"
+          tone="accent"
+        />
+        <HeroCard
+          icon={Users}
+          label={t("hero.customers")}
+          value={computed.totalCustomers.toLocaleString()}
+          sub={`${computed.activeCustomers} ${t("hero.active")} ${computed.agentHealth}%`}
+          series={computed.series}
+          seriesKey="runs"
+          tone={
+            computed.agentHealth >= 90
+              ? "success"
+              : computed.agentHealth >= 70
+                ? "warning"
+                : "destructive"
+          }
+        />
+      </div>
     </div>
   );
 }

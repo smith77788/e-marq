@@ -594,6 +594,21 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
          GROUP BY m.trigger_kind) h), '{}'::jsonb));
 $$;
 
+-- finishAgentRun() writes 'noop' for a run that found nothing, but the constraint
+-- refused it, so every quiet run was recorded as a crash.
+ALTER TABLE public.acos_agent_runs DROP CONSTRAINT IF EXISTS acos_agent_runs_status_check;
+ALTER TABLE public.acos_agent_runs ADD CONSTRAINT acos_agent_runs_status_check
+  CHECK (status IN ('running', 'success', 'failed', 'failure', 'skipped', 'noop'));
+
+-- Daily run. As in the other jobs, admin_repair_cron_auth() puts the real secret in.
+SELECT cron.schedule('marq-growth-agents-daily', '20 5 * * *', $$
+  SELECT net.http_post(
+    url := 'https://e-marq.lovable.app/hooks/agents/orchestrator',
+    headers := '{"Content-Type":"application/json","Authorization":"Bearer <CRON_SECRET>"}'::jsonb,
+    body := '{}'::jsonb,
+    timeout_milliseconds := 30000);
+$$);
+
 -- 7. Privileges ------------------------------------------------------------------------
 REVOKE ALL ON FUNCTION
   public._remember_proposal_decision(), public._new_promo_code(uuid), public._agent_send_delay(),

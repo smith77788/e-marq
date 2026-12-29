@@ -50,6 +50,7 @@ const dict = {
     "sb.sales": "Продажі",
     "sb.catalog": "Каталог",
     "sb.marketing": "Маркетинг",
+    "sb.proposals": "Пропозиції агентів",
     "sb.decisions": "Рішення агентів",
 
     // Sidebar — super-admin
@@ -1593,6 +1594,7 @@ const dict = {
     "sb.sales": "Sales",
     "sb.catalog": "Catalog",
     "sb.marketing": "Marketing",
+    "sb.proposals": "Agent proposals",
     "sb.decisions": "Agent decisions",
     "sb.monitoring": "Monitoring",
     "sb.management": "Management",

@@ -55,14 +55,26 @@ export const roiSchema = z
   .superRefine((r, ctx) => {
     const gross = Math.round((r.expected_revenue_cents * r.gross_margin_pct) / 100);
     if (Math.abs(gross - r.gross_profit_cents) > 1) {
-      ctx.addIssue({ code: "custom", path: ["gross_profit_cents"], message: "Не збігається з маржею" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["gross_profit_cents"],
+        message: "Не збігається з маржею",
+      });
     }
     if (r.net_profit_cents !== r.gross_profit_cents - r.action_cost_cents) {
-      ctx.addIssue({ code: "custom", path: ["net_profit_cents"], message: "Не збігається з витратами" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["net_profit_cents"],
+        message: "Не збігається з витратами",
+      });
     }
     const expected = roiPct(r.net_profit_cents, r.action_cost_cents + r.capital_required_cents);
     if (expected !== r.roi_pct) {
-      ctx.addIssue({ code: "custom", path: ["roi_pct"], message: "ROI не збігається з розрахунком" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["roi_pct"],
+        message: "ROI не збігається з розрахунком",
+      });
     }
   });
 export type Roi = z.infer<typeof roiSchema>;
@@ -235,9 +247,7 @@ export const rollbackPayloadSchema = z.discriminatedUnion("action", [
       promotion_id: uuid.optional(),
     })
     .strict(),
-  z
-    .object({ action: z.literal("cancel_upsell"), message_ids: z.array(uuid).optional() })
-    .strict(),
+  z.object({ action: z.literal("cancel_upsell"), message_ids: z.array(uuid).optional() }).strict(),
   z
     .object({
       action: z.literal("cancel_restock"),
