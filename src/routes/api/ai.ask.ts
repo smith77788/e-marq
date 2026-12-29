@@ -21,11 +21,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
-import { LOVABLE_AI_URL, DEFAULT_AI_MODEL, isLovableAiEnabled } from "@/lib/acos/aiKillswitch";
+import { aiChat, isAnyAiEnabled } from "@/lib/acos/aiGateway";
 import { answerIntent } from "@/lib/acos/intentAnswer";
 import { clientIp, createIpRateLimiter } from "@/lib/http/rateLimit";
 
-const MODEL = DEFAULT_AI_MODEL;
 const MAX_QUESTION_LEN = 500;
 // AI is expensive — strict rate limit: 5 requests per minute per IP
 const limiter = createIpRateLimiter({ limit: 5, windowMs: 60_000 });
@@ -186,14 +185,13 @@ export const Route = createFileRoute("/api/ai/ask")({
         const fallbackAnswer = intent.answer;
         const suggestions: AskResponse["suggestions"] = intent.suggestions;
 
-        // AI killswitch: якщо AI вимкнено (за замовчуванням), повертаємо детермінований intent-answer.
-        if (!isLovableAiEnabled()) {
+        // Без ключів AI-провайдерів повертаємо детермінований intent-answer.
+        if (!isAnyAiEnabled()) {
           return new Response(
             JSON.stringify({ answer: fallbackAnswer, suggestions } satisfies AskResponse),
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
-        const lovableKey = process.env.LOVABLE_API_KEY!;
 
         const ctx = {
           brand: tenantRow.data?.name ?? "Your brand",
@@ -225,51 +223,18 @@ export const Route = createFileRoute("/api/ai/ask")({
           `Якщо доречно — порадь сторінку кокпіта (/brand, /brand/orders, /brand/products, /agents/live, /brand/promotions, /brand/email).`;
         const userMsg = `Дані бренду (JSON): ${JSON.stringify(ctx)}\n\nПитання власника: ${question}`;
 
-        try {
-          const aiCtrl = new AbortController();
-          const aiTimeout = setTimeout(() => aiCtrl.abort(), 30_000);
-          const aiRes = await fetch(LOVABLE_AI_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${lovableKey}`,
-            },
-            body: JSON.stringify({
-              model: MODEL,
-              messages: [
-                { role: "system", content: sys },
-                { role: "user", content: userMsg },
-              ],
-              temperature: 0.3,
-            }),
-            signal: aiCtrl.signal,
-          }).finally(() => clearTimeout(aiTimeout));
-          if (aiRes.status === 429) {
-            return jsonError("AI rate limit, спробуйте за хвилину", 429);
-          }
-          if (aiRes.status === 402) {
-            return jsonError("Недостатньо AI-кредитів. Поповніть Lovable AI.", 402);
-          }
-          if (!aiRes.ok) {
-            return new Response(
-              JSON.stringify({ answer: fallbackAnswer, suggestions } satisfies AskResponse),
-              { status: 200, headers: { "Content-Type": "application/json" } },
-            );
-          }
-          const json = (await aiRes.json()) as {
-            choices?: Array<{ message?: { content?: string } }>;
-          };
-          const answer = json.choices?.[0]?.message?.content?.trim() ?? fallbackAnswer;
-          return new Response(JSON.stringify({ answer, suggestions } satisfies AskResponse), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-        } catch {
-          return new Response(
-            JSON.stringify({ answer: fallbackAnswer, suggestions } satisfies AskResponse),
-            { status: 200, headers: { "Content-Type": "application/json" } },
-          );
-        }
+        const result = await aiChat({
+          tenantId,
+          task: "short_reply",
+          agent: "ask",
+          system: sys,
+          user: userMsg,
+        });
+        const answer = result.content ?? fallbackAnswer;
+        return new Response(JSON.stringify({ answer, suggestions } satisfies AskResponse), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       },
     },
   },

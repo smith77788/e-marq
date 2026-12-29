@@ -1,45 +1,27 @@
 ---
 name: no-lovable-ai-credits
-description: AI completions через ai.gateway.lovable.dev/v1/chat/completions ВИМКНЕНО за замовчуванням
+description: Усі AI-виклики йдуть через src/lib/ai/router.ts; Lovable AI вимкнено за замовчуванням
 type: constraint
 ---
 
-# AI killswitch — НЕ витрачати Lovable AI credits
+# AI-виклики та кредити Lovable AI
 
-Користувач явно попросив уникати всіх платних функцій що витрачають кредити Lovable AI.
+Користувач попросив уникати платних функцій, що витрачають кредити Lovable AI. Тому Lovable AI —
+останній у черзі провайдерів і працює лише з явним `ACOS_AI_ENABLED=1`. `ACOS_AI_DISABLED=1`
+вимикає його в будь-якому разі.
 
-## Як реалізовано
+## Як викликати AI
 
-Централізований модуль `src/lib/acos/aiKillswitch.ts` експортує `isLovableAiEnabled()`.
-**За замовчуванням повертає `false`** — навіть якщо `LOVABLE_API_KEY` встановлений, AI-виклики не робляться.
+Лише через `runAiTask` з `@/lib/ai/router`. Не викликай API провайдерів напряму: роутер обирає
+модель за задачею, перемикається на резервну і записує вартість на кожен магазин.
 
-Увімкнути можна лише явно через env:
+- Моделі та ціни: `src/lib/ai/models.ts`
+- Провайдери та ключі: `src/lib/ai/providers.ts` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`)
+- Ліміти й облік: `src/lib/ai/meter.ts`
 
-- `ACOS_AI_ENABLED=1` (opt-in)
-- `ACOS_AI_DISABLED=1` (примусове вимкнення поверх opt-in)
+Роутер повертає `ok: false`, коли відповіді немає, тож завжди май детермінований fallback.
 
-## Точки застосування (4 файли)
+## Що НЕ є AI-витратами
 
-1. `src/routes/api/ai.ask.ts` — Command Palette AI Ask → fallback з реальних метрик
-2. `src/lib/acos/salesBot.ts` — Sales bot reply → повертає null
-3. `src/routes/hooks/engines.winback-one.ts` — Winback single → детермінований шаблон
-4. `src/routes/hooks/engines.winback.ts` — Winback cron → null (caller fallback)
-
-## ВАЖЛИВО — що НЕ є AI-витратами
-
-`LOVABLE_API_KEY` також використовується як проксі для:
-
-- Resend (email): `src/lib/email/resendGateway.ts`, `src/routes/api/email.*`
-- Telegram bot: `src/routes/hooks/telegram.*`
-
-Це **не** AI-витрати — це проксі через Lovable Gateway. НЕ застосовуй killswitch там.
-
-## При додаванні нових AI-фіч
-
-ОБОВ'ЯЗКОВО:
-
-1. Імпортуй `isLovableAiEnabled` з `@/lib/acos/aiKillswitch`
-2. Перевіряй на самому початку функції
-3. Завжди май детермінований fallback (template/heuristic)
-
-Не використовуй raw `process.env.LOVABLE_API_KEY` як єдиний guard для AI-completions.
+`LOVABLE_API_KEY` також використовується як проксі для Resend (`src/lib/email/resendGateway.ts`,
+`src/routes/api/email.*`) і Telegram (`src/routes/hooks/telegram.*`). `ACOS_AI_*` на них не діє.

@@ -7,7 +7,7 @@ import { FANOUT_TENANT_STATUSES } from "@/lib/acos/fanoutTenants";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { jsonError, jsonOk } from "@/lib/acos/agentRuntime";
-import { runWinbackForTenant } from "./engines.winback";
+import { runWinbackForTenant } from "@/lib/acos/winbackEngine";
 import { dispatchTenantOutbound } from "@/lib/acos/channels";
 import type { Database } from "@/integrations/supabase/types";
 import { isCronToken } from "@/lib/acos/cronAuth";

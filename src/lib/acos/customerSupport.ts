@@ -10,7 +10,14 @@
  * Очікуваний ефект: -60% часу відповіді, +25% задоволеності.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { z } from "zod";
+import { runAiTask } from "@/lib/ai/router";
 import { aiChat, isAnyAiEnabled } from "./aiGateway";
+
+const classificationSchema = z.object({
+  category: z.enum(["shipping", "return", "payment", "product", "complaint", "other"]),
+  priority: z.enum(["low", "medium", "high", "urgent"]),
+});
 
 export type SupportTicket = {
   id: string;
@@ -28,6 +35,7 @@ export type SupportTicket = {
  * Категоризувати запит клієнта.
  */
 export async function categorizeTicket(
+  tenantId: string,
   subject: string,
   body: string,
 ): Promise<{ category: string; priority: string; autoReply?: string }> {
@@ -49,18 +57,15 @@ export async function categorizeTicket(
 
   // AI категоризація
   if (isAnyAiEnabled()) {
-    const result = await aiChat({
-      system: `You are a customer support classifier. Categorize this ticket into: shipping, return, payment, product, complaint, other. Also set priority: low, medium, high, urgent. Return JSON: {"category":"...","priority":"..."}`,
+    const result = await runAiTask({
+      tenantId,
+      task: "classification",
+      agent: "customer_support",
+      schema: classificationSchema,
+      system: `You are a customer support classifier. Pick the category and the priority of this ticket.`,
       user: `Subject: ${subject}\nBody: ${body.slice(0, 500)}`,
-      temperature: 0.1,
     });
-
-    try {
-      const parsed = JSON.parse(result.content ?? "{}");
-      return parsed;
-    } catch {
-      // fallback
-    }
+    if (result.ok) return result.data;
   }
 
   return { category: "other", priority: "medium" };
@@ -70,6 +75,7 @@ export async function categorizeTicket(
  * Згенерувати автоматичну відповідь.
  */
 export async function generateAutoReply(
+  tenantId: string,
   category: string,
   subject: string,
   body: string,
@@ -78,9 +84,11 @@ export async function generateAutoReply(
   if (!isAnyAiEnabled()) return null;
 
   const result = await aiChat({
+    tenantId,
+    task: "short_reply",
+    agent: "customer_support",
     system: `You are a friendly customer support agent for "${brandName}". Write a helpful, concise reply (2-3 sentences) in Ukrainian. Be empathetic and solution-oriented.`,
     user: `Category: ${category}\nSubject: ${subject}\nCustomer message: ${body.slice(0, 500)}`,
-    temperature: 0.4,
   });
 
   return result.content;
