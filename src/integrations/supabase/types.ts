@@ -456,6 +456,101 @@ export type Database = {
           },
         ];
       };
+      agent_proposals: {
+        Row: {
+          action_type: string;
+          agent_type: string;
+          confidence_score: number;
+          created_at: string;
+          currency: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          dedup_key: string | null;
+          evidence: Json;
+          executed_at: string | null;
+          execution_error: string | null;
+          execution_payload: Json;
+          execution_result: Json | null;
+          execution_status: Database["public"]["Enums"]["proposal_execution_status"];
+          expected_revenue_cents: number;
+          expires_at: string;
+          id: string;
+          rejection_reason: string | null;
+          rollback_payload: Json | null;
+          rolled_back_at: string | null;
+          rolled_back_by: string | null;
+          status: Database["public"]["Enums"]["proposal_status"];
+          summary: string;
+          tenant_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          action_type: string;
+          agent_type: string;
+          confidence_score: number;
+          created_at?: string;
+          currency: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          dedup_key?: string | null;
+          evidence?: Json;
+          executed_at?: string | null;
+          execution_error?: string | null;
+          execution_payload: Json;
+          execution_result?: Json | null;
+          execution_status?: Database["public"]["Enums"]["proposal_execution_status"];
+          expected_revenue_cents: number;
+          expires_at?: string;
+          id?: string;
+          rejection_reason?: string | null;
+          rollback_payload?: Json | null;
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          status?: Database["public"]["Enums"]["proposal_status"];
+          summary: string;
+          tenant_id: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          action_type?: string;
+          agent_type?: string;
+          confidence_score?: number;
+          created_at?: string;
+          currency?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          dedup_key?: string | null;
+          evidence?: Json;
+          executed_at?: string | null;
+          execution_error?: string | null;
+          execution_payload?: Json;
+          execution_result?: Json | null;
+          execution_status?: Database["public"]["Enums"]["proposal_execution_status"];
+          expected_revenue_cents?: number;
+          expires_at?: string;
+          id?: string;
+          rejection_reason?: string | null;
+          rollback_payload?: Json | null;
+          rolled_back_at?: string | null;
+          rolled_back_by?: string | null;
+          status?: Database["public"]["Enums"]["proposal_status"];
+          summary?: string;
+          tenant_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agent_proposals_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ai_actions: {
         Row: {
           action_type: string;
@@ -706,6 +801,7 @@ export type Database = {
       audit_log: {
         Row: {
           action: string;
+          actor_type: string;
           actor_user_id: string | null;
           after: Json | null;
           before: Json | null;
@@ -713,10 +809,13 @@ export type Database = {
           entity_id: string | null;
           entity_type: string;
           id: number;
+          metadata: Json;
+          proposal_id: string | null;
           tenant_id: string | null;
         };
         Insert: {
           action: string;
+          actor_type?: string;
           actor_user_id?: string | null;
           after?: Json | null;
           before?: Json | null;
@@ -724,10 +823,13 @@ export type Database = {
           entity_id?: string | null;
           entity_type: string;
           id?: number;
+          metadata?: Json;
+          proposal_id?: string | null;
           tenant_id?: string | null;
         };
         Update: {
           action?: string;
+          actor_type?: string;
           actor_user_id?: string | null;
           after?: Json | null;
           before?: Json | null;
@@ -735,6 +837,8 @@ export type Database = {
           entity_id?: string | null;
           entity_type?: string;
           id?: number;
+          metadata?: Json;
+          proposal_id?: string | null;
           tenant_id?: string | null;
         };
         Relationships: [];
@@ -1885,6 +1989,7 @@ export type Database = {
           consent_marketing: boolean;
           created_at: string;
           email: string | null;
+          external_id: string | null;
           first_order_at: string | null;
           id: string;
           last_contacted_at: string | null;
@@ -1892,7 +1997,9 @@ export type Database = {
           lifecycle_stage: string;
           metadata: Json;
           name: string | null;
+          phone: string | null;
           predicted_next_order_at: string | null;
+          source: string | null;
           telegram_chat_id: string | null;
           telegram_username: string | null;
           tenant_id: string;
@@ -1908,6 +2015,7 @@ export type Database = {
           consent_marketing?: boolean;
           created_at?: string;
           email?: string | null;
+          external_id?: string | null;
           first_order_at?: string | null;
           id?: string;
           last_contacted_at?: string | null;
@@ -1915,7 +2023,9 @@ export type Database = {
           lifecycle_stage?: string;
           metadata?: Json;
           name?: string | null;
+          phone?: string | null;
           predicted_next_order_at?: string | null;
+          source?: string | null;
           telegram_chat_id?: string | null;
           telegram_username?: string | null;
           tenant_id: string;
@@ -1931,6 +2041,7 @@ export type Database = {
           consent_marketing?: boolean;
           created_at?: string;
           email?: string | null;
+          external_id?: string | null;
           first_order_at?: string | null;
           id?: string;
           last_contacted_at?: string | null;
@@ -1938,7 +2049,9 @@ export type Database = {
           lifecycle_stage?: string;
           metadata?: Json;
           name?: string | null;
+          phone?: string | null;
           predicted_next_order_at?: string | null;
+          source?: string | null;
           telegram_chat_id?: string | null;
           telegram_username?: string | null;
           tenant_id?: string;
@@ -3611,8 +3724,12 @@ export type Database = {
           created_at: string;
           currency: string;
           customer_email: string | null;
+          customer_id: string | null;
           customer_name: string | null;
+          customer_phone: string | null;
           customer_user_id: string | null;
+          discount_cents: number;
+          external_id: string | null;
           fulfilled_at: string | null;
           id: string;
           metadata: Json;
@@ -3620,10 +3737,14 @@ export type Database = {
           paid_at: string | null;
           payment_method: string;
           payment_ref: string | null;
+          payment_status: string;
+          promo_code: string | null;
           shipping_address: Json | null;
           shipping_cost_cents: number;
           shipping_method: string | null;
+          source: string | null;
           status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
           tenant_id: string;
           total_cents: number;
           tracking_number: string | null;
@@ -3635,8 +3756,12 @@ export type Database = {
           created_at?: string;
           currency?: string;
           customer_email?: string | null;
+          customer_id?: string | null;
           customer_name?: string | null;
+          customer_phone?: string | null;
           customer_user_id?: string | null;
+          discount_cents?: number;
+          external_id?: never;
           fulfilled_at?: string | null;
           id?: string;
           metadata?: Json;
@@ -3644,10 +3769,14 @@ export type Database = {
           paid_at?: string | null;
           payment_method?: string;
           payment_ref?: string | null;
+          payment_status?: string;
+          promo_code?: string | null;
           shipping_address?: Json | null;
           shipping_cost_cents?: number;
           shipping_method?: string | null;
+          source?: never;
           status?: Database["public"]["Enums"]["order_status"];
+          subtotal_cents?: number;
           tenant_id: string;
           total_cents?: number;
           tracking_number?: string | null;
@@ -3659,8 +3788,12 @@ export type Database = {
           created_at?: string;
           currency?: string;
           customer_email?: string | null;
+          customer_id?: string | null;
           customer_name?: string | null;
+          customer_phone?: string | null;
           customer_user_id?: string | null;
+          discount_cents?: number;
+          external_id?: never;
           fulfilled_at?: string | null;
           id?: string;
           metadata?: Json;
@@ -3668,10 +3801,14 @@ export type Database = {
           paid_at?: string | null;
           payment_method?: string;
           payment_ref?: string | null;
+          payment_status?: string;
+          promo_code?: string | null;
           shipping_address?: Json | null;
           shipping_cost_cents?: number;
           shipping_method?: string | null;
+          source?: never;
           status?: Database["public"]["Enums"]["order_status"];
+          subtotal_cents?: number;
           tenant_id?: string;
           total_cents?: number;
           tracking_number?: string | null;
@@ -5067,6 +5204,7 @@ export type Database = {
           created_at: string;
           currency: string;
           description: string | null;
+          external_id: string | null;
           has_variants: boolean;
           id: string;
           image_url: string | null;
@@ -5077,6 +5215,7 @@ export type Database = {
           seo_description: string | null;
           seo_title: string | null;
           sku: string | null;
+          source: string | null;
           stock: number;
           tags: string[];
           tenant_id: string;
@@ -5090,6 +5229,7 @@ export type Database = {
           created_at?: string;
           currency?: string;
           description?: string | null;
+          external_id?: never;
           has_variants?: boolean;
           id?: string;
           image_url?: string | null;
@@ -5100,6 +5240,7 @@ export type Database = {
           seo_description?: string | null;
           seo_title?: string | null;
           sku?: string | null;
+          source?: never;
           stock?: number;
           tags?: string[];
           tenant_id: string;
@@ -5113,6 +5254,7 @@ export type Database = {
           created_at?: string;
           currency?: string;
           description?: string | null;
+          external_id?: never;
           has_variants?: boolean;
           id?: string;
           image_url?: string | null;
@@ -5123,6 +5265,7 @@ export type Database = {
           seo_description?: string | null;
           seo_title?: string | null;
           sku?: string | null;
+          source?: never;
           stock?: number;
           tags?: string[];
           tenant_id?: string;
@@ -6970,6 +7113,51 @@ export type Database = {
       };
     };
     Views: {
+      audit_logs: {
+        Row: {
+          action: string | null;
+          actor_type: string | null;
+          actor_user_id: string | null;
+          after: Json | null;
+          before: Json | null;
+          created_at: string | null;
+          entity_id: string | null;
+          entity_type: string | null;
+          id: number | null;
+          metadata: Json | null;
+          proposal_id: string | null;
+          workspace_id: string | null;
+        };
+        Relationships: [];
+      };
+      integrations: {
+        Row: {
+          config: Json | null;
+          created_at: string | null;
+          has_credentials: boolean | null;
+          id: string | null;
+          is_active: boolean | null;
+          last_sync_at: string | null;
+          last_sync_error: string | null;
+          last_sync_status: string | null;
+          provider: string | null;
+          updated_at: string | null;
+          workspace_id: string | null;
+        };
+        Relationships: [];
+      };
+      workspaces: {
+        Row: {
+          created_at: string | null;
+          id: string | null;
+          name: string | null;
+          owner_user_id: string | null;
+          slug: string | null;
+          status: Database["public"]["Enums"]["tenant_status"] | null;
+          updated_at: string | null;
+        };
+        Relationships: [];
+      };
       acos_loop_activity: {
         Row: {
           detail: string | null;
@@ -7020,6 +7208,47 @@ export type Database = {
       };
     };
     Functions: {
+      import_batch: {
+        Args: {
+          _batch_no: number;
+          _job_id: string;
+          _records: Json;
+          _rejected?: Json;
+          _tenant_id: string;
+        };
+        Returns: Json;
+      };
+      analytics_orders_page: {
+        Args: {
+          _after_at?: string;
+          _after_id?: string;
+          _limit?: number;
+          _since: string;
+          _tenant_id: string;
+        };
+        Returns: Json;
+      };
+      review_agent_proposal: {
+        Args: { _proposal_id: string; _approve: boolean; _reason?: string };
+        Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      request_proposal_rollback: {
+        Args: { _proposal_id: string };
+        Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      claim_proposal_execution: {
+        Args: { _proposal_id: string };
+        Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      complete_proposal_execution: {
+        Args: { _proposal_id: string; _ok: boolean; _result?: Json; _rollback_payload?: Json; _error?: string };
+        Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      complete_proposal_rollback: {
+        Args: { _proposal_id: string; _ok: boolean; _error?: string };
+        Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      recompute_customer_stats: { Args: { _customer_ids: string[] }; Returns: undefined };
       _agent_slug_for: { Args: { _agent_id: string }; Returns: string };
       get_tenant_payment_settings: {
         Args: { _tenant_id: string };
@@ -8203,6 +8432,13 @@ export type Database = {
       };
     };
     Enums: {
+      proposal_status: "PENDING" | "APPROVED" | "REJECTED" | "ROLLED_BACK";
+      proposal_execution_status:
+        | "NOT_STARTED"
+        | "EXECUTING"
+        | "SUCCEEDED"
+        | "FAILED"
+        | "ROLLING_BACK";
       agent_mode: "off" | "suggest" | "auto";
       agent_risk_level: "low" | "medium" | "high";
       app_role: "super_admin";
@@ -8400,6 +8636,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      proposal_status: ["PENDING", "APPROVED", "REJECTED", "ROLLED_BACK"],
+      proposal_execution_status: [
+        "NOT_STARTED",
+        "EXECUTING",
+        "SUCCEEDED",
+        "FAILED",
+        "ROLLING_BACK",
+      ],
       agent_mode: ["off", "suggest", "auto"],
       agent_risk_level: ["low", "medium", "high"],
       app_role: ["super_admin"],
