@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
+import { useApplyInsight } from "@/components/owner/proposals/useProposals";
+import { isProposalInsight } from "@/lib/agents/insights";
 import { useT } from "@/lib/i18n";
 import { MSG } from "@/lib/glossary";
 import type { InsightCopy, LocalizedCopy } from "@/lib/acos/insightCopy";
@@ -27,6 +29,10 @@ const INSIGHT_TYPE_LABEL: Record<string, string> = {
   low_engagement_product: "слабкий інтерес до товару",
   abandoned_cart: "покинутий кошик",
   stockout_predicted: "товар скоро закінчиться",
+  restock_alert_urgent: "терміново поповнити склад",
+  inventory_forecast_warn: "товару не вистачить",
+  high_value_churn_risk: "ризик втратити цінного клієнта",
+  bundle_opportunity: "набір товарів",
   churn_risk: "ризик втратити клієнта",
   cohort_segmentation: "групування клієнтів",
   winback_triggered: "повернення клієнта",
@@ -156,6 +162,15 @@ export function InsightsPanel({ tenantId }: Props) {
     onError: (e: Error) => toast.error(e.message || MSG.errApply),
   });
 
+  // Дії з клієнтами, наборами й закупівлями йдуть через пропозиції: з журналом і відкатом.
+  const applyAsProposal = useApplyInsight(tenantId);
+  const applyInsight = (i: Insight) =>
+    isProposalInsight(i.insight_type)
+      ? applyAsProposal.mutate(i.id, {
+          onSuccess: () => qc.invalidateQueries({ queryKey: ["insights", tenantId] }),
+        })
+      : apply.mutate(i.id);
+
   const dismiss = useMutation({
     mutationFn: async (insightId: string) => {
       const { error } = await supabase
@@ -197,7 +212,9 @@ export function InsightsPanel({ tenantId }: Props) {
                 cls: "text-muted-foreground bg-muted/30 border-border",
               };
               const Icon = style.Icon;
-              const pending = apply.isPending && apply.variables === i.id;
+              const pending =
+                (apply.isPending && apply.variables === i.id) ||
+                (applyAsProposal.isPending && applyAsProposal.variables === i.id);
               const copy = pickCopy(i.metrics ?? {}, lang);
               const headline = copy?.headline ?? i.title;
               const why = copy?.why ?? i.description;
@@ -251,7 +268,7 @@ export function InsightsPanel({ tenantId }: Props) {
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Button size="sm" onClick={() => apply.mutate(i.id)} disabled={pending}>
+                      <Button size="sm" onClick={() => applyInsight(i)} disabled={pending}>
                         {pending ? (
                           <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                         ) : (

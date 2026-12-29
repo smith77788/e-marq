@@ -12,6 +12,7 @@ import type { AgentSummary } from "./summary";
 export const MAX_CARDS_PER_AGENT = 3;
 
 export type OrchestratorDeps = {
+  marketBlock?: string;
   /** null — LLM вимкнено, недоступний або вичерпано бюджет: працюємо з чернетками. */
   writeCopy(input: {
     agent: AgentType;
@@ -68,12 +69,12 @@ export async function runAgent(
     const copy = await deps.writeCopy({
       agent: agent.type,
       task: agent.aiTask,
-      system: buildSystemPrompt(agent, summary.brand_name, memory),
+      system: buildSystemPrompt(agent, summary.brand_name, memory, deps.marketBlock),
       user: buildUserPrompt(shortlist),
     });
     report.usedAi = copy !== null;
 
-    for (const { candidate, drafts } of plan(shortlist, copy, report.notes)) {
+    for (const { candidate, drafts } of plan(shortlist, copy, report.notes, deps.marketBlock)) {
       let saved = false;
       for (const draft of drafts) {
         const violations = await validate(draft, deps);
@@ -101,6 +102,7 @@ function plan(
   shortlist: readonly Candidate[],
   copy: CopyResult | null,
   notes: string[],
+  marketBlock?: string,
 ): Array<{ candidate: Candidate; drafts: ProposalDraft[] }> {
   if (!copy) return shortlist.map((candidate) => ({ candidate, drafts: [candidate.draft] }));
   const out: Array<{ candidate: Candidate; drafts: ProposalDraft[] }> = [];
@@ -109,7 +111,7 @@ function plan(
     const candidate = shortlist[p.index];
     if (!candidate || seen.has(p.index)) continue;
     seen.add(p.index);
-    const edited = applyCopy(candidate, p);
+    const edited = applyCopy(candidate, p, marketBlock);
     if (!edited) notes.push(`Текст LLM відхилено, взято чернетку: ${candidate.draft.dedup_key}`);
     out.push({ candidate, drafts: edited ? [edited, candidate.draft] : [candidate.draft] });
   }

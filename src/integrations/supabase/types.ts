@@ -7633,10 +7633,8 @@ export type Database = {
       };
       tenant_has_external_store: { Args: { _tenant_id: string }; Returns: boolean };
       get_agent_proposal_totals: { Args: { _tenant_id: string }; Returns: Json };
-      get_agent_workspace_facts: {
-        Args: { _tenant_id: string; _customer_ids: string[] };
-        Returns: Json;
-      };
+      get_agent_summary: { Args: { _tenant_id: string }; Returns: Json };
+      check_agent_payload: { Args: { _tenant_id: string; _payload: Json }; Returns: string[] };
       recompute_customer_stats: { Args: { _customer_ids: string[] }; Returns: undefined };
       _agent_slug_for: { Args: { _agent_id: string }; Returns: string };
       get_tenant_payment_settings: {

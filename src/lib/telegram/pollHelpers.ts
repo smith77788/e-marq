@@ -5,7 +5,9 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendTelegramText } from "@/lib/acos/channels";
 import { handleOwnerCommand, sendOwnerMessage } from "@/lib/telegram/ownerMenu";
+import { isProposalInsight } from "@/lib/agents/insights";
 import {
+  applyInsightFromTelegram,
   handleProposalButton,
   isProposalButton,
   type TgButton,
@@ -132,20 +134,32 @@ export async function processCallback(
   if (scope === "i") {
     const { data: ins } = await supabaseAdmin
       .from("ai_insights")
-      .select("id, tenant_id, title, status")
+      .select("id, tenant_id, title, status, insight_type")
       .eq("id", id)
       .maybeSingle();
     if (!ins || ins.tenant_id !== tenantId) {
       await tgAnswerCallback(cb.id, "Не знайдено");
       return;
     }
-    if (op === "apply") {
+    if (op === "apply" && isProposalInsight(ins.insight_type)) {
+      const reply = await applyInsightFromTelegram(String(cb.from.id), tenantId, id);
+      await tgAnswerCallback(cb.id, reply.toast);
+      if (msgId && reply.html) await tgEditMessage(chatId, msgId, reply.html, reply.buttons);
+    } else if (op === "apply") {
       const res = await fetch(`${appOrigin}/hooks/actions/apply`, {
         method: "POST",
         headers: getInternalAgentAuthHeaders(),
         body: JSON.stringify({ insight_id: id }),
       });
       const errorText = res.ok ? null : await res.text().catch(() => "");
+      const reply = (res.ok ? await res.json().catch(() => null) : null) as {
+        skipped?: boolean;
+      } | null;
+      if (reply?.skipped) {
+        // Без цього власник бачив «Застосовано», хоча нічого не сталося.
+        await tgAnswerCallback(cb.id, "Цю дію можна виконати лише в кабінеті MARQ");
+        return;
+      }
       await tgAnswerCallback(cb.id, res.ok ? "✅ Застосовано" : "Не вдалося застосувати");
       if (!res.ok) {
         await sendTelegramText(

@@ -69,7 +69,13 @@ export const retentionAgent: GrowthAgent = {
       skipped.push("Без знижки: собівартість вказана не для всіх товарів");
     } else {
       const allowed = Math.floor(
-        Math.min(DEFAULT_DISCOUNT_PCT, memory.maxDiscountPct, margin.pct / 3),
+        Math.min(
+          DEFAULT_DISCOUNT_PCT,
+          memory.maxDiscountPct,
+          margin.pct / 3,
+          // Промокод діє на весь каталог, тож межу ставить найменш маржинальний товар.
+          summary.catalogue_max_discount_pct,
+        ),
       );
       if (allowed >= MIN_USEFUL_DISCOUNT_PCT) discount = allowed;
       else skipped.push("Без знижки: її не дозволяє маржа або попередні рішення власника");

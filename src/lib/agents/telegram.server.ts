@@ -6,6 +6,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatMoney } from "@/lib/money";
+import { markInsightApplied, proposeFromInsight } from "./applyInsight.server";
 import {
   executeApprovedProposal,
   failure,
@@ -17,6 +18,7 @@ import { proposalErrorText } from "./proposalErrors";
 
 export type TgButton = { text: string; callback_data: string };
 export type TgCard = { html: string; buttons: TgButton[][] };
+export type TgReply = { toast: string } & Partial<TgCard>;
 
 export async function decideFromTelegram(input: {
   /** id того, хто натиснув (callback_query.from.id), а не чату. */
@@ -57,29 +59,60 @@ const ACTION = { yes: "approve", no: "reject", undo: "rollback" } as const;
 
 export const isProposalButton = (data: string) => data.startsWith("prop:");
 
-export async function handleProposalButton(
-  telegramUserId: string,
-  data: string,
-): Promise<{ toast: string } & Partial<TgCard>> {
+export async function handleProposalButton(telegramUserId: string, data: string): Promise<TgReply> {
   const m = BUTTON.exec(data);
   if (!m) return { toast: "Невірний запит" };
   const proposalId = m[2];
-  let result: ProposalActionResult;
+  const action = ACTION[m[1] as keyof typeof ACTION];
+  return answer(proposalId, () =>
+    decideFromTelegram({ chatId: telegramUserId, proposalId, action }),
+  );
+}
+
+/** «Зробити» під підказкою: свіжа пропозиція й одразу «Так» від того, хто натиснув. */
+export async function applyInsightFromTelegram(
+  telegramUserId: string,
+  tenantId: string,
+  insightId: string,
+): Promise<TgReply> {
+  let proposed: Awaited<ReturnType<typeof proposeFromInsight>>;
   try {
-    result = await decideFromTelegram({
+    proposed = await proposeFromInsight(tenantId, insightId);
+  } catch (e) {
+    console.error("[telegram.insight]", insightId, e);
+    proposed = { ok: false, code: "internal_error" };
+  }
+  if (!proposed.ok) return refusal(proposed);
+  const { proposalId } = proposed;
+  return answer(proposalId, async () => {
+    const result = await decideFromTelegram({
       chatId: telegramUserId,
       proposalId,
-      action: ACTION[m[1] as keyof typeof ACTION],
+      action: "approve",
     });
+    if (result.ok) await markInsightApplied(tenantId, insightId);
+    return result;
+  });
+}
+
+function refusal(r: { code: string; details?: string[] }): TgReply {
+  // Telegram обмежує підказку 200 символами.
+  const text = [proposalErrorText(r.code), ...(r.details ?? [])].join(" ");
+  return { toast: text.length <= 200 ? text : `${text.slice(0, 199)}…` };
+}
+
+async function answer(
+  proposalId: string,
+  decide: () => Promise<ProposalActionResult>,
+): Promise<TgReply> {
+  let result: ProposalActionResult;
+  try {
+    result = await decide();
   } catch (e) {
-    console.error("[telegram.proposal]", m[1], proposalId, e);
+    console.error("[telegram.proposal]", proposalId, e);
     result = { ok: false, code: "internal_error" };
   }
-  if (!result.ok) {
-    // Telegram обмежує підказку 200 символами.
-    const text = [proposalErrorText(result.code), ...(result.details ?? [])].join(" ");
-    return { toast: text.length <= 200 ? text : `${text.slice(0, 199)}…` };
-  }
+  if (!result.ok) return refusal(result);
   const { data: p, error } = await supabaseAdmin
     .from("agent_proposals")
     .select("title")

@@ -143,6 +143,7 @@ import { Route as HooksAgentsOutreachGoogleHunterRouteImport } from './routes/ho
 import { Route as HooksAgentsOutreachComposerRouteImport } from './routes/hooks/agents.outreach-composer'
 import { Route as HooksAgentsOutreachActionExecutorRouteImport } from './routes/hooks/agents.outreach-action-executor'
 import { Route as HooksAgentsOrderStatusNotifierRouteImport } from './routes/hooks/agents.order-status-notifier'
+import { Route as HooksAgentsOrchestratorRouteImport } from './routes/hooks/agents.orchestrator'
 import { Route as HooksAgentsOnboardingRouteImport } from './routes/hooks/agents.onboarding'
 import { Route as HooksAgentsNurtureRoiRouteImport } from './routes/hooks/agents.nurture-roi'
 import { Route as HooksAgentsNotificationRouterRouteImport } from './routes/hooks/agents.notification-router'
@@ -214,6 +215,7 @@ import { Route as ApiReviewsCandidatesRouteImport } from './routes/api/reviews.c
 import { Route as ApiReturnsRiskRouteImport } from './routes/api/returns.risk'
 import { Route as ApiReportsGenerateRouteImport } from './routes/api/reports.generate'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
+import { Route as ApiProposalsActRouteImport } from './routes/api/proposals.act'
 import { Route as ApiProductsWidgetsRouteImport } from './routes/api/products.widgets'
 import { Route as ApiProductsCompareRouteImport } from './routes/api/products.compare'
 import { Route as ApiProductsBundlesRouteImport } from './routes/api/products.bundles'
@@ -276,6 +278,7 @@ import { Route as AuthenticatedBrandTeamRouteImport } from './routes/_authentica
 import { Route as AuthenticatedBrandSiteBuilderRouteImport } from './routes/_authenticated/brand.site-builder'
 import { Route as AuthenticatedBrandSettingsRouteImport } from './routes/_authenticated/brand.settings'
 import { Route as AuthenticatedBrandRoiRouteImport } from './routes/_authenticated/brand.roi'
+import { Route as AuthenticatedBrandProposalsRouteImport } from './routes/_authenticated/brand.proposals'
 import { Route as AuthenticatedBrandPromotionsRouteImport } from './routes/_authenticated/brand.promotions'
 import { Route as AuthenticatedBrandProductsRouteImport } from './routes/_authenticated/brand.products'
 import { Route as AuthenticatedBrandOrdersRouteImport } from './routes/_authenticated/brand.orders'
@@ -1053,6 +1056,11 @@ const HooksAgentsOrderStatusNotifierRoute =
     path: '/hooks/agents/order-status-notifier',
     getParentRoute: () => rootRouteImport,
   } as any)
+const HooksAgentsOrchestratorRoute = HooksAgentsOrchestratorRouteImport.update({
+  id: '/hooks/agents/orchestrator',
+  path: '/hooks/agents/orchestrator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HooksAgentsOnboardingRoute = HooksAgentsOnboardingRouteImport.update({
   id: '/hooks/agents/onboarding',
   path: '/hooks/agents/onboarding',
@@ -1442,6 +1450,11 @@ const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
   path: '/api/public/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProposalsActRoute = ApiProposalsActRouteImport.update({
+  id: '/api/proposals/act',
+  path: '/api/proposals/act',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProductsWidgetsRoute = ApiProductsWidgetsRouteImport.update({
   id: '/api/products/widgets',
   path: '/api/products/widgets',
@@ -1759,6 +1772,12 @@ const AuthenticatedBrandRoiRoute = AuthenticatedBrandRoiRouteImport.update({
   path: '/brand/roi',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedBrandProposalsRoute =
+  AuthenticatedBrandProposalsRouteImport.update({
+    id: '/brand/proposals',
+    path: '/brand/proposals',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedBrandPromotionsRoute =
   AuthenticatedBrandPromotionsRouteImport.update({
     id: '/brand/promotions',
@@ -2221,6 +2240,7 @@ export interface FileRoutesByFullPath {
   '/brand/orders': typeof AuthenticatedBrandOrdersRoute
   '/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
+  '/brand/proposals': typeof AuthenticatedBrandProposalsRoute
   '/brand/roi': typeof AuthenticatedBrandRoiRoute
   '/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
@@ -2283,6 +2303,7 @@ export interface FileRoutesByFullPath {
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
+  '/api/proposals/act': typeof ApiProposalsActRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/reports/generate': typeof ApiReportsGenerateRoute
   '/api/returns/risk': typeof ApiReturnsRiskRoute
@@ -2354,6 +2375,7 @@ export interface FileRoutesByFullPath {
   '/hooks/agents/notification-router': typeof HooksAgentsNotificationRouterRoute
   '/hooks/agents/nurture-roi': typeof HooksAgentsNurtureRoiRoute
   '/hooks/agents/onboarding': typeof HooksAgentsOnboardingRoute
+  '/hooks/agents/orchestrator': typeof HooksAgentsOrchestratorRoute
   '/hooks/agents/order-status-notifier': typeof HooksAgentsOrderStatusNotifierRoute
   '/hooks/agents/outreach-action-executor': typeof HooksAgentsOutreachActionExecutorRoute
   '/hooks/agents/outreach-composer': typeof HooksAgentsOutreachComposerRoute
@@ -2552,6 +2574,7 @@ export interface FileRoutesByTo {
   '/brand/orders': typeof AuthenticatedBrandOrdersRoute
   '/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
+  '/brand/proposals': typeof AuthenticatedBrandProposalsRoute
   '/brand/roi': typeof AuthenticatedBrandRoiRoute
   '/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
@@ -2614,6 +2637,7 @@ export interface FileRoutesByTo {
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
+  '/api/proposals/act': typeof ApiProposalsActRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/reports/generate': typeof ApiReportsGenerateRoute
   '/api/returns/risk': typeof ApiReturnsRiskRoute
@@ -2685,6 +2709,7 @@ export interface FileRoutesByTo {
   '/hooks/agents/notification-router': typeof HooksAgentsNotificationRouterRoute
   '/hooks/agents/nurture-roi': typeof HooksAgentsNurtureRoiRoute
   '/hooks/agents/onboarding': typeof HooksAgentsOnboardingRoute
+  '/hooks/agents/orchestrator': typeof HooksAgentsOrchestratorRoute
   '/hooks/agents/order-status-notifier': typeof HooksAgentsOrderStatusNotifierRoute
   '/hooks/agents/outreach-action-executor': typeof HooksAgentsOutreachActionExecutorRoute
   '/hooks/agents/outreach-composer': typeof HooksAgentsOutreachComposerRoute
@@ -2886,6 +2911,7 @@ export interface FileRoutesById {
   '/_authenticated/brand/orders': typeof AuthenticatedBrandOrdersRoute
   '/_authenticated/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/_authenticated/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
+  '/_authenticated/brand/proposals': typeof AuthenticatedBrandProposalsRoute
   '/_authenticated/brand/roi': typeof AuthenticatedBrandRoiRoute
   '/_authenticated/brand/settings': typeof AuthenticatedBrandSettingsRoute
   '/_authenticated/brand/site-builder': typeof AuthenticatedBrandSiteBuilderRoute
@@ -2948,6 +2974,7 @@ export interface FileRoutesById {
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
+  '/api/proposals/act': typeof ApiProposalsActRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/reports/generate': typeof ApiReportsGenerateRoute
   '/api/returns/risk': typeof ApiReturnsRiskRoute
@@ -3019,6 +3046,7 @@ export interface FileRoutesById {
   '/hooks/agents/notification-router': typeof HooksAgentsNotificationRouterRoute
   '/hooks/agents/nurture-roi': typeof HooksAgentsNurtureRoiRoute
   '/hooks/agents/onboarding': typeof HooksAgentsOnboardingRoute
+  '/hooks/agents/orchestrator': typeof HooksAgentsOrchestratorRoute
   '/hooks/agents/order-status-notifier': typeof HooksAgentsOrderStatusNotifierRoute
   '/hooks/agents/outreach-action-executor': typeof HooksAgentsOutreachActionExecutorRoute
   '/hooks/agents/outreach-composer': typeof HooksAgentsOutreachComposerRoute
@@ -3220,6 +3248,7 @@ export interface FileRouteTypes {
     | '/brand/orders'
     | '/brand/products'
     | '/brand/promotions'
+    | '/brand/proposals'
     | '/brand/roi'
     | '/brand/settings'
     | '/brand/site-builder'
@@ -3282,6 +3311,7 @@ export interface FileRouteTypes {
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
+    | '/api/proposals/act'
     | '/api/public/contact'
     | '/api/reports/generate'
     | '/api/returns/risk'
@@ -3353,6 +3383,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/notification-router'
     | '/hooks/agents/nurture-roi'
     | '/hooks/agents/onboarding'
+    | '/hooks/agents/orchestrator'
     | '/hooks/agents/order-status-notifier'
     | '/hooks/agents/outreach-action-executor'
     | '/hooks/agents/outreach-composer'
@@ -3551,6 +3582,7 @@ export interface FileRouteTypes {
     | '/brand/orders'
     | '/brand/products'
     | '/brand/promotions'
+    | '/brand/proposals'
     | '/brand/roi'
     | '/brand/settings'
     | '/brand/site-builder'
@@ -3613,6 +3645,7 @@ export interface FileRouteTypes {
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
+    | '/api/proposals/act'
     | '/api/public/contact'
     | '/api/reports/generate'
     | '/api/returns/risk'
@@ -3684,6 +3717,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/notification-router'
     | '/hooks/agents/nurture-roi'
     | '/hooks/agents/onboarding'
+    | '/hooks/agents/orchestrator'
     | '/hooks/agents/order-status-notifier'
     | '/hooks/agents/outreach-action-executor'
     | '/hooks/agents/outreach-composer'
@@ -3884,6 +3918,7 @@ export interface FileRouteTypes {
     | '/_authenticated/brand/orders'
     | '/_authenticated/brand/products'
     | '/_authenticated/brand/promotions'
+    | '/_authenticated/brand/proposals'
     | '/_authenticated/brand/roi'
     | '/_authenticated/brand/settings'
     | '/_authenticated/brand/site-builder'
@@ -3946,6 +3981,7 @@ export interface FileRouteTypes {
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
+    | '/api/proposals/act'
     | '/api/public/contact'
     | '/api/reports/generate'
     | '/api/returns/risk'
@@ -4017,6 +4053,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/notification-router'
     | '/hooks/agents/nurture-roi'
     | '/hooks/agents/onboarding'
+    | '/hooks/agents/orchestrator'
     | '/hooks/agents/order-status-notifier'
     | '/hooks/agents/outreach-action-executor'
     | '/hooks/agents/outreach-composer'
@@ -4232,6 +4269,7 @@ export interface RootRouteChildren {
   ApiProductsBundlesRoute: typeof ApiProductsBundlesRoute
   ApiProductsCompareRoute: typeof ApiProductsCompareRoute
   ApiProductsWidgetsRoute: typeof ApiProductsWidgetsRoute
+  ApiProposalsActRoute: typeof ApiProposalsActRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiReturnsRiskRoute: typeof ApiReturnsRiskRoute
   ApiReviewsCandidatesRoute: typeof ApiReviewsCandidatesRoute
@@ -4302,6 +4340,7 @@ export interface RootRouteChildren {
   HooksAgentsNotificationRouterRoute: typeof HooksAgentsNotificationRouterRoute
   HooksAgentsNurtureRoiRoute: typeof HooksAgentsNurtureRoiRoute
   HooksAgentsOnboardingRoute: typeof HooksAgentsOnboardingRoute
+  HooksAgentsOrchestratorRoute: typeof HooksAgentsOrchestratorRoute
   HooksAgentsOrderStatusNotifierRoute: typeof HooksAgentsOrderStatusNotifierRoute
   HooksAgentsOutreachActionExecutorRoute: typeof HooksAgentsOutreachActionExecutorRoute
   HooksAgentsOutreachComposerRoute: typeof HooksAgentsOutreachComposerRoute
@@ -5333,6 +5372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HooksAgentsOrderStatusNotifierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hooks/agents/orchestrator': {
+      id: '/hooks/agents/orchestrator'
+      path: '/hooks/agents/orchestrator'
+      fullPath: '/hooks/agents/orchestrator'
+      preLoaderRoute: typeof HooksAgentsOrchestratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hooks/agents/onboarding': {
       id: '/hooks/agents/onboarding'
       path: '/hooks/agents/onboarding'
@@ -5830,6 +5876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/proposals/act': {
+      id: '/api/proposals/act'
+      path: '/api/proposals/act'
+      fullPath: '/api/proposals/act'
+      preLoaderRoute: typeof ApiProposalsActRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/products/widgets': {
       id: '/api/products/widgets'
       path: '/api/products/widgets'
@@ -6262,6 +6315,13 @@ declare module '@tanstack/react-router' {
       path: '/brand/roi'
       fullPath: '/brand/roi'
       preLoaderRoute: typeof AuthenticatedBrandRoiRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/brand/proposals': {
+      id: '/_authenticated/brand/proposals'
+      path: '/brand/proposals'
+      fullPath: '/brand/proposals'
+      preLoaderRoute: typeof AuthenticatedBrandProposalsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/brand/promotions': {
@@ -6796,6 +6856,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBrandOrdersRoute: typeof AuthenticatedBrandOrdersRoute
   AuthenticatedBrandProductsRoute: typeof AuthenticatedBrandProductsRouteWithChildren
   AuthenticatedBrandPromotionsRoute: typeof AuthenticatedBrandPromotionsRoute
+  AuthenticatedBrandProposalsRoute: typeof AuthenticatedBrandProposalsRoute
   AuthenticatedBrandRoiRoute: typeof AuthenticatedBrandRoiRoute
   AuthenticatedBrandSettingsRoute: typeof AuthenticatedBrandSettingsRoute
   AuthenticatedBrandSiteBuilderRoute: typeof AuthenticatedBrandSiteBuilderRoute
@@ -6844,6 +6905,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedBrandOrdersRoute: AuthenticatedBrandOrdersRoute,
   AuthenticatedBrandProductsRoute: AuthenticatedBrandProductsRouteWithChildren,
   AuthenticatedBrandPromotionsRoute: AuthenticatedBrandPromotionsRoute,
+  AuthenticatedBrandProposalsRoute: AuthenticatedBrandProposalsRoute,
   AuthenticatedBrandRoiRoute: AuthenticatedBrandRoiRoute,
   AuthenticatedBrandSettingsRoute: AuthenticatedBrandSettingsRoute,
   AuthenticatedBrandSiteBuilderRoute: AuthenticatedBrandSiteBuilderRoute,
@@ -7073,6 +7135,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiProductsBundlesRoute: ApiProductsBundlesRoute,
   ApiProductsCompareRoute: ApiProductsCompareRoute,
   ApiProductsWidgetsRoute: ApiProductsWidgetsRoute,
+  ApiProposalsActRoute: ApiProposalsActRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiReturnsRiskRoute: ApiReturnsRiskRoute,
   ApiReviewsCandidatesRoute: ApiReviewsCandidatesRoute,
@@ -7144,6 +7207,7 @@ const rootRouteChildren: RootRouteChildren = {
   HooksAgentsNotificationRouterRoute: HooksAgentsNotificationRouterRoute,
   HooksAgentsNurtureRoiRoute: HooksAgentsNurtureRoiRoute,
   HooksAgentsOnboardingRoute: HooksAgentsOnboardingRoute,
+  HooksAgentsOrchestratorRoute: HooksAgentsOrchestratorRoute,
   HooksAgentsOrderStatusNotifierRoute: HooksAgentsOrderStatusNotifierRoute,
   HooksAgentsOutreachActionExecutorRoute:
     HooksAgentsOutreachActionExecutorRoute,

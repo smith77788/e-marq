@@ -34,6 +34,8 @@ export function buildSystemPrompt(
   agent: GrowthAgent,
   brandName: string,
   memory: BrandMemory,
+  /** Порівняння з ринком, уже пораховане; порожній рядок, коли даних замало. */
+  marketBlock = "",
 ): string {
   return [
     agent.role,
@@ -46,6 +48,7 @@ export function buildSystemPrompt(
     "- Не обіцяй того, чого немає у фактах: подарунків, безкоштовної доставки, строків.",
     "- Кандидата, який суперечить памʼяті бренду, перенеси в declined з причиною.",
     'Відповідь: лише JSON {"proposals":[{"index","title","summary","message_template"}],"declined":[{"index","reason"}]}.',
+    marketBlock,
     memory.promptBlock,
   ]
     .filter(Boolean)
@@ -83,6 +86,7 @@ export function numbersIn(text: string): string[] {
 export function applyCopy(
   candidate: Candidate,
   copy: CopyResult["proposals"][number],
+  marketBlock = "",
 ): ProposalDraft | null {
   const original = templateOf(candidate.draft);
   const known = new Set(
@@ -92,8 +96,12 @@ export function applyCopy(
         .join(" ; "),
     ),
   );
-  const texts = [copy.title, copy.summary, original === null ? "" : (copy.message_template ?? "")];
-  if (numbersIn(texts.join(" ; ")).some((n) => !known.has(n))) return null;
+  const market = new Set(numbersIn(marketBlock));
+  const ownerText = numbersIn(`${copy.title} ; ${copy.summary}`);
+  if (ownerText.some((n) => !known.has(n) && !market.has(n))) return null;
+  // Покупцю цифри ринку ні до чого: у повідомленні лише факти самої пропозиції.
+  const message = original === null ? "" : (copy.message_template ?? "");
+  if (numbersIn(message).some((n) => !known.has(n))) return null;
 
   const payload = candidate.draft.execution_payload;
   const merged = proposalDraftSchema.safeParse({

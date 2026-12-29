@@ -107,7 +107,8 @@ export function useProposals(tenantId: string) {
   });
 
   const approve = useMutation({
-    mutationFn: (id: string) => postAction("/api/proposals/act", { action: "approve", proposal_id: id }),
+    mutationFn: (id: string) =>
+      postAction("/api/proposals/act", { action: "approve", proposal_id: id }),
     onSuccess: () => toast.success("Готово, дію виконано"),
     onError: (e: Error) => toast.error(e.message),
     onSettled: refresh,
@@ -124,7 +125,8 @@ export function useProposals(tenantId: string) {
     onSettled: refresh,
   });
   const rollback = useMutation({
-    mutationFn: (id: string) => postAction("/api/proposals/act", { action: "rollback", proposal_id: id }),
+    mutationFn: (id: string) =>
+      postAction("/api/proposals/act", { action: "rollback", proposal_id: id }),
     onSuccess: (r) => {
       const sent = Number(r.messagesAlreadySent ?? 0);
       if (sent > 0) {
@@ -147,7 +149,8 @@ export function useProposals(tenantId: string) {
       const noData = reports.length > 0 && reports.every((a) => a.status === "insufficient_data");
       if (failed > 0) toast.error("Частина агентів не змогла завершити аналіз. Спробуйте пізніше");
       else if (created > 0) toast.success(`Нових пропозицій: ${created}`);
-      else if (noData) toast.info("Поки замало продажів для розрахунків. Імпортуйте історію замовлень");
+      else if (noData)
+        toast.info("Поки замало продажів для розрахунків. Імпортуйте історію замовлень");
       else toast.info("Нових пропозицій немає: усе важливе вже запропоновано");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -166,7 +169,9 @@ export function useProposals(tenantId: string) {
 }
 
 const reportsSchema = z.array(
-  z.object({ status: z.enum(["ok", "failed", "insufficient_data"]), created: z.array(z.string()) }).passthrough(),
+  z
+    .object({ status: z.enum(["ok", "failed", "insufficient_data"]), created: z.array(z.string()) })
+    .passthrough(),
 );
 
 /** «Застосувати» на підказці агента з кнопкою «Відкотити» прямо в сповіщенні. */

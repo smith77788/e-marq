@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { uk } from "date-fns/locale";
 import { CheckCircle2, History, MinusCircle } from "lucide-react";
+import { ExecutedProposals } from "@/components/owner/proposals/ExecutedProposals";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -100,7 +101,8 @@ export function AcosActionsLog({ tenantId }: Props) {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        <ExecutedProposals tenantId={tenantId} />
         {isLoading ? (
           <p className="text-sm text-muted-foreground">{MSG.loading}</p>
         ) : actions.length === 0 ? (

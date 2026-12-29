@@ -11,6 +11,9 @@ INSERT INTO public.products (id, tenant_id, name, price_cents, stock, currency) 
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Чай', 10000, 5, 'UAH'),
   ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000a', 'Чашка', 20000, 50, 'UAH'),
   ('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000b', 'Чужий', 20000, 50, 'UAH');
+INSERT INTO public.product_economics (tenant_id, product_id, cogs_cents, min_margin_pct) VALUES
+  ('00000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-000000000001', 5000, 10),
+  ('00000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-000000000002', 10000, 10);
 INSERT INTO public.customers (id, tenant_id, name, email, consent_marketing) VALUES
   ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Олена <b>', 'o@test.invalid', true),
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000a', NULL, 'n@test.invalid', true),
@@ -50,7 +53,7 @@ CREATE FUNCTION t.st(_k text) RETURNS text LANGUAGE sql AS
 
 SELECT t.make('win', 'retention', '{"action":"winback_campaign","discount_pct":10,"promo_valid_days":14,
   "message_template":"{name}, ваш код {code} для чаю & кави",
-  "customer_ids":["20000000-0000-0000-0000-000000000001","20000000-0000-0000-0000-000000000002","20000000-0000-0000-0000-000000000003","20000000-0000-0000-0000-000000000004"]}', 'cancel_winback');
+  "customer_ids":["20000000-0000-0000-0000-000000000001","20000000-0000-0000-0000-000000000002","20000000-0000-0000-0000-000000000003"]}', 'cancel_winback');
 
 DO $$
 DECLARE r jsonb; v_code text; n int;
@@ -63,7 +66,7 @@ BEGIN
 
   r := t.yes('win');
   ASSERT r->>'state' = 'succeeded', r::text;
-  ASSERT (r#>>'{result,messages_queued}')::int = 2, 'no consent or another shop was messaged: ' || r;
+  ASSERT (r#>>'{result,messages_queued}')::int = 2, 'no consent, but messaged: ' || r;
   v_code := r#>>'{result,promo_code}';
   ASSERT v_code ~ '^MQ[A-Z2-9]{7}$', v_code;
   ASSERT EXISTS (SELECT 1 FROM public.outbound_messages WHERE body = 'Олена, ваш код ' || v_code || ' для чаю та кави'), 'body';
@@ -111,8 +114,6 @@ BEGIN
   ASSERT (SELECT is_active FROM public.promotions WHERE proposal_id = t.pid('bun')), 'promo not resumed';
 
   PERFORM t.yes('stock2');
-  ASSERT (public.get_agent_workspace_facts('00000000-0000-0000-0000-00000000000a', '{}')->'on_order')
-    = '{"10000000-0000-0000-0000-000000000001": 7}', 'on order';
   PERFORM t.undo('bun');   -- undone while paused: must stay off after the goods arrive
   PERFORM set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
   PERFORM public.receive_purchase_request(id) FROM public.purchase_requests WHERE proposal_id = t.pid('stock2');
@@ -126,10 +127,21 @@ END $$;
 -- Failures leave no half-made rows.
 SELECT t.make('moved', 'aov_booster', '{"action":"create_bundle","name":"Старa ціна","product_ids":["10000000-0000-0000-0000-000000000001","10000000-0000-0000-0000-000000000002"],"individual_price_cents":100,"bundle_price_cents":90,"discount_pct":10,"valid_days":30}', 'remove_bundle');
 SELECT t.make('foreign', 'aov_booster', '{"action":"upsell_campaign","product_id":"10000000-0000-0000-0000-000000000003","message_template":"Привіт, {name}! Є новинка","customer_ids":["20000000-0000-0000-0000-000000000001"]}', 'cancel_upsell');
+SELECT t.make('alien', 'retention', '{"action":"winback_campaign","discount_pct":0,"promo_valid_days":14,"message_template":"{name}, вітаємо","customer_ids":["20000000-0000-0000-0000-000000000004"]}', 'cancel_winback');
+-- Cost 5000, minimum margin 10%: the floor is 5556 of 10000, so 44% is the most, and 30% is fine
+-- until the cost rises.
+SELECT t.make('loss', 'aov_booster', '{"action":"create_bundle","name":"Дорога собівартість","product_ids":["10000000-0000-0000-0000-000000000001","10000000-0000-0000-0000-000000000002"],"individual_price_cents":30000,"bundle_price_cents":21000,"discount_pct":30,"valid_days":30}', 'remove_bundle');
 SELECT t.make('nobody', 'retention', '{"action":"winback_campaign","discount_pct":10,"promo_valid_days":14,"message_template":"{name} {code}","customer_ids":["20000000-0000-0000-0000-000000000003"]}', 'cancel_winback');
 DO $$
 BEGIN
   ASSERT t.yes('moved') @> '{"state":"failed","error":"price_changed"}';
+  ASSERT t.yes('alien') @> '{"state":"failed","error":"customer_not_found"}', 'another shop''s customer';
+  ASSERT public._product_discount_cap('00000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-000000000001', 10000) = 44;
+  ASSERT public.check_agent_payload('00000000-0000-0000-0000-00000000000a',
+    (SELECT execution_payload FROM public.agent_proposals WHERE id = t.pid('loss'))) = '{}';
+  UPDATE public.product_economics SET cogs_cents = 8000 WHERE product_id = '10000000-0000-0000-0000-000000000001';
+  ASSERT t.yes('loss') @> '{"state":"failed","error":"margin_guard"}', 'sold below cost plus margin';
+  UPDATE public.product_economics SET cogs_cents = 5000 WHERE product_id = '10000000-0000-0000-0000-000000000001';
   ASSERT t.yes('foreign') @> '{"state":"failed","error":"product_unavailable"}';
   ASSERT t.yes('nobody') @> '{"state":"failed","error":"no_reachable_customers"}';
   ASSERT NOT EXISTS (SELECT 1 FROM public.promotions WHERE proposal_id IN (t.pid('moved'), t.pid('nobody'))), 'orphan promo';

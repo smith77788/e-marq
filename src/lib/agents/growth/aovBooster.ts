@@ -104,7 +104,8 @@ function bundleCandidate(
 
   let best: { discount: number; roi: ReturnType<typeof computeRoi> } | null = null;
   for (const discount of BUNDLE_DISCOUNTS) {
-    if (discount > memory.maxDiscountPct || discount > margin.pct / 2) continue;
+    const cap = Math.min(memory.maxDiscountPct, a.max_discount_pct, b.max_discount_pct);
+    if (discount > cap || discount > margin.pct / 2) continue;
     const perBundle = full - discountedCents(full, discount);
     const roi = computeRoi({
       expectedRevenueCents: revenue,

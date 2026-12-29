@@ -10,7 +10,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import { executionPayloadSchema } from "./core/contracts";
-import { checkBeforeExecution } from "./guard.server";
+import { checkPayload } from "./guard.server";
 
 export const proposalActionRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), proposal_id: z.string().uuid() }).strict(),
@@ -47,7 +47,10 @@ export type ProposalActionResult =
   | { ok: false; code: string; details?: string[] };
 
 type UserClient = SupabaseClient<Database>;
-export type ExecutionOutcome = Extract<ProposalActionResult, { outcome: "executed" } | { ok: false }>;
+export type ExecutionOutcome = Extract<
+  ProposalActionResult,
+  { outcome: "executed" } | { ok: false }
+>;
 
 export async function performProposalAction(
   user: UserClient,
@@ -112,7 +115,7 @@ export async function preflight(
 ): Promise<Extract<ProposalActionResult, { ok: false }> | null> {
   const { data, error } = await supabaseAdmin
     .from("agent_proposals")
-    .select("tenant_id, status, title, summary, evidence, execution_payload")
+    .select("tenant_id, status, execution_payload")
     .eq("id", proposalId)
     .maybeSingle();
   if (error) throw error;
@@ -120,10 +123,7 @@ export async function preflight(
   if (!data || data.status !== "PENDING") return null;
   const payload = executionPayloadSchema.safeParse(data.execution_payload);
   if (!payload.success) return failure("invalid_payload");
-  const violations = await checkBeforeExecution(data.tenant_id, payload.data, [
-    data.title,
-    data.summary,
-  ]);
+  const violations = await checkPayload(data.tenant_id, payload.data);
   if (violations.length === 0) return null;
   return { ok: false, code: "guardrail_violation", details: violations };
 }

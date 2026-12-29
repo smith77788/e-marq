@@ -210,6 +210,17 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public._product_cost(_tenant_id uuid, _product_id uuid)
+RETURNS int LANGUAGE sql STABLE SET search_path = public AS $$
+  SELECT COALESCE(
+    (SELECT e.cogs_cents FROM public.product_economics e
+      WHERE e.product_id = _product_id AND e.tenant_id = _tenant_id),
+    (SELECT c.cost_cents FROM public.product_costs c
+      WHERE c.product_id = _product_id AND c.tenant_id = _tenant_id AND c.effective_from <= now()
+        AND (c.effective_to IS NULL OR c.effective_to > now())
+      ORDER BY c.effective_from DESC LIMIT 1));
+$$;
+
 -- Another module adds an action by creating two functions, without editing this file:
 --   _apply_<action_type>(v agent_proposals) RETURNS jsonb  {result, rollback, needs_store?}
 --   _undo_<action_type>(v agent_proposals, _rollback jsonb) RETURNS jsonb  (extra counters or {})
@@ -234,9 +245,13 @@ DECLARE
   v_bundles  uuid[] := '{}';
   v_full     bigint;
   v_plugin   regprocedure;
+  v_violation text;
   r          jsonb;
 BEGIN
   IF v_discount NOT BETWEEN 0 AND 30 THEN RAISE EXCEPTION 'discount_out_of_range'; END IF;
+  -- Prices, costs and products may have changed since the agent's calculation.
+  v_violation := (public.check_agent_payload(v.tenant_id, p))[1];
+  IF v_violation IS NOT NULL THEN RAISE EXCEPTION '%', v_violation; END IF;
 
   CASE v.action_type
   WHEN 'winback_campaign' THEN
@@ -626,48 +641,190 @@ BEGIN
 END;
 $$;
 
--- service_role. Everything the agents need beyond the analytics report.
-CREATE OR REPLACE FUNCTION public.get_agent_workspace_facts(_tenant_id uuid, _customer_ids uuid[])
-RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT jsonb_build_object(
-    'brand_name', COALESCE((SELECT brand_name FROM public.tenant_configs WHERE tenant_id = _tenant_id), ''),
-    'agents', COALESCE((SELECT features->'growth_agents' FROM public.tenant_configs
-                         WHERE tenant_id = _tenant_id), '{}'::jsonb),
-    'external_store', public.tenant_has_external_store(_tenant_id),
-    'reachable', COALESCE((
-      SELECT jsonb_agg(c.id) FROM public.customers c
-       WHERE c.tenant_id = _tenant_id AND c.id = ANY (_customer_ids) AND c.consent_marketing
+-- The largest whole percent off that keeps a price at or above cost + minimum margin.
+-- 0 when the cost is unknown: a sale at a loss could not be ruled out.
+CREATE OR REPLACE FUNCTION public._product_discount_cap(_tenant_id uuid, _product_id uuid, _price_cents int)
+RETURNS int LANGUAGE sql STABLE SET search_path = public AS $$
+  SELECT COALESCE((
+    SELECT CASE WHEN _price_cents > 0 AND x.margin < 100 THEN
+             GREATEST(0, floor(100 - 100 * (x.cost / (1 - x.margin / 100)) / _price_cents))::int ELSE 0 END
+      FROM (SELECT public._product_cost(_tenant_id, _product_id)::numeric AS cost,
+                   COALESCE((SELECT e.min_margin_pct FROM public.product_economics e
+                              WHERE e.product_id = _product_id AND e.tenant_id = _tenant_id), 10) AS margin) x
+     WHERE x.cost IS NOT NULL), 0);
+$$;
+
+-- What is wrong with a payload right now, as codes. Empty: it may be saved or run.
+-- Agents call it before saving; execution calls it again, days later, in its own transaction.
+CREATE OR REPLACE FUNCTION public.check_agent_payload(_tenant_id uuid, _payload jsonb)
+RETURNS text[] LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_products  uuid[] := public._uuids(_payload->'product_ids')
+    || public._uuids(jsonb_path_query_array(_payload, '$.items[*].product_id'))
+    || COALESCE(ARRAY[(_payload->>'product_id')::uuid], '{}');
+  v_customers uuid[] := public._uuids(_payload->'customer_ids');
+  v_discount  int := COALESCE((_payload->>'discount_pct')::int, 0);
+  v_bad       text[] := '{}';
+BEGIN
+  v_products := array_remove(v_products, NULL);
+  IF EXISTS (SELECT 1 FROM unnest(v_products) x WHERE NOT EXISTS (
+       SELECT 1 FROM public.products p WHERE p.id = x AND p.tenant_id = _tenant_id AND p.is_active)) THEN
+    v_bad := v_bad || 'product_unavailable'::text;
+  END IF;
+  IF EXISTS (SELECT 1 FROM unnest(v_customers) x WHERE NOT EXISTS (
+       SELECT 1 FROM public.customers c WHERE c.id = x AND c.tenant_id = _tenant_id)) THEN
+    v_bad := v_bad || 'customer_not_found'::text;
+  END IF;
+  IF _payload ? 'individual_price_cents' AND (_payload->>'individual_price_cents')::bigint IS DISTINCT FROM
+     (SELECT sum(price_cents) FROM public.products WHERE id = ANY (v_products) AND tenant_id = _tenant_id) THEN
+    v_bad := v_bad || 'price_changed'::text;
+  END IF;
+  -- Without a product list the promo code works on the whole catalogue.
+  IF v_discount > 0 AND EXISTS (
+       SELECT 1 FROM public.products p
+        WHERE p.tenant_id = _tenant_id AND p.is_active
+          AND (cardinality(v_products) = 0 OR p.id = ANY (v_products))
+          AND public._product_discount_cap(_tenant_id, p.id, p.price_cents) < v_discount) THEN
+    v_bad := v_bad || 'margin_guard'::text;
+  END IF;
+  RETURN v_bad;
+END;
+$$;
+
+-- service_role. The mathematical summary the agents work from: AgentSummary in
+-- src/lib/agents/core/summary.ts. Counted here, so no order leaves the database.
+-- Only the store's main currency is counted: currencies are never added up. 'USD' is
+-- the column default, and the app shows it as hryvnia (src/lib/money.ts).
+CREATE OR REPLACE FUNCTION public.get_agent_summary(_tenant_id uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_orders int;
+  v_days   int;
+  v_first  timestamptz;
+  v_base   jsonb;
+  v_currency text;
+BEGIN
+  SELECT currency, count(*), min(created_at) INTO v_currency, v_orders, v_first FROM public.orders
+   WHERE tenant_id = _tenant_id AND status IN ('paid', 'fulfilled')
+   GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1;
+  v_base := jsonb_build_object(
+    'toggles', COALESCE((SELECT features->'growth_agents' FROM public.tenant_configs
+                          WHERE tenant_id = _tenant_id), '{}'::jsonb),
+    'total_orders', COALESCE(v_orders, 0));
+  IF v_currency NOT IN ('UAH', 'USD') THEN
+    RETURN v_base || jsonb_build_object('status', 'unsupported_currency');
+  END IF;
+  IF COALESCE(v_orders, 0) < 20 OR v_first > now() - interval '14 days' THEN
+    RETURN v_base || jsonb_build_object('status', 'insufficient_data');
+  END IF;
+  v_days := LEAST(90, ceil(extract(epoch FROM now() - v_first) / 86400))::int;
+
+  RETURN v_base || jsonb_build_object('status', 'ok', 'summary', (
+    WITH sales AS MATERIALIZED (
+      SELECT id, customer_id, total_cents, created_at,
+             created_at > now() - make_interval(days => v_days) AS recent
+        FROM public.orders
+       WHERE tenant_id = _tenant_id AND status IN ('paid', 'fulfilled') AND currency = v_currency
+    ), catalogue AS MATERIALIZED (
+      SELECT p.id, p.name, p.sku, p.price_cents, p.stock, p.metadata,
+             public._product_cost(_tenant_id, p.id) AS cost,
+             public._product_discount_cap(_tenant_id, p.id, p.price_cents) AS cap
+        FROM public.products p
+       WHERE p.tenant_id = _tenant_id AND p.is_active AND p.price_cents > 0
+         AND p.currency IN (v_currency, 'USD')
+    ), by_sku AS (
+      SELECT DISTINCT ON (sku) sku, id FROM catalogue WHERE NULLIF(sku, '') IS NOT NULL ORDER BY sku, id
+    ), lines AS MATERIALIZED (
+      -- Imported history may name a product only by its SKU.
+      SELECT s.id AS order_id, s.customer_id, s.recent, COALESCE(i.product_id, k.id) AS product_id,
+             sum(i.quantity) AS qty
+        FROM sales s
+        JOIN public.order_items i ON i.order_id = s.id
+        LEFT JOIN by_sku k ON i.product_id IS NULL AND k.sku = i.sku
+       WHERE COALESCE(i.product_id, k.id) IS NOT NULL
+       GROUP BY 1, 2, 3, 4
+    ), sold AS MATERIALIZED (
+      SELECT product_id, sum(qty) AS units, count(*) AS orders FROM lines WHERE recent GROUP BY 1
+    ), reachable AS MATERIALIZED (
+      SELECT c.id FROM public.customers c
+       WHERE c.tenant_id = _tenant_id AND c.consent_marketing
          AND (c.telegram_chat_id IS NOT NULL OR c.email IS NOT NULL)
          AND (c.last_contacted_at IS NULL OR c.last_contacted_at < now() - interval '14 days')
          AND NOT EXISTS (SELECT 1 FROM public.outbound_messages m
-                          WHERE m.customer_id = c.id AND m.status IN ('pending', 'sending'))), '[]'::jsonb),
-    'costs', COALESCE((
-      SELECT jsonb_object_agg(p.id, k.cost) FROM public.products p
-      CROSS JOIN LATERAL (SELECT COALESCE(
-          (SELECT e.cogs_cents FROM public.product_economics e
-            WHERE e.product_id = p.id AND e.tenant_id = p.tenant_id),
-          (SELECT c.cost_cents FROM public.product_costs c
-            WHERE c.product_id = p.id AND c.tenant_id = p.tenant_id AND c.effective_from <= now()
-              AND (c.effective_to IS NULL OR c.effective_to > now())
-            ORDER BY c.effective_from DESC LIMIT 1)) AS cost) k
-       WHERE p.tenant_id = _tenant_id AND k.cost IS NOT NULL), '{}'::jsonb),
-    'lead_times', COALESCE((
-      SELECT jsonb_object_agg(id, (metadata->>'lead_time_days')::int) FROM public.products
-       WHERE tenant_id = _tenant_id AND metadata->>'lead_time_days' ~ '^\d{1,3}$'), '{}'::jsonb),
-    'on_order', COALESCE((
-      SELECT jsonb_object_agg(product_id, qty) FROM (
-        SELECT product_id, sum(quantity) AS qty FROM public.purchase_requests
-         WHERE tenant_id = _tenant_id AND status = 'open' GROUP BY product_id) s), '{}'::jsonb),
-    'history', COALESCE((
-      SELECT jsonb_object_agg(kind, jsonb_build_object('sent', sent, 'converted', converted)) FROM (
-        SELECT m.trigger_kind AS kind, count(*) AS sent,
-               count(*) FILTER (WHERE EXISTS (
-                 SELECT 1 FROM public.agent_attributed_orders o
-                  WHERE o.proposal_id = m.proposal_id AND o.customer_id = m.customer_id)) AS converted
-          FROM public.outbound_messages m
-         WHERE m.tenant_id = _tenant_id AND m.proposal_id IS NOT NULL AND m.status = 'sent'
-           AND m.sent_at < now() - interval '14 days'
-         GROUP BY m.trigger_kind) h), '{}'::jsonb));
+                          WHERE m.customer_id = c.id AND m.status IN ('pending', 'sending'))
+    ), buyers AS (
+      SELECT s.customer_id, count(*) AS frequency, round(avg(s.total_cents))::bigint AS avg_cents,
+             floor(extract(epoch FROM now() - max(s.created_at)) / 86400)::int AS recency,
+             CASE WHEN count(*) > 1 THEN
+               round((extract(epoch FROM max(s.created_at) - min(s.created_at)) / 86400 / (count(*) - 1))::numeric, 1) END AS cycle
+        FROM sales s JOIN reachable r ON r.id = s.customer_id
+       GROUP BY 1 HAVING max(s.created_at) < now() - interval '14 days'
+       ORDER BY avg(s.total_cents) * count(*) DESC LIMIT 2000
+    ), baskets AS (
+      -- A wholesale order of 100 articles says nothing about pairs and costs 5,000 of them.
+      SELECT order_id FROM lines WHERE recent GROUP BY 1 HAVING count(*) BETWEEN 2 AND 30
+    ), pairs AS MATERIALIZED (
+      SELECT a.product_id AS a, b.product_id AS b, count(*) AS co
+        FROM baskets k
+        JOIN lines a ON a.order_id = k.order_id JOIN catalogue ca ON ca.id = a.product_id
+        JOIN lines b ON b.order_id = k.order_id AND b.product_id > a.product_id
+        JOIN catalogue cb ON cb.id = b.product_id
+       GROUP BY 1, 2 HAVING count(*) >= 3 ORDER BY count(*) DESC, 1, 2 LIMIT 50
+    ), total AS (SELECT count(DISTINCT order_id) AS n FROM lines WHERE recent
+    ), directions AS (
+      SELECT a AS bought, b AS target FROM (SELECT * FROM pairs ORDER BY co DESC, a, b LIMIT 10) x
+      UNION ALL
+      SELECT b, a FROM (SELECT * FROM pairs ORDER BY co DESC, a, b LIMIT 10) x
+    ), cross_sell AS (
+      SELECT d.bought, d.target, (
+        SELECT COALESCE(jsonb_agg(q.customer_id), '[]') FROM (
+          SELECT DISTINCT l.customer_id FROM lines l JOIN reachable r ON r.id = l.customer_id
+           WHERE l.recent AND l.product_id = d.bought
+             AND NOT EXISTS (SELECT 1 FROM lines n WHERE n.customer_id = l.customer_id AND n.product_id = d.target)
+           ORDER BY 1 LIMIT 200) q) AS customers
+        FROM directions d
+    ), history AS (
+      SELECT m.trigger_kind AS kind, count(*) AS sent,
+             count(*) FILTER (WHERE EXISTS (
+               SELECT 1 FROM public.agent_attributed_orders o
+                WHERE o.proposal_id = m.proposal_id AND o.customer_id = m.customer_id)) AS converted
+        FROM public.outbound_messages m
+       WHERE m.tenant_id = _tenant_id AND m.proposal_id IS NOT NULL AND m.status = 'sent'
+         AND m.sent_at < now() - interval '14 days'
+       GROUP BY 1
+    )
+    SELECT jsonb_build_object(
+      'tenant_id', _tenant_id,
+      'brand_name', COALESCE((SELECT brand_name FROM public.tenant_configs WHERE tenant_id = _tenant_id), ''),
+      'window_days', v_days,
+      'paid_orders', (SELECT count(*) FROM sales WHERE recent),
+      'promo_codes_supported', NOT public.tenant_has_external_store(_tenant_id),
+      'catalogue_max_discount_pct', COALESCE((SELECT min(cap) FROM catalogue), 0),
+      'dormant_customers', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'customer_id', customer_id, 'recency_days', recency, 'frequency', frequency,
+          'avg_order_cents', avg_cents, 'cycle_days', cycle)) FROM buyers), '[]'),
+      'products', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'product_id', c.id, 'name', c.name, 'price_cents', c.price_cents, 'stock', c.stock,
+          'unit_cost_cents', c.cost, 'max_discount_pct', c.cap,
+          'units_sold', s.units, 'velocity_per_day', round(s.units::numeric / v_days, 4),
+          'units_on_order', COALESCE((SELECT sum(q.quantity) FROM public.purchase_requests q
+                                       WHERE q.product_id = c.id AND q.tenant_id = _tenant_id AND q.status = 'open'), 0),
+          'lead_time_days', CASE WHEN c.metadata->>'lead_time_days' ~ '^\d{1,3}$'
+                                 THEN (c.metadata->>'lead_time_days')::int END))
+          FROM catalogue c JOIN sold s ON s.product_id = c.id), '[]'),
+      'pairs', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'product_a_id', p.a, 'product_b_id', p.b, 'orders_a', sa.orders, 'orders_b', sb.orders,
+          'co_orders', p.co, 'lift', round(p.co::numeric * t.n / (sa.orders * sb.orders), 3)))
+          FROM pairs p JOIN sold sa ON sa.product_id = p.a JOIN sold sb ON sb.product_id = p.b
+          CROSS JOIN total t), '[]'),
+      'cross_sell', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'bought_product_id', bought, 'target_product_id', target, 'customer_ids', customers))
+          FROM cross_sell WHERE jsonb_array_length(customers) > 0), '[]'),
+      'winback_history', COALESCE((SELECT jsonb_build_object('sent', sent, 'converted', converted)
+          FROM history WHERE kind = 'winback'), '{"sent":0,"converted":0}'),
+      'upsell_history', COALESCE((SELECT jsonb_build_object('sent', sent, 'converted', converted)
+          FROM history WHERE kind = 'upsell'), '{"sent":0,"converted":0}'))));
+END;
 $$;
 
 -- finishAgentRun() writes 'noop' for a run that found nothing, but the constraint
@@ -695,14 +852,15 @@ REVOKE ALL ON FUNCTION
   public._remember_proposal_decision(), public._new_promo_code(uuid), public._agent_send_delay(),
   public._queue_proposal_messages(public.agent_proposals, text, uuid, text),
   public._apply_proposal(public.agent_proposals), public._uuids(jsonb),
-  public._action_plugin(text, text, text),
+  public._action_plugin(text, text, text), public._product_cost(uuid, uuid),
+  public._product_discount_cap(uuid, uuid, int),
   public.decide_proposal_from_telegram(text, uuid, text, text),
   public._resume_paused(uuid, jsonb), public._undo_proposal(public.agent_proposals, jsonb),
   public.tenant_has_external_store(uuid), public.create_agent_proposal(uuid, jsonb, jsonb),
   public.execute_agent_proposal(uuid), public.settle_agent_proposal(uuid, boolean, text),
   public.rollback_agent_proposal(uuid), public.recover_stuck_proposals(),
   public.receive_purchase_request(uuid), public.claim_outbound_messages(uuid, int),
-  public.get_agent_proposal_totals(uuid), public.get_agent_workspace_facts(uuid, uuid[])
+  public.get_agent_proposal_totals(uuid), public.get_agent_summary(uuid), public.check_agent_payload(uuid, jsonb)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION
   public.create_agent_proposal(uuid, jsonb, jsonb), public.execute_agent_proposal(uuid),
@@ -710,6 +868,6 @@ GRANT EXECUTE ON FUNCTION
   public.recover_stuck_proposals(), public.claim_outbound_messages(uuid, int),
   public.decide_proposal_from_telegram(text, uuid, text, text),
   public.tenant_has_external_store(uuid),
-  public.get_agent_workspace_facts(uuid, uuid[]) TO service_role;
+  public.get_agent_summary(uuid), public.check_agent_payload(uuid, jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.receive_purchase_request(uuid),
   public.get_agent_proposal_totals(uuid) TO authenticated;

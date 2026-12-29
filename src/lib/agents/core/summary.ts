@@ -1,59 +1,73 @@
 /**
- * Математична сводка, яку отримують агенти. Усі числа вже пораховані в БД
- * або чистими функціями аналітики; сирих таблиць тут немає.
+ * Математична сводка, яку отримують агенти. Усі числа пораховані в базі функцією
+ * get_agent_summary; сирих замовлень і контактів клієнтів тут немає.
  */
-export type DormantCustomer = {
-  customer_id: string;
-  recency_days: number;
-  frequency: number;
-  avg_order_cents: number;
+import { z } from "zod";
+
+const count = z.number().int().min(0);
+
+const dormantCustomerSchema = z.object({
+  customer_id: z.string().uuid(),
+  recency_days: count,
+  frequency: count,
+  avg_order_cents: count,
   /** Звичайний інтервал між покупками; null, якщо покупка була одна. */
-  cycle_days: number | null;
-};
+  cycle_days: z.number().min(0).nullable(),
+});
+export type DormantCustomer = z.infer<typeof dormantCustomerSchema>;
 
-export type ProductDemand = {
-  product_id: string;
-  name: string;
-  price_cents: number;
-  stock: number;
+const productDemandSchema = z.object({
+  product_id: z.string().uuid(),
+  name: z.string(),
+  price_cents: count,
+  stock: z.number().int(),
   /** Собівартість одиниці; null, якщо власник її не вказав. */
-  unit_cost_cents: number | null;
-  units_sold: number;
-  velocity_per_day: number;
+  unit_cost_cents: count.nullable(),
+  /** Найбільша знижка, за якої ціна не нижча за собівартість і мінімальну маржу. */
+  max_discount_pct: z.number().int().min(0).max(100),
+  units_sold: count,
+  velocity_per_day: z.number().min(0),
   /** Уже замовлено в постачальника за відкритими заявками. */
-  units_on_order: number;
-  lead_time_days: number | null;
-};
+  units_on_order: count,
+  lead_time_days: count.nullable(),
+});
+export type ProductDemand = z.infer<typeof productDemandSchema>;
 
-export type ProductPair = {
-  product_a_id: string;
-  product_b_id: string;
-  orders_a: number;
-  orders_b: number;
-  co_orders: number;
-  lift: number;
-};
+const productPairSchema = z.object({
+  product_a_id: z.string().uuid(),
+  product_b_id: z.string().uuid(),
+  orders_a: count,
+  orders_b: count,
+  co_orders: count,
+  lift: z.number().min(0),
+});
+export type ProductPair = z.infer<typeof productPairSchema>;
 
-/** Клієнти з дозволом і каналом, які купили A, але не купували B. */
-export type CrossSellAudience = {
-  bought_product_id: string;
-  target_product_id: string;
-  customer_ids: string[];
-};
+const historySchema = z.object({ sent: count, converted: count });
 
-export type AgentSummary = {
-  tenant_id: string;
-  brand_name: string;
-  window_days: number;
-  paid_orders: number;
+export const agentSummarySchema = z.object({
+  tenant_id: z.string().uuid(),
+  brand_name: z.string(),
+  window_days: z.number().int().min(1),
+  paid_orders: count,
   /** Лише досяжні: згода на маркетинг, є канал, давно не писали. */
-  dormant_customers: DormantCustomer[];
+  dormant_customers: z.array(dormantCustomerSchema),
   /** Скільки кампаній-повідомлень було й скільки з них дали покупку. */
-  winback_history: { sent: number; converted: number };
-  upsell_history: { sent: number; converted: number };
-  products: ProductDemand[];
-  pairs: ProductPair[];
-  cross_sell: CrossSellAudience[];
+  winback_history: historySchema,
+  upsell_history: historySchema,
+  products: z.array(productDemandSchema),
+  pairs: z.array(productPairSchema),
+  /** Клієнти з дозволом і каналом, які купили A, але не купували B. */
+  cross_sell: z.array(
+    z.object({
+      bought_product_id: z.string().uuid(),
+      target_product_id: z.string().uuid(),
+      customer_ids: z.array(z.string().uuid()),
+    }),
+  ),
+  /** Знижка на весь каталог, наприклад промокод без списку товарів. */
+  catalogue_max_discount_pct: z.number().int().min(0).max(100),
   /** false — магазин зовнішній, і промокод MARQ у ньому не спрацює. */
-  promo_codes_supported: boolean;
-};
+  promo_codes_supported: z.boolean(),
+});
+export type AgentSummary = z.infer<typeof agentSummarySchema>;

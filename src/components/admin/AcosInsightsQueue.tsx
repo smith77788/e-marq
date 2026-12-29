@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
+import { useApplyInsight } from "@/components/owner/proposals/useProposals";
+import { isProposalInsight } from "@/lib/agents/insights";
 import { MSG } from "@/lib/glossary";
 
 type Props = { tenantId: string };
@@ -54,6 +56,10 @@ const RISK_LABEL: Record<string, string> = {
 const INSIGHT_TYPE_LABEL: Record<string, string> = {
   churn_risk: "ризик втратити клієнта",
   stockout_predicted: "товар скоро закінчиться",
+  restock_alert_urgent: "терміново поповнити склад",
+  inventory_forecast_warn: "товару не вистачить",
+  high_value_churn_risk: "ризик втратити цінного клієнта",
+  bundle_opportunity: "набір товарів",
   aov_leak: "втрати в чеку",
   search_gap: "клієнти не знаходять",
   cart_recovery: "повернення кошика",
@@ -223,6 +229,20 @@ export function AcosInsightsQueue({ tenantId }: Props) {
     },
     onError: (e: Error) => toast.error(e.message || MSG.errApply),
   });
+
+  // Дії з клієнтами, наборами й закупівлями йдуть через пропозиції: з журналом і відкатом.
+  const applyAsProposal = useApplyInsight(tenantId);
+  const applyInsight = (ins: InsightRow) =>
+    isProposalInsight(ins.insight_type)
+      ? applyAsProposal.mutate(ins.id, {
+          onSuccess: () => qc.invalidateQueries({ queryKey: ["acos-insights-queue", tenantId] }),
+        })
+      : applyAction.mutate(ins.id);
+  const applyingId = applyAction.isPending
+    ? applyAction.variables
+    : applyAsProposal.isPending
+      ? applyAsProposal.variables
+      : null;
 
   const counts = {
     new: insights.filter((i) => i.status === "new").length,
@@ -417,10 +437,10 @@ export function AcosInsightsQueue({ tenantId }: Props) {
                           size="sm"
                           variant="default"
                           className="h-7 text-xs"
-                          disabled={applyAction.isPending}
-                          onClick={() => applyAction.mutate(ins.id)}
+                          disabled={applyingId !== null}
+                          onClick={() => applyInsight(ins)}
                         >
-                          {applyAction.isPending && applyAction.variables === ins.id ? (
+                          {applyingId === ins.id ? (
                             <Loader2 className="mr-1 h-3 w-3 animate-spin" />
                           ) : (
                             <Play className="mr-1 h-3 w-3" />

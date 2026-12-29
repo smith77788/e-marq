@@ -11,19 +11,13 @@ import {
 import { runAiTask } from "@/lib/ai/router";
 import type { AgentAnalysisFocus, Candidate, GrowthAgent } from "./core/agent";
 import { buildBrandMemory, MEMORY_WINDOW_DAYS, type BrandPreference } from "./core/brandMemory";
-import {
-  agentTypeSchema,
-  proposalActionSchema,
-  type AgentType,
-  type ProposalDraft,
-} from "./core/contracts";
+import { agentTypeSchema, proposalActionSchema, type ProposalDraft } from "./core/contracts";
 import { copySchema } from "./core/copywriter";
 import { handledKeys } from "./core/handledKeys";
 import { runAgent, type AgentReport } from "./core/orchestrator";
-import type { AgentSummary } from "./core/summary";
 import { GROWTH_AGENTS } from "./growth/registry";
-import { checkBeforeSaving } from "./guard.server";
-import { loadAgentSummary } from "./summary.server";
+import { checkPayload } from "./guard.server";
+import { loadAgentSummary, type LoadedSummary } from "./summary.server";
 
 /** Власник чекає біля екрана, а нічний запуск може витратити більше часу. */
 const COPY_DEADLINE_MS = { manual: 25_000, cron: 60_000 };
@@ -43,7 +37,7 @@ export async function runGrowthAgents(tenantId: string, auth: AuthContext): Prom
 
 async function runRecorded(
   agent: GrowthAgent,
-  loaded: { summary: AgentSummary | null; reason: string | null },
+  loaded: LoadedSummary,
   preferences: BrandPreference[],
   handled: Set<string>,
   auth: AuthContext,
@@ -78,7 +72,7 @@ async function runRecorded(
       });
       return r.ok ? r.data : null;
     },
-    check: (draft) => checkBeforeSaving(tenantId, draft),
+    check: (draft) => checkPayload(tenantId, draft.execution_payload),
     save: (draft, facts) => saveProposal(tenantId, draft, facts),
   });
   if (report.status === "failed") await failAgentRun(handle, new Error(report.error));
@@ -123,7 +117,7 @@ export async function analyzeOne(
   const memory = buildBrandMemory(preferences, agent.type, now);
   const { candidates, skipped } = agent.analyze(summary, memory, now, focus);
   if (candidates.length === 0) return { rejected: skipped };
-  const violations = await checkBeforeSaving(tenantId, candidates[0].draft);
+  const violations = await checkPayload(tenantId, candidates[0].draft.execution_payload);
   return violations.length > 0 ? { rejected: violations } : candidates[0];
 }
 
@@ -178,5 +172,3 @@ async function loadHandledKeys(tenantId: string): Promise<Set<string>> {
   if (error) throw error;
   return handledKeys(data, new Date());
 }
-
-export type AgentToggles = Partial<Record<AgentType, boolean>>;
