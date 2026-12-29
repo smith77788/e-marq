@@ -89,7 +89,7 @@ export function buildTermSheet(input: {
     "",
     "**ЧЕРНЕТКА. Не є офертою. Надсилати лише після перевірки юристом.**",
     "",
-    `Складено ${date(input.valuedAt)}. Умови дійсні до ${date(input.validUntil)}.`,
+    `Складено ${date(input.valuedAt)} Умови дійсні до ${date(input.validUntil)}`,
     "",
     "## Сторони",
     "",
