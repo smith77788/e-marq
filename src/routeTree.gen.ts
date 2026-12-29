@@ -61,6 +61,7 @@ import { Route as ApiEventsRouteImport } from './routes/api/events'
 import { Route as ApiDomainsRouteImport } from './routes/api/domains'
 import { Route as ApiDocsRouteImport } from './routes/api/docs'
 import { Route as ApiAutomationsRouteImport } from './routes/api/automations'
+import { Route as ApiAcquisitionsRouteImport } from './routes/api/acquisitions'
 import { Route as ApiAbTestingRouteImport } from './routes/api/ab-testing'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -305,6 +306,7 @@ import { Route as AuthenticatedAdminDntradeHealthRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminDecisionsRouteImport } from './routes/_authenticated/admin.decisions'
 import { Route as AuthenticatedAdminCommandsRouteImport } from './routes/_authenticated/admin.commands'
 import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin.audit-log'
+import { Route as AuthenticatedAdminAcquisitionsRouteImport } from './routes/_authenticated/admin.acquisitions'
 import { Route as AuthenticatedAdminAgentsIndexRouteImport } from './routes/_authenticated/admin.agents.index'
 import { Route as SSlugProductsProductIdRouteImport } from './routes/s.$slug.products.$productId'
 import { Route as SSlugOrdersOrderIdRouteImport } from './routes/s.$slug.orders.$orderId'
@@ -595,6 +597,11 @@ const ApiDocsRoute = ApiDocsRouteImport.update({
 const ApiAutomationsRoute = ApiAutomationsRouteImport.update({
   id: '/api/automations',
   path: '/api/automations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAcquisitionsRoute = ApiAcquisitionsRouteImport.update({
+  id: '/api/acquisitions',
+  path: '/api/acquisitions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAbTestingRoute = ApiAbTestingRouteImport.update({
@@ -1928,6 +1935,12 @@ const AuthenticatedAdminAuditLogRoute =
     path: '/admin/audit-log',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminAcquisitionsRoute =
+  AuthenticatedAdminAcquisitionsRouteImport.update({
+    id: '/admin/acquisitions',
+    path: '/admin/acquisitions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminAgentsIndexRoute =
   AuthenticatedAdminAgentsIndexRouteImport.update({
     id: '/admin/agents/',
@@ -2133,6 +2146,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
+  '/api/acquisitions': typeof ApiAcquisitionsRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
   '/api/docs': typeof ApiDocsRoute
   '/api/domains': typeof ApiDomainsRouteWithChildren
@@ -2168,6 +2182,7 @@ export interface FileRoutesByFullPath {
   '/m/$slug': typeof MSlugRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
+  '/admin/acquisitions': typeof AuthenticatedAdminAcquisitionsRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/commands': typeof AuthenticatedAdminCommandsRoute
   '/admin/decisions': typeof AuthenticatedAdminDecisionsRoute
@@ -2462,6 +2477,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
+  '/api/acquisitions': typeof ApiAcquisitionsRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
   '/api/docs': typeof ApiDocsRoute
   '/api/domains': typeof ApiDomainsRouteWithChildren
@@ -2496,6 +2512,7 @@ export interface FileRoutesByTo {
   '/hooks/ingest': typeof HooksIngestRoute
   '/m/$slug': typeof MSlugRoute
   '/track/$': typeof TrackSplatRoute
+  '/admin/acquisitions': typeof AuthenticatedAdminAcquisitionsRoute
   '/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/admin/commands': typeof AuthenticatedAdminCommandsRoute
   '/admin/decisions': typeof AuthenticatedAdminDecisionsRoute
@@ -2792,6 +2809,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
+  '/api/acquisitions': typeof ApiAcquisitionsRoute
   '/api/automations': typeof ApiAutomationsRouteWithChildren
   '/api/docs': typeof ApiDocsRoute
   '/api/domains': typeof ApiDomainsRouteWithChildren
@@ -2827,6 +2845,7 @@ export interface FileRoutesById {
   '/m/$slug': typeof MSlugRoute
   '/s/$slug': typeof SSlugRouteWithChildren
   '/track/$': typeof TrackSplatRoute
+  '/_authenticated/admin/acquisitions': typeof AuthenticatedAdminAcquisitionsRoute
   '/_authenticated/admin/audit-log': typeof AuthenticatedAdminAuditLogRoute
   '/_authenticated/admin/commands': typeof AuthenticatedAdminCommandsRoute
   '/_authenticated/admin/decisions': typeof AuthenticatedAdminDecisionsRoute
@@ -3123,6 +3142,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/api/ab-testing'
+    | '/api/acquisitions'
     | '/api/automations'
     | '/api/docs'
     | '/api/domains'
@@ -3158,6 +3178,7 @@ export interface FileRouteTypes {
     | '/m/$slug'
     | '/s/$slug'
     | '/track/$'
+    | '/admin/acquisitions'
     | '/admin/audit-log'
     | '/admin/commands'
     | '/admin/decisions'
@@ -3452,6 +3473,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/api/ab-testing'
+    | '/api/acquisitions'
     | '/api/automations'
     | '/api/docs'
     | '/api/domains'
@@ -3486,6 +3508,7 @@ export interface FileRouteTypes {
     | '/hooks/ingest'
     | '/m/$slug'
     | '/track/$'
+    | '/admin/acquisitions'
     | '/admin/audit-log'
     | '/admin/commands'
     | '/admin/decisions'
@@ -3781,6 +3804,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
     | '/api/ab-testing'
+    | '/api/acquisitions'
     | '/api/automations'
     | '/api/docs'
     | '/api/domains'
@@ -3816,6 +3840,7 @@ export interface FileRouteTypes {
     | '/m/$slug'
     | '/s/$slug'
     | '/track/$'
+    | '/_authenticated/admin/acquisitions'
     | '/_authenticated/admin/audit-log'
     | '/_authenticated/admin/commands'
     | '/_authenticated/admin/decisions'
@@ -4109,6 +4134,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiAbTestingRoute: typeof ApiAbTestingRoute
+  ApiAcquisitionsRoute: typeof ApiAcquisitionsRoute
   ApiAutomationsRoute: typeof ApiAutomationsRouteWithChildren
   ApiDocsRoute: typeof ApiDocsRoute
   ApiDomainsRoute: typeof ApiDomainsRouteWithChildren
@@ -4718,6 +4744,13 @@ declare module '@tanstack/react-router' {
       path: '/api/automations'
       fullPath: '/api/automations'
       preLoaderRoute: typeof ApiAutomationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/acquisitions': {
+      id: '/api/acquisitions'
+      path: '/api/acquisitions'
+      fullPath: '/api/acquisitions'
+      preLoaderRoute: typeof ApiAcquisitionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ab-testing': {
@@ -6428,6 +6461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/acquisitions': {
+      id: '/_authenticated/admin/acquisitions'
+      path: '/admin/acquisitions'
+      fullPath: '/admin/acquisitions'
+      preLoaderRoute: typeof AuthenticatedAdminAcquisitionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/agents/': {
       id: '/_authenticated/admin/agents/'
       path: '/admin/agents'
@@ -6704,6 +6744,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedAdminAcquisitionsRoute: typeof AuthenticatedAdminAcquisitionsRoute
   AuthenticatedAdminAuditLogRoute: typeof AuthenticatedAdminAuditLogRoute
   AuthenticatedAdminCommandsRoute: typeof AuthenticatedAdminCommandsRoute
   AuthenticatedAdminDecisionsRoute: typeof AuthenticatedAdminDecisionsRoute
@@ -6750,6 +6791,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedAdminAcquisitionsRoute: AuthenticatedAdminAcquisitionsRoute,
   AuthenticatedAdminAuditLogRoute: AuthenticatedAdminAuditLogRoute,
   AuthenticatedAdminCommandsRoute: AuthenticatedAdminCommandsRoute,
   AuthenticatedAdminDecisionsRoute: AuthenticatedAdminDecisionsRoute,
@@ -6925,6 +6967,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiAbTestingRoute: ApiAbTestingRoute,
+  ApiAcquisitionsRoute: ApiAcquisitionsRoute,
   ApiAutomationsRoute: ApiAutomationsRouteWithChildren,
   ApiDocsRoute: ApiDocsRoute,
   ApiDomainsRoute: ApiDomainsRouteWithChildren,
