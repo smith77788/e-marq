@@ -27,7 +27,8 @@ function currencyOf(currency: string | undefined) {
 
 /**
  * Product page — full Product schema with offers.
- * If product has variants, emits an array of Offer entries; otherwise a single Offer.
+ * If product has variants, emits an AggregateOffer with one Offer per variant, so that a
+ * search assistant can see which sizes are in stock; otherwise a single Offer.
  */
 export function productJsonLd(detail: ProductDetail, slug: string) {
   const { product, variants, images } = detail;
@@ -56,6 +57,12 @@ export function productJsonLd(detail: ProductDetail, slug: string) {
           highPrice: priceString(Math.max(...variants.map((v) => v.price_cents))),
           offerCount: variants.length,
           availability: availability(variants.reduce((s, v) => s + v.stock, 0)),
+          offers: variants.map((v) => ({
+            ...baseOffer,
+            name: [v.option_1_value, v.option_2_value, v.option_3_value].filter(Boolean).join(", "),
+            price: priceString(v.price_cents),
+            availability: availability(v.stock),
+          })),
         }
       : baseOffer;
 

@@ -456,6 +456,45 @@ export type Database = {
           },
         ];
       };
+      ai_storefront_settings: {
+        Row: {
+          catalog_enabled: boolean;
+          handling_days: number;
+          max_discount_pct: number;
+          offer_minutes: number;
+          ordering_enabled: boolean;
+          sender_city_name: string | null;
+          sender_city_ref: string | null;
+          tenant_id: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          catalog_enabled?: boolean;
+          handling_days?: number;
+          max_discount_pct?: number;
+          offer_minutes?: number;
+          ordering_enabled?: boolean;
+          sender_city_name?: string | null;
+          sender_city_ref?: string | null;
+          tenant_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          catalog_enabled?: boolean;
+          handling_days?: number;
+          max_discount_pct?: number;
+          offer_minutes?: number;
+          ordering_enabled?: boolean;
+          sender_city_name?: string | null;
+          sender_city_ref?: string | null;
+          tenant_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       agent_proposals: {
         Row: {
           action_type: string;
@@ -7208,6 +7247,70 @@ export type Database = {
       };
     };
     Functions: {
+      get_tenant_by_domain: {
+        Args: { _domain: string };
+        Returns: { tenant_id: string; slug: string; domain: string }[];
+      };
+      save_ai_storefront_settings: {
+        Args: {
+          _tenant_id: string;
+          _catalog_enabled: boolean;
+          _ordering_enabled: boolean;
+          _max_discount_pct: number;
+          _offer_minutes: number;
+          _handling_days: number;
+          _sender_city_ref?: string;
+          _sender_city_name?: string;
+        };
+        Returns: Database["public"]["Tables"]["ai_storefront_settings"]["Row"];
+      };
+      list_ai_catalog_shops: {
+        Args: { _shop?: string; _limit?: number; _offset?: number };
+        Returns: {
+          tenant_id: string;
+          slug: string;
+          brand_name: string;
+          description: string | null;
+          product_count: number;
+          ordering_enabled: boolean;
+          offers_discounts: boolean;
+          payment_methods: string[];
+          sender_city_ref: string | null;
+          sender_city_name: string | null;
+          handling_days: number;
+        }[];
+      };
+      search_ai_catalog: {
+        Args: {
+          _tenant_id?: string;
+          _query?: string;
+          _size?: string;
+          _min_price_cents?: number;
+          _max_price_cents?: number;
+          _currency?: string;
+          _in_stock_only?: boolean;
+          _product_id?: string;
+          _limit?: number;
+          _offset?: number;
+        };
+        Returns: { total_count: number; item: Json }[];
+      };
+      create_ai_discount_offer: { Args: { _tenant_id: string; _items: Json }; Returns: Json };
+      place_ai_storefront_order: {
+        Args: {
+          _tenant_id: string;
+          _customer_name: string;
+          _customer_email: string;
+          _customer_phone: string;
+          _items: Json;
+          _payment_method: string;
+          _shipping: Json;
+          _idempotency_key: string;
+          _promo_code?: string;
+          _agent_name?: string;
+        };
+        Returns: Json;
+      };
       review_agent_proposal: {
         Args: { _proposal_id: string; _approve: boolean; _reason?: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];

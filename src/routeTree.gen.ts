@@ -18,6 +18,7 @@ import { Route as RefundRouteImport } from './routes/refund'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HandbookRouteImport } from './routes/handbook'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -67,12 +68,15 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as ApiDataIndexRouteImport } from './routes/api/data.index'
+import { Route as ApiAiCatalogIndexRouteImport } from './routes/api/ai-catalog.index'
 import { Route as AuthenticatedBrandIndexRouteImport } from './routes/_authenticated/brand.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as SSlugWishlistRouteImport } from './routes/s.$slug.wishlist'
 import { Route as SSlugSearchRouteImport } from './routes/s.$slug.search'
+import { Route as SSlugLlmsDottxtRouteImport } from './routes/s.$slug.llms[.]txt'
 import { Route as SSlugFaqRouteImport } from './routes/s.$slug.faq'
 import { Route as SSlugCheckoutRouteImport } from './routes/s.$slug.checkout'
+import { Route as SSlugAgentCartRouteImport } from './routes/s.$slug.agent-cart'
 import { Route as SSlugAccountRouteImport } from './routes/s.$slug.account'
 import { Route as SSlugAboutRouteImport } from './routes/s.$slug.about'
 import { Route as HooksTelegramPollRouteImport } from './routes/hooks/telegram.poll'
@@ -267,6 +271,7 @@ import { Route as ApiAnalyticsComparisonRouteImport } from './routes/api/analyti
 import { Route as ApiAnalyticsChartsRouteImport } from './routes/api/analytics.charts'
 import { Route as ApiAnalyticsBackupRouteImport } from './routes/api/analytics.backup'
 import { Route as ApiAiAskRouteImport } from './routes/api/ai.ask'
+import { Route as ApiAiCatalogMcpRouteImport } from './routes/api/ai-catalog.mcp'
 import { Route as ApiAdminSecretsRouteImport } from './routes/api/admin.secrets'
 import { Route as ApiAccessLogsRouteImport } from './routes/api/access.logs'
 import { Route as AuthenticatedInviteTokenRouteImport } from './routes/_authenticated/invite.$token'
@@ -286,6 +291,7 @@ import { Route as AuthenticatedBrandCustomersRouteImport } from './routes/_authe
 import { Route as AuthenticatedBrandChannelsRouteImport } from './routes/_authenticated/brand.channels'
 import { Route as AuthenticatedBrandCatalogRouteImport } from './routes/_authenticated/brand.catalog'
 import { Route as AuthenticatedBrandBillingRouteImport } from './routes/_authenticated/brand.billing'
+import { Route as AuthenticatedBrandAiStorefrontRouteImport } from './routes/_authenticated/brand.ai-storefront'
 import { Route as AuthenticatedBrandAcosLoopRouteImport } from './routes/_authenticated/brand.acos-loop'
 import { Route as AuthenticatedAgentsLiveRouteImport } from './routes/_authenticated/agents.live'
 import { Route as AuthenticatedAgentsLibraryRouteImport } from './routes/_authenticated/agents.library'
@@ -305,8 +311,10 @@ import { Route as AuthenticatedAdminDntradeHealthRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminDecisionsRouteImport } from './routes/_authenticated/admin.decisions'
 import { Route as AuthenticatedAdminCommandsRouteImport } from './routes/_authenticated/admin.commands'
 import { Route as AuthenticatedAdminAuditLogRouteImport } from './routes/_authenticated/admin.audit-log'
+import { Route as ApiAiCatalogShopIdIndexRouteImport } from './routes/api/ai-catalog.$shopId.index'
 import { Route as AuthenticatedAdminAgentsIndexRouteImport } from './routes/_authenticated/admin.agents.index'
 import { Route as SSlugProductsProductIdRouteImport } from './routes/s.$slug.products.$productId'
+import { Route as SSlugPayOrderIdRouteImport } from './routes/s.$slug.pay.$orderId'
 import { Route as SSlugOrdersOrderIdRouteImport } from './routes/s.$slug.orders.$orderId'
 import { Route as SSlugCollectionsHandleRouteImport } from './routes/s.$slug.collections.$handle'
 import { Route as ApiTelegramUserStatusRouteImport } from './routes/api/telegram.user.status'
@@ -332,6 +340,7 @@ import { Route as ApiOrdersOrderIdTransitionRouteImport } from './routes/api/ord
 import { Route as ApiOrdersOrderIdTelegramMessageRouteImport } from './routes/api/orders.$orderId.telegram-message'
 import { Route as ApiIntegrationsVerifyProviderRouteImport } from './routes/api/integrations.verify.$provider'
 import { Route as ApiIntegrationsSyncProviderRouteImport } from './routes/api/integrations.sync.$provider'
+import { Route as ApiAiCatalogShopIdMcpRouteImport } from './routes/api/ai-catalog.$shopId.mcp'
 import { Route as AuthenticatedBrandProductsProductIdRouteImport } from './routes/_authenticated/brand.products.$productId'
 import { Route as AuthenticatedAdminTenantsTenantIdRouteImport } from './routes/_authenticated/admin.tenants.$tenantId'
 import { Route as AuthenticatedAdminDntradeHealthTenantIdRouteImport } from './routes/_authenticated/admin.dntrade-health.$tenantId'
@@ -381,6 +390,11 @@ const PricingRoute = PricingRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -627,6 +641,11 @@ const ApiDataIndexRoute = ApiDataIndexRouteImport.update({
   path: '/api/data/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiCatalogIndexRoute = ApiAiCatalogIndexRouteImport.update({
+  id: '/api/ai-catalog/',
+  path: '/api/ai-catalog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBrandIndexRoute = AuthenticatedBrandIndexRouteImport.update({
   id: '/brand/',
   path: '/brand/',
@@ -647,6 +666,11 @@ const SSlugSearchRoute = SSlugSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => SSlugRoute,
 } as any)
+const SSlugLlmsDottxtRoute = SSlugLlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => SSlugRoute,
+} as any)
 const SSlugFaqRoute = SSlugFaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -655,6 +679,11 @@ const SSlugFaqRoute = SSlugFaqRouteImport.update({
 const SSlugCheckoutRoute = SSlugCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugAgentCartRoute = SSlugAgentCartRouteImport.update({
+  id: '/agent-cart',
+  path: '/agent-cart',
   getParentRoute: () => SSlugRoute,
 } as any)
 const SSlugAccountRoute = SSlugAccountRouteImport.update({
@@ -1708,6 +1737,11 @@ const ApiAiAskRoute = ApiAiAskRouteImport.update({
   path: '/api/ai/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiCatalogMcpRoute = ApiAiCatalogMcpRouteImport.update({
+  id: '/api/ai-catalog/mcp',
+  path: '/api/ai-catalog/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSecretsRoute = ApiAdminSecretsRouteImport.update({
   id: '/api/admin/secrets',
   path: '/api/admin/secrets',
@@ -1815,6 +1849,12 @@ const AuthenticatedBrandBillingRoute =
   AuthenticatedBrandBillingRouteImport.update({
     id: '/brand/billing',
     path: '/brand/billing',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedBrandAiStorefrontRoute =
+  AuthenticatedBrandAiStorefrontRouteImport.update({
+    id: '/brand/ai-storefront',
+    path: '/brand/ai-storefront',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedBrandAcosLoopRoute =
@@ -1928,6 +1968,11 @@ const AuthenticatedAdminAuditLogRoute =
     path: '/admin/audit-log',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiAiCatalogShopIdIndexRoute = ApiAiCatalogShopIdIndexRouteImport.update({
+  id: '/api/ai-catalog/$shopId/',
+  path: '/api/ai-catalog/$shopId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminAgentsIndexRoute =
   AuthenticatedAdminAgentsIndexRouteImport.update({
     id: '/admin/agents/',
@@ -1937,6 +1982,11 @@ const AuthenticatedAdminAgentsIndexRoute =
 const SSlugProductsProductIdRoute = SSlugProductsProductIdRouteImport.update({
   id: '/products/$productId',
   path: '/products/$productId',
+  getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugPayOrderIdRoute = SSlugPayOrderIdRouteImport.update({
+  id: '/pay/$orderId',
+  path: '/pay/$orderId',
   getParentRoute: () => SSlugRoute,
 } as any)
 const SSlugOrdersOrderIdRoute = SSlugOrdersOrderIdRouteImport.update({
@@ -2081,6 +2131,11 @@ const ApiIntegrationsSyncProviderRoute =
     path: '/sync/$provider',
     getParentRoute: () => ApiIntegrationsRoute,
   } as any)
+const ApiAiCatalogShopIdMcpRoute = ApiAiCatalogShopIdMcpRouteImport.update({
+  id: '/api/ai-catalog/$shopId/mcp',
+  path: '/api/ai-catalog/$shopId/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBrandProductsProductIdRoute =
   AuthenticatedBrandProductsProductIdRouteImport.update({
     id: '/$productId',
@@ -2120,6 +2175,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -2187,6 +2243,7 @@ export interface FileRoutesByFullPath {
   '/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/brand/ai-storefront': typeof AuthenticatedBrandAiStorefrontRoute
   '/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2206,6 +2263,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
+  '/api/ai-catalog/mcp': typeof ApiAiCatalogMcpRoute
   '/api/ai/ask': typeof ApiAiAskRoute
   '/api/analytics/backup': typeof ApiAnalyticsBackupRoute
   '/api/analytics/charts': typeof ApiAnalyticsChartsRoute
@@ -2400,18 +2458,22 @@ export interface FileRoutesByFullPath {
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
+  '/s/$slug/agent-cart': typeof SSlugAgentCartRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/s/$slug/faq': typeof SSlugFaqRoute
+  '/s/$slug/llms.txt': typeof SSlugLlmsDottxtRoute
   '/s/$slug/search': typeof SSlugSearchRoute
   '/s/$slug/wishlist': typeof SSlugWishlistRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/brand/': typeof AuthenticatedBrandIndexRoute
+  '/api/ai-catalog/': typeof ApiAiCatalogIndexRoute
   '/api/data/': typeof ApiDataIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/admin/agents/$agentId': typeof AuthenticatedAdminAgentsAgentIdRoute
   '/admin/dntrade-health/$tenantId': typeof AuthenticatedAdminDntradeHealthTenantIdRoute
   '/admin/tenants/$tenantId': typeof AuthenticatedAdminTenantsTenantIdRoute
   '/brand/products/$productId': typeof AuthenticatedBrandProductsProductIdRoute
+  '/api/ai-catalog/$shopId/mcp': typeof ApiAiCatalogShopIdMcpRoute
   '/api/integrations/sync/$provider': typeof ApiIntegrationsSyncProviderRoute
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
@@ -2437,8 +2499,10 @@ export interface FileRoutesByFullPath {
   '/api/telegram/user/status': typeof ApiTelegramUserStatusRoute
   '/s/$slug/collections/$handle': typeof SSlugCollectionsHandleRoute
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
+  '/s/$slug/pay/$orderId': typeof SSlugPayOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/ai-catalog/$shopId/': typeof ApiAiCatalogShopIdIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRoutesByTo {
@@ -2449,6 +2513,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -2515,6 +2580,7 @@ export interface FileRoutesByTo {
   '/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/brand/ai-storefront': typeof AuthenticatedBrandAiStorefrontRoute
   '/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2534,6 +2600,7 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
+  '/api/ai-catalog/mcp': typeof ApiAiCatalogMcpRoute
   '/api/ai/ask': typeof ApiAiAskRoute
   '/api/analytics/backup': typeof ApiAnalyticsBackupRoute
   '/api/analytics/charts': typeof ApiAnalyticsChartsRoute
@@ -2728,18 +2795,22 @@ export interface FileRoutesByTo {
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
+  '/s/$slug/agent-cart': typeof SSlugAgentCartRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/s/$slug/faq': typeof SSlugFaqRoute
+  '/s/$slug/llms.txt': typeof SSlugLlmsDottxtRoute
   '/s/$slug/search': typeof SSlugSearchRoute
   '/s/$slug/wishlist': typeof SSlugWishlistRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/brand': typeof AuthenticatedBrandIndexRoute
+  '/api/ai-catalog': typeof ApiAiCatalogIndexRoute
   '/api/data': typeof ApiDataIndexRoute
   '/s/$slug': typeof SSlugIndexRoute
   '/admin/agents/$agentId': typeof AuthenticatedAdminAgentsAgentIdRoute
   '/admin/dntrade-health/$tenantId': typeof AuthenticatedAdminDntradeHealthTenantIdRoute
   '/admin/tenants/$tenantId': typeof AuthenticatedAdminTenantsTenantIdRoute
   '/brand/products/$productId': typeof AuthenticatedBrandProductsProductIdRoute
+  '/api/ai-catalog/$shopId/mcp': typeof ApiAiCatalogShopIdMcpRoute
   '/api/integrations/sync/$provider': typeof ApiIntegrationsSyncProviderRoute
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
@@ -2765,8 +2836,10 @@ export interface FileRoutesByTo {
   '/api/telegram/user/status': typeof ApiTelegramUserStatusRoute
   '/s/$slug/collections/$handle': typeof SSlugCollectionsHandleRoute
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
+  '/s/$slug/pay/$orderId': typeof SSlugPayOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/ai-catalog/$shopId': typeof ApiAiCatalogShopIdIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRoutesById {
@@ -2779,6 +2852,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -2846,6 +2920,7 @@ export interface FileRoutesById {
   '/_authenticated/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/_authenticated/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/_authenticated/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/_authenticated/brand/ai-storefront': typeof AuthenticatedBrandAiStorefrontRoute
   '/_authenticated/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/_authenticated/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/_authenticated/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2865,6 +2940,7 @@ export interface FileRoutesById {
   '/_authenticated/invite/$token': typeof AuthenticatedInviteTokenRoute
   '/api/access/logs': typeof ApiAccessLogsRoute
   '/api/admin/secrets': typeof ApiAdminSecretsRoute
+  '/api/ai-catalog/mcp': typeof ApiAiCatalogMcpRoute
   '/api/ai/ask': typeof ApiAiAskRoute
   '/api/analytics/backup': typeof ApiAnalyticsBackupRoute
   '/api/analytics/charts': typeof ApiAnalyticsChartsRoute
@@ -3059,18 +3135,22 @@ export interface FileRoutesById {
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
   '/s/$slug/account': typeof SSlugAccountRoute
+  '/s/$slug/agent-cart': typeof SSlugAgentCartRoute
   '/s/$slug/checkout': typeof SSlugCheckoutRoute
   '/s/$slug/faq': typeof SSlugFaqRoute
+  '/s/$slug/llms.txt': typeof SSlugLlmsDottxtRoute
   '/s/$slug/search': typeof SSlugSearchRoute
   '/s/$slug/wishlist': typeof SSlugWishlistRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/brand/': typeof AuthenticatedBrandIndexRoute
+  '/api/ai-catalog/': typeof ApiAiCatalogIndexRoute
   '/api/data/': typeof ApiDataIndexRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/_authenticated/admin/agents/$agentId': typeof AuthenticatedAdminAgentsAgentIdRoute
   '/_authenticated/admin/dntrade-health/$tenantId': typeof AuthenticatedAdminDntradeHealthTenantIdRoute
   '/_authenticated/admin/tenants/$tenantId': typeof AuthenticatedAdminTenantsTenantIdRoute
   '/_authenticated/brand/products/$productId': typeof AuthenticatedBrandProductsProductIdRoute
+  '/api/ai-catalog/$shopId/mcp': typeof ApiAiCatalogShopIdMcpRoute
   '/api/integrations/sync/$provider': typeof ApiIntegrationsSyncProviderRoute
   '/api/integrations/verify/$provider': typeof ApiIntegrationsVerifyProviderRoute
   '/api/orders/$orderId/telegram-message': typeof ApiOrdersOrderIdTelegramMessageRoute
@@ -3096,8 +3176,10 @@ export interface FileRoutesById {
   '/api/telegram/user/status': typeof ApiTelegramUserStatusRoute
   '/s/$slug/collections/$handle': typeof SSlugCollectionsHandleRoute
   '/s/$slug/orders/$orderId': typeof SSlugOrdersOrderIdRoute
+  '/s/$slug/pay/$orderId': typeof SSlugPayOrderIdRoute
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/_authenticated/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
+  '/api/ai-catalog/$shopId/': typeof ApiAiCatalogShopIdIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
 }
 export interface FileRouteTypes {
@@ -3110,6 +3192,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/handbook'
     | '/how-it-works'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -3177,6 +3260,7 @@ export interface FileRouteTypes {
     | '/agents/library'
     | '/agents/live'
     | '/brand/acos-loop'
+    | '/brand/ai-storefront'
     | '/brand/billing'
     | '/brand/catalog'
     | '/brand/channels'
@@ -3196,6 +3280,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
+    | '/api/ai-catalog/mcp'
     | '/api/ai/ask'
     | '/api/analytics/backup'
     | '/api/analytics/charts'
@@ -3390,18 +3475,22 @@ export interface FileRouteTypes {
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
     | '/s/$slug/account'
+    | '/s/$slug/agent-cart'
     | '/s/$slug/checkout'
     | '/s/$slug/faq'
+    | '/s/$slug/llms.txt'
     | '/s/$slug/search'
     | '/s/$slug/wishlist'
     | '/admin/'
     | '/brand/'
+    | '/api/ai-catalog/'
     | '/api/data/'
     | '/s/$slug/'
     | '/admin/agents/$agentId'
     | '/admin/dntrade-health/$tenantId'
     | '/admin/tenants/$tenantId'
     | '/brand/products/$productId'
+    | '/api/ai-catalog/$shopId/mcp'
     | '/api/integrations/sync/$provider'
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
@@ -3427,8 +3516,10 @@ export interface FileRouteTypes {
     | '/api/telegram/user/status'
     | '/s/$slug/collections/$handle'
     | '/s/$slug/orders/$orderId'
+    | '/s/$slug/pay/$orderId'
     | '/s/$slug/products/$productId'
     | '/admin/agents/'
+    | '/api/ai-catalog/$shopId/'
     | '/api/public/integrations/inbound/$provider'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -3439,6 +3530,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/handbook'
     | '/how-it-works'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -3505,6 +3597,7 @@ export interface FileRouteTypes {
     | '/agents/library'
     | '/agents/live'
     | '/brand/acos-loop'
+    | '/brand/ai-storefront'
     | '/brand/billing'
     | '/brand/catalog'
     | '/brand/channels'
@@ -3524,6 +3617,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
+    | '/api/ai-catalog/mcp'
     | '/api/ai/ask'
     | '/api/analytics/backup'
     | '/api/analytics/charts'
@@ -3718,18 +3812,22 @@ export interface FileRouteTypes {
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
     | '/s/$slug/account'
+    | '/s/$slug/agent-cart'
     | '/s/$slug/checkout'
     | '/s/$slug/faq'
+    | '/s/$slug/llms.txt'
     | '/s/$slug/search'
     | '/s/$slug/wishlist'
     | '/admin'
     | '/brand'
+    | '/api/ai-catalog'
     | '/api/data'
     | '/s/$slug'
     | '/admin/agents/$agentId'
     | '/admin/dntrade-health/$tenantId'
     | '/admin/tenants/$tenantId'
     | '/brand/products/$productId'
+    | '/api/ai-catalog/$shopId/mcp'
     | '/api/integrations/sync/$provider'
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
@@ -3755,8 +3853,10 @@ export interface FileRouteTypes {
     | '/api/telegram/user/status'
     | '/s/$slug/collections/$handle'
     | '/s/$slug/orders/$orderId'
+    | '/s/$slug/pay/$orderId'
     | '/s/$slug/products/$productId'
     | '/admin/agents'
+    | '/api/ai-catalog/$shopId'
     | '/api/public/integrations/inbound/$provider'
   id:
     | '__root__'
@@ -3768,6 +3868,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/handbook'
     | '/how-it-works'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -3835,6 +3936,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agents/library'
     | '/_authenticated/agents/live'
     | '/_authenticated/brand/acos-loop'
+    | '/_authenticated/brand/ai-storefront'
     | '/_authenticated/brand/billing'
     | '/_authenticated/brand/catalog'
     | '/_authenticated/brand/channels'
@@ -3854,6 +3956,7 @@ export interface FileRouteTypes {
     | '/_authenticated/invite/$token'
     | '/api/access/logs'
     | '/api/admin/secrets'
+    | '/api/ai-catalog/mcp'
     | '/api/ai/ask'
     | '/api/analytics/backup'
     | '/api/analytics/charts'
@@ -4048,18 +4151,22 @@ export interface FileRouteTypes {
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
     | '/s/$slug/account'
+    | '/s/$slug/agent-cart'
     | '/s/$slug/checkout'
     | '/s/$slug/faq'
+    | '/s/$slug/llms.txt'
     | '/s/$slug/search'
     | '/s/$slug/wishlist'
     | '/_authenticated/admin/'
     | '/_authenticated/brand/'
+    | '/api/ai-catalog/'
     | '/api/data/'
     | '/s/$slug/'
     | '/_authenticated/admin/agents/$agentId'
     | '/_authenticated/admin/dntrade-health/$tenantId'
     | '/_authenticated/admin/tenants/$tenantId'
     | '/_authenticated/brand/products/$productId'
+    | '/api/ai-catalog/$shopId/mcp'
     | '/api/integrations/sync/$provider'
     | '/api/integrations/verify/$provider'
     | '/api/orders/$orderId/telegram-message'
@@ -4085,8 +4192,10 @@ export interface FileRouteTypes {
     | '/api/telegram/user/status'
     | '/s/$slug/collections/$handle'
     | '/s/$slug/orders/$orderId'
+    | '/s/$slug/pay/$orderId'
     | '/s/$slug/products/$productId'
     | '/_authenticated/admin/agents/'
+    | '/api/ai-catalog/$shopId/'
     | '/api/public/integrations/inbound/$provider'
   fileRoutesById: FileRoutesById
 }
@@ -4099,6 +4208,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HandbookRoute: typeof HandbookRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -4145,6 +4255,7 @@ export interface RootRouteChildren {
   TrackSplatRoute: typeof TrackSplatRoute
   ApiAccessLogsRoute: typeof ApiAccessLogsRoute
   ApiAdminSecretsRoute: typeof ApiAdminSecretsRoute
+  ApiAiCatalogMcpRoute: typeof ApiAiCatalogMcpRoute
   ApiAiAskRoute: typeof ApiAiAskRoute
   ApiAnalyticsBackupRoute: typeof ApiAnalyticsBackupRoute
   ApiAnalyticsChartsRoute: typeof ApiAnalyticsChartsRoute
@@ -4329,7 +4440,9 @@ export interface RootRouteChildren {
   HooksIntegrationsDntradeWeeklyDigestRoute: typeof HooksIntegrationsDntradeWeeklyDigestRoute
   HooksTelegramNotifyOwnerRoute: typeof HooksTelegramNotifyOwnerRoute
   HooksTelegramPollRoute: typeof HooksTelegramPollRoute
+  ApiAiCatalogIndexRoute: typeof ApiAiCatalogIndexRoute
   ApiDataIndexRoute: typeof ApiDataIndexRoute
+  ApiAiCatalogShopIdMcpRoute: typeof ApiAiCatalogShopIdMcpRoute
   ApiOrdersOrderIdTelegramMessageRoute: typeof ApiOrdersOrderIdTelegramMessageRoute
   ApiOrdersOrderIdTransitionRoute: typeof ApiOrdersOrderIdTransitionRoute
   ApiPublicEmailResendWebhookRoute: typeof ApiPublicEmailResendWebhookRoute
@@ -4351,6 +4464,7 @@ export interface RootRouteChildren {
   ApiTelegramUserSendCodeRoute: typeof ApiTelegramUserSendCodeRoute
   ApiTelegramUserSignInRoute: typeof ApiTelegramUserSignInRoute
   ApiTelegramUserStatusRoute: typeof ApiTelegramUserStatusRoute
+  ApiAiCatalogShopIdIndexRoute: typeof ApiAiCatalogShopIdIndexRoute
   ApiPublicIntegrationsInboundProviderRoute: typeof ApiPublicIntegrationsInboundProviderRoute
 }
 
@@ -4417,6 +4531,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -4762,6 +4883,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDataIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai-catalog/': {
+      id: '/api/ai-catalog/'
+      path: '/api/ai-catalog'
+      fullPath: '/api/ai-catalog/'
+      preLoaderRoute: typeof ApiAiCatalogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/brand/': {
       id: '/_authenticated/brand/'
       path: '/brand'
@@ -4790,6 +4918,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugSearchRouteImport
       parentRoute: typeof SSlugRoute
     }
+    '/s/$slug/llms.txt': {
+      id: '/s/$slug/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/s/$slug/llms.txt'
+      preLoaderRoute: typeof SSlugLlmsDottxtRouteImport
+      parentRoute: typeof SSlugRoute
+    }
     '/s/$slug/faq': {
       id: '/s/$slug/faq'
       path: '/faq'
@@ -4802,6 +4937,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/s/$slug/checkout'
       preLoaderRoute: typeof SSlugCheckoutRouteImport
+      parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug/agent-cart': {
+      id: '/s/$slug/agent-cart'
+      path: '/agent-cart'
+      fullPath: '/s/$slug/agent-cart'
+      preLoaderRoute: typeof SSlugAgentCartRouteImport
       parentRoute: typeof SSlugRoute
     }
     '/s/$slug/account': {
@@ -6162,6 +6304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiAskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai-catalog/mcp': {
+      id: '/api/ai-catalog/mcp'
+      path: '/api/ai-catalog/mcp'
+      fullPath: '/api/ai-catalog/mcp'
+      preLoaderRoute: typeof ApiAiCatalogMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/secrets': {
       id: '/api/admin/secrets'
       path: '/api/admin/secrets'
@@ -6293,6 +6442,13 @@ declare module '@tanstack/react-router' {
       path: '/brand/billing'
       fullPath: '/brand/billing'
       preLoaderRoute: typeof AuthenticatedBrandBillingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/brand/ai-storefront': {
+      id: '/_authenticated/brand/ai-storefront'
+      path: '/brand/ai-storefront'
+      fullPath: '/brand/ai-storefront'
+      preLoaderRoute: typeof AuthenticatedBrandAiStorefrontRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/brand/acos-loop': {
@@ -6428,6 +6584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAuditLogRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/ai-catalog/$shopId/': {
+      id: '/api/ai-catalog/$shopId/'
+      path: '/api/ai-catalog/$shopId'
+      fullPath: '/api/ai-catalog/$shopId/'
+      preLoaderRoute: typeof ApiAiCatalogShopIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/agents/': {
       id: '/_authenticated/admin/agents/'
       path: '/admin/agents'
@@ -6440,6 +6603,13 @@ declare module '@tanstack/react-router' {
       path: '/products/$productId'
       fullPath: '/s/$slug/products/$productId'
       preLoaderRoute: typeof SSlugProductsProductIdRouteImport
+      parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug/pay/$orderId': {
+      id: '/s/$slug/pay/$orderId'
+      path: '/pay/$orderId'
+      fullPath: '/s/$slug/pay/$orderId'
+      preLoaderRoute: typeof SSlugPayOrderIdRouteImport
       parentRoute: typeof SSlugRoute
     }
     '/s/$slug/orders/$orderId': {
@@ -6617,6 +6787,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsSyncProviderRouteImport
       parentRoute: typeof ApiIntegrationsRoute
     }
+    '/api/ai-catalog/$shopId/mcp': {
+      id: '/api/ai-catalog/$shopId/mcp'
+      path: '/api/ai-catalog/$shopId/mcp'
+      fullPath: '/api/ai-catalog/$shopId/mcp'
+      preLoaderRoute: typeof ApiAiCatalogShopIdMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/brand/products/$productId': {
       id: '/_authenticated/brand/products/$productId'
       path: '/$productId'
@@ -6723,6 +6900,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAgentsLibraryRoute: typeof AuthenticatedAgentsLibraryRoute
   AuthenticatedAgentsLiveRoute: typeof AuthenticatedAgentsLiveRoute
   AuthenticatedBrandAcosLoopRoute: typeof AuthenticatedBrandAcosLoopRoute
+  AuthenticatedBrandAiStorefrontRoute: typeof AuthenticatedBrandAiStorefrontRoute
   AuthenticatedBrandBillingRoute: typeof AuthenticatedBrandBillingRoute
   AuthenticatedBrandCatalogRoute: typeof AuthenticatedBrandCatalogRoute
   AuthenticatedBrandChannelsRoute: typeof AuthenticatedBrandChannelsRoute
@@ -6770,6 +6948,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAgentsLibraryRoute: AuthenticatedAgentsLibraryRoute,
   AuthenticatedAgentsLiveRoute: AuthenticatedAgentsLiveRoute,
   AuthenticatedBrandAcosLoopRoute: AuthenticatedBrandAcosLoopRoute,
+  AuthenticatedBrandAiStorefrontRoute: AuthenticatedBrandAiStorefrontRoute,
   AuthenticatedBrandBillingRoute: AuthenticatedBrandBillingRoute,
   AuthenticatedBrandCatalogRoute: AuthenticatedBrandCatalogRoute,
   AuthenticatedBrandChannelsRoute: AuthenticatedBrandChannelsRoute,
@@ -6881,26 +7060,32 @@ const ApiReportsRouteWithChildren = ApiReportsRoute._addFileChildren(
 interface SSlugRouteChildren {
   SSlugAboutRoute: typeof SSlugAboutRoute
   SSlugAccountRoute: typeof SSlugAccountRoute
+  SSlugAgentCartRoute: typeof SSlugAgentCartRoute
   SSlugCheckoutRoute: typeof SSlugCheckoutRoute
   SSlugFaqRoute: typeof SSlugFaqRoute
+  SSlugLlmsDottxtRoute: typeof SSlugLlmsDottxtRoute
   SSlugSearchRoute: typeof SSlugSearchRoute
   SSlugWishlistRoute: typeof SSlugWishlistRoute
   SSlugIndexRoute: typeof SSlugIndexRoute
   SSlugCollectionsHandleRoute: typeof SSlugCollectionsHandleRoute
   SSlugOrdersOrderIdRoute: typeof SSlugOrdersOrderIdRoute
+  SSlugPayOrderIdRoute: typeof SSlugPayOrderIdRoute
   SSlugProductsProductIdRoute: typeof SSlugProductsProductIdRoute
 }
 
 const SSlugRouteChildren: SSlugRouteChildren = {
   SSlugAboutRoute: SSlugAboutRoute,
   SSlugAccountRoute: SSlugAccountRoute,
+  SSlugAgentCartRoute: SSlugAgentCartRoute,
   SSlugCheckoutRoute: SSlugCheckoutRoute,
   SSlugFaqRoute: SSlugFaqRoute,
+  SSlugLlmsDottxtRoute: SSlugLlmsDottxtRoute,
   SSlugSearchRoute: SSlugSearchRoute,
   SSlugWishlistRoute: SSlugWishlistRoute,
   SSlugIndexRoute: SSlugIndexRoute,
   SSlugCollectionsHandleRoute: SSlugCollectionsHandleRoute,
   SSlugOrdersOrderIdRoute: SSlugOrdersOrderIdRoute,
+  SSlugPayOrderIdRoute: SSlugPayOrderIdRoute,
   SSlugProductsProductIdRoute: SSlugProductsProductIdRoute,
 }
 
@@ -6915,6 +7100,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   HandbookRoute: HandbookRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
@@ -6961,6 +7147,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrackSplatRoute: TrackSplatRoute,
   ApiAccessLogsRoute: ApiAccessLogsRoute,
   ApiAdminSecretsRoute: ApiAdminSecretsRoute,
+  ApiAiCatalogMcpRoute: ApiAiCatalogMcpRoute,
   ApiAiAskRoute: ApiAiAskRoute,
   ApiAnalyticsBackupRoute: ApiAnalyticsBackupRoute,
   ApiAnalyticsChartsRoute: ApiAnalyticsChartsRoute,
@@ -7152,7 +7339,9 @@ const rootRouteChildren: RootRouteChildren = {
     HooksIntegrationsDntradeWeeklyDigestRoute,
   HooksTelegramNotifyOwnerRoute: HooksTelegramNotifyOwnerRoute,
   HooksTelegramPollRoute: HooksTelegramPollRoute,
+  ApiAiCatalogIndexRoute: ApiAiCatalogIndexRoute,
   ApiDataIndexRoute: ApiDataIndexRoute,
+  ApiAiCatalogShopIdMcpRoute: ApiAiCatalogShopIdMcpRoute,
   ApiOrdersOrderIdTelegramMessageRoute: ApiOrdersOrderIdTelegramMessageRoute,
   ApiOrdersOrderIdTransitionRoute: ApiOrdersOrderIdTransitionRoute,
   ApiPublicEmailResendWebhookRoute: ApiPublicEmailResendWebhookRoute,
@@ -7176,6 +7365,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTelegramUserSendCodeRoute: ApiTelegramUserSendCodeRoute,
   ApiTelegramUserSignInRoute: ApiTelegramUserSignInRoute,
   ApiTelegramUserStatusRoute: ApiTelegramUserStatusRoute,
+  ApiAiCatalogShopIdIndexRoute: ApiAiCatalogShopIdIndexRoute,
   ApiPublicIntegrationsInboundProviderRoute:
     ApiPublicIntegrationsInboundProviderRoute,
 }
