@@ -40,6 +40,8 @@ A **workspace is a `tenants` row**. The key is `tenant_id` in every table; do no
 | Audit log | `audit_log` (append-only) | `audit_logs` |
 | Customer, order, line item, product | `customers`, `orders`, `order_items`, `products` | |
 | Recommendation | `agent_proposals` | |
+| Referral link, who brought a store | `referral_codes`, `referral_attributions` (written by `claim_referral`) | |
+| Partner, commission ledger, payouts | `partners`, `partner_commissions` (append-only), `partner_payouts` | |
 
 - A sale is an order with status `paid` or `fulfilled`. The order date is `orders.created_at`, also for imported history.
 - `source` and `external_id` identify a record in the store it came from. On `orders` and `products` they are generated from `metadata.import_source` and `metadata.external_id`, so write the metadata.
@@ -47,6 +49,13 @@ A **workspace is a `tenants` row**. The key is `tenant_id` in every table; do no
 - Bulk history import sets `marq.bulk_import = 'on'` inside its transaction, which skips the live-order triggers (stock, loyalty, notifications, plan limit).
 - Imported customers get `consent_marketing = false` unless the file says otherwise. Agents may only message customers who consented.
 - `decision_queue` and `ai_actions` belong to the older pipeline. New agents write to `agent_proposals` only.
+
+### Partners and referrals
+
+- A store has one referrer for life: another store (bonus) or a partner (commission), never both.
+- Commission is written by a trigger on `subscription_payments` and `topup_requests`, in the payment's own transaction, and only when the backend or a super admin writes the status. Do not complete a payment with a store user's token.
+- A referral gives a partner no store data. Access is a `tenant_memberships` row that only the store owner can grant, through `set_partner_access`.
+- Payouts: `requested → approved → paid`, each step by RPC with an audit row. The balance is calculated by `get_partner_balances`, never stored.
 
 ### Proposal lifecycle
 

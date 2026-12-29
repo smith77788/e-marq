@@ -10,6 +10,7 @@ import {
   Coins,
   CreditCard,
   Gauge,
+  Handshake,
   HeartPulse,
   IdCard,
   Inbox,
@@ -184,6 +185,13 @@ const OWNER_SETTINGS: NavGroup = {
       tone: "text-warning",
     },
     {
+      labelKey: "sb.partner",
+      to: "/partner",
+      icon: Handshake,
+      exact: true,
+      tone: "text-success",
+    },
+    {
       labelKey: "sb.profile" as TKey,
       to: "/profile",
       icon: IdCard,
@@ -224,6 +232,7 @@ const ADMIN_NAV: NavGroup[] = [
       { labelKey: "sb.adminPermissions" as TKey, to: "/admin/permissions", icon: ShieldCheck, tone: "text-primary" },
       { labelKey: "sb.plansCatalog" as TKey, to: "/admin/plans", icon: Coins, tone: "text-warning" },
       { labelKey: "sb.topupRequests" as TKey, to: "/admin/topup-requests", icon: CreditCard, tone: "text-success" },
+      { labelKey: "sb.adminPartners", to: "/admin/partners", icon: Handshake, tone: "text-success" },
     ],
   },
   {

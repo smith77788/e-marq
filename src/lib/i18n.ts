@@ -283,6 +283,30 @@ const dict = {
     "home.why.shopTitle": "Немає магазину? Запустимо за годину.",
     "home.why.shopDesc":
       "Зробимо вам вітрину з оплатою — за хвилини. Або підключимо ваш існуючий Shopify, WooCommerce, БД. Жодних відмазок «у мене ще немає сайту».",
+    "sb.partner":
+      "Партнерський кабінет",
+    "sb.adminPartners":
+      "Партнери і виплати",
+    "home.partner.eyebrow":
+      "Заробіток для агентств і CRM-інтеграторів",
+    "home.partner.title":
+      "Ведіть магазини клієнтів з одного кабінету й отримуйте 30% з кожної їхньої оплати",
+    "home.partner.body":
+      "Маркетингові агентства, таргетологи та інтегратори KeyCRM і Хорошоп можуть зареєструватися як партнери MARQ.",
+    "home.partner.s1Title":
+      "Підключайте магазини клієнтів",
+    "home.partner.s1Desc":
+      "Надішліть клієнту своє посилання. Він приєднує магазин сам і вирішує, чи відкривати вам доступ.",
+    "home.partner.s2Title":
+      "30% з кожної оплати",
+    "home.partner.s2Desc":
+      "Комісія нараховується автоматично, щоразу, коли клієнт платить за тариф або докуповує AI-кредити.",
+    "home.partner.s3Title":
+      "Баланс і виведення",
+    "home.partner.s3Desc":
+      "Бачите кожне нарахування й подаєте заявку на виплату на IBAN прямо з кабінету.",
+    "home.partner.cta":
+      "Стати партнером",
     "home.cta.title": "Кожен день без MARQ = гроші, які пішли конкурентам.",
     "home.cta.body":
       "Поки ви роздумуєте — ваші клієнти купують в інших. Запустіть MARQ сьогодні. 14 днів безкоштовно. Без картки. Без ризику.",
@@ -1811,6 +1835,30 @@ const dict = {
     "home.why.shopTitle": "No store? We launch one in an hour.",
     "home.why.shopDesc":
       "We spin up a storefront with checkout in minutes. Or connect your existing Shopify, WooCommerce, DB. No more «I don't have a site yet» excuses.",
+    "sb.partner":
+      "Partner portal",
+    "sb.adminPartners":
+      "Partners and payouts",
+    "home.partner.eyebrow":
+      "Income for agencies and CRM integrators",
+    "home.partner.title":
+      "Run your clients' stores from one place and earn 30% of every payment they make",
+    "home.partner.body":
+      "Marketing agencies, media buyers, and KeyCRM or Horoshop integrators can register as MARQ partners.",
+    "home.partner.s1Title":
+      "Connect your clients' stores",
+    "home.partner.s1Desc":
+      "Send a client your link. They connect the store themselves and decide whether to give you access.",
+    "home.partner.s2Title":
+      "30% of every payment",
+    "home.partner.s2Desc":
+      "Commission is added automatically each time a client pays for a plan or buys more AI credits.",
+    "home.partner.s3Title":
+      "Balance and withdrawals",
+    "home.partner.s3Desc":
+      "See every commission entry and request a payout to your IBAN from the portal.",
+    "home.partner.cta":
+      "Become a partner",
     "home.cta.title": "Every day without MARQ = money walking to competitors.",
     "home.cta.body":
       "While you're thinking — your customers are buying elsewhere. Launch MARQ today. 14 days free. No card. No risk.",
@@ -3276,6 +3324,30 @@ const dict = {
     "home.why.shopTitle": "Нет магазина? Запустим за час.",
     "home.why.shopDesc":
       "Сделаем вам витрину с оплатой — за минуты. Или подключим ваш существующий Shopify, WooCommerce, БД. Никаких отговорок «у меня ещё нет сайта».",
+    "sb.partner":
+      "Партнёрский кабинет",
+    "sb.adminPartners":
+      "Партнёры и выплаты",
+    "home.partner.eyebrow":
+      "Заработок для агентств и CRM-интеграторов",
+    "home.partner.title":
+      "Ведите магазины клиентов из одного кабинета и получайте 30% с каждой их оплаты",
+    "home.partner.body":
+      "Маркетинговые агентства, таргетологи и интеграторы KeyCRM и Хорошоп могут зарегистрироваться как партнёры MARQ.",
+    "home.partner.s1Title":
+      "Подключайте магазины клиентов",
+    "home.partner.s1Desc":
+      "Отправьте клиенту свою ссылку. Он подключает магазин сам и решает, открывать ли вам доступ.",
+    "home.partner.s2Title":
+      "30% с каждой оплаты",
+    "home.partner.s2Desc":
+      "Комиссия начисляется автоматически каждый раз, когда клиент платит за тариф или докупает AI-кредиты.",
+    "home.partner.s3Title":
+      "Баланс и вывод",
+    "home.partner.s3Desc":
+      "Видите каждое начисление и подаёте заявку на выплату на IBAN прямо из кабинета.",
+    "home.partner.cta":
+      "Стать партнёром",
     "home.cta.title": "Каждый день без MARQ = деньги, которые ушли конкурентам.",
     "home.cta.body":
       "Пока вы раздумываете — ваши клиенты покупают у других. Запустите MARQ сегодня. 14 дней бесплатно. Без карты. Без риска.",

@@ -39,6 +39,7 @@ import { ensureAuthenticatedSession } from "@/lib/auth/ensureSession";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenantContext } from "@/hooks/useTenantContext";
 import { useT, type TKey, type Lang } from "@/lib/i18n";
+import { claimStoredReferral } from "@/lib/partners/referral";
 import { withTimeout } from "@/lib/async/withTimeout";
 
 type Search = { tenant?: string; slug?: string };
@@ -1728,7 +1729,8 @@ function CreateFirstTenant({
         );
         if (!error && data) {
           const row = Array.isArray(data) ? data[0] : data;
-          return { id: row.id as string, slug: row.slug as string };
+          const claimed = await claimStoredReferral(row.id as string);
+          return { id: row.id as string, slug: row.slug as string, claimed };
         }
         if (error && /duplicate|unique/i.test(error.message)) {
           attempt = `${baseSlug}-${Math.random().toString(36).slice(2, 5)}`;
@@ -1742,6 +1744,13 @@ function CreateFirstTenant({
     },
     onSuccess: (data) => {
       toast.success(lang === "ua" ? "Бізнес створено ✓" : "Business created ✓");
+      if (data.claimed?.partnerName) {
+        toast.info(
+          lang === "ua"
+            ? `Ваш партнер: ${data.claimed.partnerName}. Відкрити йому доступ можна в розділі «Команда».`
+            : `Your partner: ${data.claimed.partnerName}. You can give them access under Team.`,
+        );
+      }
       setCurrentTenantId(data.id);
       try {
         window.localStorage.setItem("marq.activeTenantId", data.id);

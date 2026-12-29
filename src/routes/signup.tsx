@@ -15,7 +15,7 @@ import { NOINDEX_META } from "@/lib/seo";
 
 type SignupSearch = {
   plan?: "free" | "starter" | "growth" | "scale";
-  next?: "checkout";
+  next?: "checkout" | "partner";
 };
 
 const ALLOWED_PLANS = new Set(["free", "starter", "growth", "scale"]);
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/signup")({
       typeof s.plan === "string" && ALLOWED_PLANS.has(s.plan)
         ? (s.plan as SignupSearch["plan"])
         : undefined,
-    next: s.next === "checkout" ? "checkout" : undefined,
+    next: s.next === "checkout" || s.next === "partner" ? s.next : undefined,
   }),
   head: () => ({
     meta: [
@@ -48,6 +48,7 @@ function postSignupDestination(search: SignupSearch): string {
   if (search.next === "checkout" && search.plan && search.plan !== "free") {
     return `/brand/billing?autopay=1&plan=${encodeURIComponent(search.plan)}`;
   }
+  if (search.next === "partner") return "/partner";
   return "/auth/callback";
 }
 
@@ -69,6 +70,7 @@ function SignupPage() {
 
   const destination = postSignupDestination(search);
   const planLabel = search.plan ? PLAN_LABEL[search.plan as keyof typeof PLAN_LABEL] : null;
+  const hasDestination = destination !== "/auth/callback";
   const goingToCheckout = search.next === "checkout" && !!search.plan && search.plan !== "free";
 
   async function onEmailSubmit(e: FormEvent) {
@@ -84,7 +86,7 @@ function SignupPage() {
       //  (b) email-confirm round-trip     → /auth/callback reads it after the
       //      user clicks the confirm link from their inbox.
       try {
-        if (goingToCheckout) {
+        if (hasDestination) {
           window.sessionStorage.setItem("marq.postAuthDest", destination);
         } else {
           window.sessionStorage.removeItem("marq.postAuthDest");
@@ -114,7 +116,7 @@ function SignupPage() {
       // Persist desired destination across the OAuth round-trip.
       // /auth/callback will read this and finalize navigation.
       try {
-        if (goingToCheckout) {
+        if (hasDestination) {
           window.sessionStorage.setItem("marq.postAuthDest", destination);
         } else {
           window.sessionStorage.removeItem("marq.postAuthDest");

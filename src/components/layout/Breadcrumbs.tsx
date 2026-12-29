@@ -34,6 +34,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   "dntrade-health": "DN Trade",
   live: "В ефірі",
   invite: "Запрошення",
+  partner: "Партнерський кабінет",
+  partners: "Партнери і виплати",
+  connect: "Підключення партнера",
 };
 
 function humanize(seg: string) {

@@ -4591,6 +4591,160 @@ export type Database = {
           },
         ];
       };
+      partner_commissions: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          entry_type: string;
+          id: string;
+          partner_id: string;
+          payment_amount_cents: number;
+          rate_bps: number;
+          source_id: string;
+          source_kind: string;
+          tenant_id: string;
+          tenant_name: string;
+        };
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency: string;
+          entry_type: string;
+          id?: string;
+          partner_id: string;
+          payment_amount_cents: number;
+          rate_bps: number;
+          source_id: string;
+          source_kind: string;
+          tenant_id: string;
+          tenant_name: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          entry_type?: string;
+          id?: string;
+          partner_id?: string;
+          payment_amount_cents?: number;
+          rate_bps?: number;
+          source_id?: string;
+          source_kind?: string;
+          tenant_id?: string;
+          tenant_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partner_commissions_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "partners";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      partner_payouts: {
+        Row: {
+          admin_note: string | null;
+          amount_cents: number;
+          currency: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          iban: string;
+          id: string;
+          method: string;
+          paid_at: string | null;
+          partner_id: string;
+          payment_reference: string | null;
+          recipient_name: string;
+          requested_at: string;
+          status: string;
+          tax_id: string | null;
+        };
+        Insert: {
+          admin_note?: string | null;
+          amount_cents: number;
+          currency: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          iban: string;
+          id?: string;
+          method?: string;
+          paid_at?: string | null;
+          partner_id: string;
+          payment_reference?: string | null;
+          recipient_name: string;
+          requested_at?: string;
+          status?: string;
+          tax_id?: string | null;
+        };
+        Update: {
+          admin_note?: string | null;
+          amount_cents?: number;
+          currency?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          iban?: string;
+          id?: string;
+          method?: string;
+          paid_at?: string | null;
+          partner_id?: string;
+          payment_reference?: string | null;
+          recipient_name?: string;
+          requested_at?: string;
+          status?: string;
+          tax_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partner_payouts_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "partners";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      partners: {
+        Row: {
+          commission_bps: number;
+          contact_email: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          name: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+          website: string | null;
+        };
+        Insert: {
+          commission_bps?: number;
+          contact_email: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          name: string;
+          status?: string;
+          updated_at?: string;
+          user_id: string;
+          website?: string | null;
+        };
+        Update: {
+          commission_bps?: number;
+          contact_email?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+          website?: string | null;
+        };
+        Relationships: [];
+      };
       payment_callbacks_log: {
         Row: {
           created_at: string;
@@ -5594,6 +5748,66 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      referral_attributions: {
+        Row: {
+          attributed_at: string;
+          attributed_by: string | null;
+          id: string;
+          referral_code_id: string;
+          referred_tenant_id: string;
+          source: string;
+        };
+        Insert: {
+          attributed_at?: string;
+          attributed_by?: string | null;
+          id?: string;
+          referral_code_id: string;
+          referred_tenant_id: string;
+          source: string;
+        };
+        Update: {
+          attributed_at?: string;
+          attributed_by?: string | null;
+          id?: string;
+          referral_code_id?: string;
+          referred_tenant_id?: string;
+          source?: string;
+        };
+        Relationships: [];
+      };
+      referral_codes: {
+        Row: {
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          partner_id: string | null;
+          tenant_id: string | null;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind: string;
+          partner_id?: string | null;
+          tenant_id?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          partner_id?: string | null;
+          tenant_id?: string | null;
+        };
+        Relationships: [];
       };
       restock_notifications: {
         Row: {
@@ -7605,6 +7819,79 @@ export type Database = {
       review_agent_proposal: {
         Args: { _proposal_id: string; _approve: boolean; _reason?: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
+      };
+      admin_mark_partner_payout_paid: {
+        Args: { _payment_reference: string; _payout_id: string };
+        Returns: undefined;
+      };
+      admin_review_partner_payout: {
+        Args: { _approve: boolean; _note?: string; _payout_id: string };
+        Returns: undefined;
+      };
+      admin_set_partner_status: {
+        Args: { _partner_id: string; _status: string };
+        Returns: undefined;
+      };
+      cancel_partner_payout: { Args: { _payout_id: string }; Returns: undefined };
+      claim_referral: {
+        Args: { _code: string; _source?: string; _tenant_id: string };
+        Returns: Json;
+      };
+      get_or_create_store_referral_code: { Args: { _tenant_id: string }; Returns: string };
+      get_partner_balances: {
+        Args: { _partner_id?: string };
+        Returns: {
+          available_cents: number;
+          currency: string;
+          earned_cents: number;
+          paid_cents: number;
+          reserved_cents: number;
+        }[];
+      };
+      get_partner_clients: {
+        Args: never;
+        Returns: {
+          access_role: string | null;
+          connected_at: string;
+          earned: Json;
+          plan_name: string | null;
+          subscription_status: string | null;
+          tenant_id: string;
+          tenant_name: string;
+          tenant_status: string;
+        }[];
+      };
+      get_referral_info: {
+        Args: { _code: string };
+        Returns: { kind: string; partner_kind: string | null; partner_name: string | null }[];
+      };
+      get_tenant_partner: {
+        Args: { _tenant_id: string };
+        Returns: {
+          access_role: string | null;
+          contact_email: string;
+          partner_id: string;
+          partner_kind: string;
+          partner_name: string;
+        }[];
+      };
+      register_partner: {
+        Args: { _contact_email: string; _kind: string; _name: string; _website?: string };
+        Returns: Database["public"]["Tables"]["partners"]["Row"];
+      };
+      request_partner_payout: {
+        Args: {
+          _amount_cents: number;
+          _currency: string;
+          _iban: string;
+          _recipient_name: string;
+          _tax_id?: string;
+        };
+        Returns: Database["public"]["Tables"]["partner_payouts"]["Row"];
+      };
+      set_partner_access: {
+        Args: { _role: string | null; _tenant_id: string };
+        Returns: undefined;
       };
       request_proposal_rollback: {
         Args: { _proposal_id: string };

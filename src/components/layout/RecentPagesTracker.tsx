@@ -37,6 +37,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   "lead-radar": "Lead Radar",
   acquisitions: "Купівля брендів",
   "topup-requests": "Заявки на оплату",
+  partner: "Партнерський кабінет",
+  partners: "Партнери і виплати",
+  connect: "Підключення партнера",
 };
 
 function deriveLabel(pathname: string): string {
