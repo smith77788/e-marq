@@ -35,6 +35,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   live: "Агенти в ефірі",
   library: "Бібліотека агентів",
   "lead-radar": "Lead Radar",
+  acquisitions: "Купівля брендів",
   "topup-requests": "Заявки на оплату",
 };
 

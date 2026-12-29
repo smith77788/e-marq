@@ -105,6 +105,7 @@ const PAGES_ADMIN: StaticEntry[] = [
   { label: "Потік інсайтів", hint: "/admin/overview", to: "/admin/overview", icon: Compass },
   // Лідогенерація
   { label: "Lead Radar", hint: "/admin/lead-radar", to: "/admin/lead-radar", icon: Compass },
+  { label: "Купівля брендів", hint: "/admin/acquisitions", to: "/admin/acquisitions", icon: Compass },
   { label: "DN Trade Health", hint: "/admin/dntrade-health", to: "/admin/dntrade-health", icon: Compass },
 ];
 

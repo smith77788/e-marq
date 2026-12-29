@@ -25,12 +25,14 @@ import {
   Palette,
   Plus,
   Save,
+  Scale,
   Settings,
   Store,
   Trash2,
   Link as LinkIcon,
   TrendingUp,
 } from "lucide-react";
+import { BusinessValuationCard } from "@/components/owner/BusinessValuationCard";
 import { MarketingSpendForm } from "@/components/owner/MarketingSpendForm";
 import { ImageUploadField } from "@/components/owner/ImageUploadField";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -312,7 +314,7 @@ function StoreSettingsPage() {
         <p className="text-sm text-destructive">Не вдалося завантажити налаштування бренду</p>
       ) : (
         <Tabs defaultValue="general">
-          <TabsList className="flex w-full max-w-3xl flex-wrap">
+          <TabsList className="flex h-auto w-full max-w-3xl flex-wrap">
             <TabsTrigger value="general" className="gap-1.5">
               <Store className="h-3.5 w-3.5" /> Бренд
             </TabsTrigger>
@@ -339,6 +341,9 @@ function StoreSettingsPage() {
             </TabsTrigger>
             <TabsTrigger value="domain" className="gap-1.5">
               <LinkIcon className="h-3.5 w-3.5" /> Домен
+            </TabsTrigger>
+            <TabsTrigger value="valuation" className="gap-1.5">
+              <Scale className="h-3.5 w-3.5" /> Оцінка бізнесу
             </TabsTrigger>
           </TabsList>
 
@@ -824,6 +829,10 @@ function StoreSettingsPage() {
 
           <TabsContent value="domain" className="mt-4 space-y-4">
             <DomainsManager tenantId={tenantId} />
+          </TabsContent>
+
+          <TabsContent value="valuation" className="mt-4 space-y-4">
+            <BusinessValuationCard key={tenantId} tenantId={tenantId} />
           </TabsContent>
         </Tabs>
       )}
