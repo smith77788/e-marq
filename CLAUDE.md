@@ -23,6 +23,7 @@ TanStack Start (React 19, Vite, Nitro) on Workers, Supabase (PostgreSQL, Auth, R
 | `src/lib/ingestion/` | CSV import: streaming parser, mapping, validation, server write |
 | `src/lib/analytics/` | Pure RFM and product analysis, compact LLM context |
 | `src/lib/integrations/` | Store connectors, integration catalogue |
+| `src/lib/ai-catalog/` | Public catalogue, `llms.txt` and MCP server for outside AI agents. Everything it returns is public: extend the field list in `model.ts` deliberately |
 | `src/lib/acos/` | Older agent runtime. Many `*System.ts` modules have no callers: check before reusing one |
 | `supabase/migrations/`, `supabase/tests/` | Schema, and SQL tests run on a clean database |
 

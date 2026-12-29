@@ -16,7 +16,7 @@ import Papa from "papaparse";
 export async function importCsv(
   tenantId: string,
   csvContent: string,
-  entityType: "products" | "customers" | "orders",
+  entityType: "products",
 ): Promise<{ imported: number; errors: number }> {
   const parsed = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
   const rows = parsed.data as Record<string, string>[];
@@ -27,24 +27,17 @@ export async function importCsv(
   for (const row of rows) {
     try {
       switch (entityType) {
-        case "products":
-          await supabaseAdmin.from("products").insert({
+        case "products": {
+          const { error } = await supabaseAdmin.from("products").insert({
             tenant_id: tenantId,
             name: row.name || row.Name || "",
             price_cents: Math.round(parseFloat(row.price || row.Price || "0") * 100),
             stock: parseInt(row.stock || row.Stock || "0"),
             is_active: true,
           });
+          if (error) throw error;
           break;
-        case "customers":
-          await supabaseAdmin.from("customers").insert({
-            tenant_id: tenantId,
-            email: row.email || row.Email || "",
-            name: row.name || row.Name || "",
-            total_orders: 0,
-            total_spent_cents: 0,
-          });
-          break;
+        }
       }
       imported++;
     } catch {
