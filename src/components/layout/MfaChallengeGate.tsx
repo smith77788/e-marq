@@ -22,8 +22,12 @@ export function MfaChallengeGate({ children }: { children: React.ReactNode }) {
   const [verifying, setVerifying] = useState(false);
 
   const aalQuery = useQuery({
-    queryKey: ["aal", session?.access_token ?? null],
+    queryKey: ["aal", session?.user.id ?? null, session?.access_token ?? null],
     enabled: !!session,
+    // The token is renewed every hour. Without the previous answer the whole app
+    // would unmount for that moment and lose, for example, a running import.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === session?.user.id ? previous : undefined,
     queryFn: async () => {
       const [aalRes, factorsRes] = await Promise.all([
         supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
