@@ -35,11 +35,13 @@ export const aovBoosterAgent: GrowthAgent = {
   aiTask: "bundle_strategy",
   role: "Ти AOV Booster. Підвищуєш середній чек наборами та доречними рекомендаціями товарів.",
 
-  analyze(summary, memory) {
+  analyze(summary, memory, _now, focus) {
+    const only = focus?.productIds;
     const skipped: string[] = [];
     const byId = new Map(summary.products.map((p) => [p.product_id, p]));
     const pairs: Pair[] = [];
     for (const pair of summary.pairs) {
+      if (only && !(only.includes(pair.product_a_id) && only.includes(pair.product_b_id))) continue;
       const a = byId.get(pair.product_a_id);
       const b = byId.get(pair.product_b_id);
       if (!a || !b || pair.co_orders < MIN_CO_ORDERS || pair.lift < MIN_LIFT) continue;
@@ -56,7 +58,8 @@ export const aovBoosterAgent: GrowthAgent = {
       if (typeof c === "string") skipped.push(`${p.a.name} + ${p.b.name}: ${c}`);
       else candidates.push(c);
     }
-    for (const audience of summary.cross_sell) {
+    // Підказка про набір — це дозвіл на набір, а не на розсилку.
+    for (const audience of only ? [] : summary.cross_sell) {
       const bought = byId.get(audience.bought_product_id);
       const target = byId.get(audience.target_product_id);
       const pair = pairs.find(

@@ -219,6 +219,13 @@ export const executionPayloadSchema = z
     }
   });
 export type ExecutionPayload = z.infer<typeof executionPayloadSchema>;
+export const PROPOSAL_ACTIONS = [
+  "winback_campaign",
+  "create_bundle",
+  "upsell_campaign",
+  "restock_request",
+] as const satisfies readonly ExecutionPayload["action"][];
+export const proposalActionSchema = z.enum(PROPOSAL_ACTIONS);
 export type ProposalAction = ExecutionPayload["action"];
 
 /** Та сама формула, що й у checkout: знижка заокруглюється, потім віднімається. */

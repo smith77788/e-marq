@@ -44,9 +44,11 @@ export const inventoryGuardAgent: GrowthAgent = {
   aiTask: "inventory_forecast",
   role: "Ти Inventory Guard. Попереджаєш власника про дефіцит і пропонуєш заявку на закупівлю.",
 
-  analyze(summary, memory) {
+  analyze(summary, memory, _now, focus) {
+    const only = focus?.productIds;
     const skipped: string[] = [];
     const shortages = summary.products
+      .filter((p) => !only || only.includes(p.product_id))
       .map(findShortage)
       .filter((s): s is Shortage => s !== null)
       .filter((s) => {

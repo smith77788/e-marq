@@ -23,6 +23,9 @@ export const proposalActionRequestSchema = z.discriminatedUnion("action", [
     .strict(),
   z.object({ action: z.literal("rollback"), proposal_id: z.string().uuid() }).strict(),
 ]);
+export const applyInsightRequestSchema = z
+  .object({ action: z.literal("apply_insight"), insight_id: z.string().uuid() })
+  .strict();
 export type ProposalActionRequest = z.infer<typeof proposalActionRequestSchema>;
 
 const executionStateSchema = z.object({

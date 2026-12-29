@@ -27,7 +27,7 @@ export type OrchestratorDeps = {
 
 export type AgentReport = {
   agent: AgentType;
-  status: "ok" | "failed";
+  status: "ok" | "failed" | "insufficient_data";
   created: string[];
   duplicates: number;
   notes: string[];

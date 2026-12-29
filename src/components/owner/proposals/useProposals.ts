@@ -49,7 +49,7 @@ export const proposalKeys = {
 const COLUMNS =
   "id, agent_type, action_type, title, summary, evidence, expected_revenue_cents, confidence_score, status, execution_status, execution_payload, execution_result, execution_error, rollback_payload, rejection_reason, expires_at, decided_at, created_at" as const;
 
-async function post(path: string, body: unknown): Promise<Record<string, unknown>> {
+export async function postAction(path: string, body: unknown): Promise<Record<string, unknown>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error(proposalErrorText("unauthorized"));
@@ -64,7 +64,13 @@ async function post(path: string, body: unknown): Promise<Record<string, unknown
     throw new Error("Немає звʼязку із сервером. Перевірте інтернет і спробуйте ще раз.");
   }
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new Error(proposalErrorText(typeof json.code === "string" ? json.code : null));
+  if (!res.ok) {
+    const details = Array.isArray(json.details)
+      ? json.details.filter((d): d is string => typeof d === "string")
+      : [];
+    const text = proposalErrorText(typeof json.code === "string" ? json.code : null);
+    throw new Error([text, ...details.slice(0, 3)].join(" "));
+  }
   return json;
 }
 
@@ -101,14 +107,14 @@ export function useProposals(tenantId: string) {
   });
 
   const approve = useMutation({
-    mutationFn: (id: string) => post("/api/proposals/act", { action: "approve", proposal_id: id }),
+    mutationFn: (id: string) => postAction("/api/proposals/act", { action: "approve", proposal_id: id }),
     onSuccess: () => toast.success("Готово, дію виконано"),
     onError: (e: Error) => toast.error(e.message),
     onSettled: refresh,
   });
   const reject = useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      post("/api/proposals/act", {
+      postAction("/api/proposals/act", {
         action: "reject",
         proposal_id: id,
         ...(reason.trim() ? { reason: reason.trim() } : {}),
@@ -118,7 +124,7 @@ export function useProposals(tenantId: string) {
     onSettled: refresh,
   });
   const rollback = useMutation({
-    mutationFn: (id: string) => post("/api/proposals/act", { action: "rollback", proposal_id: id }),
+    mutationFn: (id: string) => postAction("/api/proposals/act", { action: "rollback", proposal_id: id }),
     onSuccess: (r) => {
       const sent = Number(r.messagesAlreadySent ?? 0);
       if (sent > 0) {
@@ -132,15 +138,17 @@ export function useProposals(tenantId: string) {
   });
   const run = useMutation({
     mutationFn: async () => {
-      const r = await post("/hooks/agents/orchestrator", { tenant_id: tenantId });
+      const r = await postAction("/hooks/agents/orchestrator", { tenant_id: tenantId });
       return reportsSchema.parse(r.agents);
     },
     onSuccess: (reports) => {
       const created = reports.reduce((n, a) => n + a.created.length, 0);
       const failed = reports.filter((a) => a.status === "failed").length;
+      const noData = reports.length > 0 && reports.every((a) => a.status === "insufficient_data");
       if (failed > 0) toast.error("Частина агентів не змогла завершити аналіз. Спробуйте пізніше");
       else if (created > 0) toast.success(`Нових пропозицій: ${created}`);
-      else toast.info("Нових пропозицій немає: даних замало або все вже запропоновано");
+      else if (noData) toast.info("Поки замало продажів для розрахунків. Імпортуйте історію замовлень");
+      else toast.info("Нових пропозицій немає: усе важливе вже запропоновано");
     },
     onError: (e: Error) => toast.error(e.message),
     onSettled: refresh,
@@ -158,5 +166,29 @@ export function useProposals(tenantId: string) {
 }
 
 const reportsSchema = z.array(
-  z.object({ status: z.enum(["ok", "failed"]), created: z.array(z.string()) }).passthrough(),
+  z.object({ status: z.enum(["ok", "failed", "insufficient_data"]), created: z.array(z.string()) }).passthrough(),
 );
+
+/** «Застосувати» на підказці агента з кнопкою «Відкотити» прямо в сповіщенні. */
+export function useApplyInsight(tenantId: string) {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: proposalKeys.all(tenantId) });
+  const undo = (id: string) =>
+    postAction("/api/proposals/act", { action: "rollback", proposal_id: id })
+      .then(() => toast.success("Відкочено"))
+      .catch((e: Error) => toast.error(e.message))
+      .finally(refresh);
+  return useMutation({
+    mutationFn: (insightId: string) =>
+      postAction("/api/proposals/act", { action: "apply_insight", insight_id: insightId }),
+    onSuccess: (r) => {
+      const id = typeof r.proposal_id === "string" ? r.proposal_id : null;
+      toast.success("Готово, дію виконано", {
+        duration: 15_000,
+        ...(id ? { action: { label: "Відкотити", onClick: () => void undo(id) } } : {}),
+      });
+    },
+    onError: (e: Error) => toast.error(e.message),
+    onSettled: refresh,
+  });
+}

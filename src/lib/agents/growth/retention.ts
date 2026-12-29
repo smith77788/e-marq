@@ -8,6 +8,7 @@ import {
 } from "../core/agent";
 import { computeRoi, MAX_CAMPAIGN_AUDIENCE, rollbackPlanFor } from "../core/contracts";
 import type { DormantCustomer } from "../core/summary";
+import { churnProbabilityFromCycles } from "@/lib/acos/ltvMath";
 import { formatMoney } from "@/lib/money";
 
 const HORIZON_DAYS = 30;
@@ -27,14 +28,21 @@ export function isDormant(c: DormantCustomer): boolean {
   return c.recency_days >= Math.max(14, c.cycle_days * CYCLE_OVERDUE_FACTOR);
 }
 
+/** Скільки звичайних циклів пропущено → ймовірність, що сам клієнт уже не повернеться. */
+function churnRisk(c: DormantCustomer): number {
+  const cycle = Math.max(1, c.cycle_days ?? ONE_TIME_DORMANT_DAYS);
+  return churnProbabilityFromCycles(c.recency_days / cycle);
+}
+
 export const retentionAgent: GrowthAgent = {
   type: "retention",
   aiTask: "retention_strategy",
   role: "Ти Retention Agent. Повертаєш клієнтів, які давно не купували, коротким теплим повідомленням.",
 
-  analyze(summary, memory) {
+  analyze(summary, memory, _now, focus) {
+    const only = focus?.customerIds;
     const audience = summary.dormant_customers
-      .filter(isDormant)
+      .filter((c) => isDormant(c) && (!only || only.includes(c.customer_id)))
       // Спершу ті, від кого повернення дає найбільше грошей.
       .sort(
         (a, b) =>
@@ -42,12 +50,11 @@ export const retentionAgent: GrowthAgent = {
           a.customer_id.localeCompare(b.customer_id),
       )
       .slice(0, MAX_CAMPAIGN_AUDIENCE);
-    if (audience.length < MIN_AUDIENCE) {
+    const required = only ? 1 : MIN_AUDIENCE;
+    if (audience.length < required) {
       return {
         candidates: [],
-        skipped: [
-          `Клієнтів, яких варто повертати: ${audience.length}, потрібно від ${MIN_AUDIENCE}`,
-        ],
+        skipped: [`Клієнтів, яких варто повертати: ${audience.length}, потрібно від ${required}`],
       };
     }
 
@@ -70,7 +77,9 @@ export const retentionAgent: GrowthAgent = {
 
     const h = summary.winback_history;
     const rate = posteriorRate(h.converted, h.sent, PRIOR_CONVERSION, PRIOR_WEIGHT);
-    const fullPrice = audience.reduce((s, c) => s + c.avg_order_cents, 0) * rate;
+    // Хто, можливо, повернеться й сам, не є заслугою розсилки: рахуємо лише ризик втрати.
+    const atRisk = audience.reduce((s, c) => s + c.avg_order_cents * churnRisk(c), 0);
+    const fullPrice = atRisk * rate;
     const roi = computeRoi({
       expectedRevenueCents: fullPrice,
       grossMarginPct: margin.pct,
@@ -82,6 +91,7 @@ export const retentionAgent: GrowthAgent = {
           ? `Конверсія ${pct(rate)}: ${h.converted} покупок після ${h.sent} ваших повідомлень, згладжено.`
           : `Конверсія ${pct(rate)}: обережне припущення, бо своєї історії розсилок ще немає.`,
         "Середній чек кожного клієнта взято з його оплачених замовлень.",
+        `Враховано ризик втрати кожного клієнта, у середньому ${Math.round((100 * audience.reduce((s, c) => s + churnRisk(c), 0)) / audience.length)}%.`,
         marginNote(margin),
       ],
     });
@@ -113,12 +123,12 @@ export const retentionAgent: GrowthAgent = {
               message_template:
                 discount > 0
                   ? `{name}, давно вас не бачили! Ваш промокод {code} дає знижку ${discount}% на наступне замовлення.`
-                  : "{name}, давно вас не бачили! Зазирніть до нас: у магазині є новинки, які можуть вам сподобатися.",
+                  : "{name}, давно вас не бачили! Будемо раді, якщо зазирнете до нашого магазину знову.",
               discount_pct: discount,
               promo_valid_days: 14,
             },
             rollback_payload: rollbackPlanFor("winback_campaign"),
-            dedup_key: "winback",
+            dedup_key: only ? `winback:${[...only].sort().join(":")}`.slice(0, 200) : "winback",
             expires_in_days: 7,
           },
           facts: {

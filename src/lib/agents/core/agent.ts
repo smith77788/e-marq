@@ -19,13 +19,21 @@ export type AnalysisResult = {
 
 export type AgentAiTask = "retention_strategy" | "bundle_strategy" | "inventory_forecast";
 
+/** Власник запитав про одну знахідку: аналізуємо лише її, без мінімального розміру аудиторії. */
+export type AgentAnalysisFocus = { customerIds?: string[]; productIds?: string[] };
+
 export interface GrowthAgent {
   readonly type: AgentType;
   readonly aiTask: AgentAiTask;
   /** Роль агента в системному промпті. */
   readonly role: string;
   /** Чиста функція: ті самі сводка, памʼять і час дають той самий результат. */
-  analyze(summary: AgentSummary, memory: BrandMemory, now: Date): AnalysisResult;
+  analyze(
+    summary: AgentSummary,
+    memory: BrandMemory,
+    now: Date,
+    focus?: AgentAnalysisFocus,
+  ): AnalysisResult;
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
