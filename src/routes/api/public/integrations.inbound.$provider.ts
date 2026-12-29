@@ -16,6 +16,8 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { queuePostImportAgents } from "@/lib/integrations/postImport";
 import { parsePriceToCents } from "@/lib/integrations/parser";
+import { missingWebhookFields, recordWebhookError } from "@/lib/integrations/health/webhookErrors.server";
+import type { WebhookCode } from "@/lib/integrations/health/errors";
 
 /**
  * Shopify webhook topics → our internal entity kind.
@@ -165,29 +167,44 @@ export const Route = createFileRoute("/api/public/integrations/inbound/$provider
             return jsonResponse({ error: "webhook not enabled for this integration" }, 403);
           }
 
+          const report = (code: WebhookCode, message: string) =>
+            recordWebhookError({ tenantId, integrationId: integ.id, code, message });
+
           // 2. Read raw body once — needed for HMAC verification (Shopify) AND parsing.
           const rawBody = await request.text();
 
           let entity: "products" | "customers" | "orders";
           let rows: Array<Record<string, unknown>>;
           let mapping: Record<string, string> | undefined;
+          let missingFields: string[] = [];
 
           if (provider === "shopify") {
             // Shopify-native flow: HMAC + per-topic single entity.
             const hmacHeader = request.headers.get("x-shopify-hmac-sha256") ?? "";
             const topic = (request.headers.get("x-shopify-topic") ?? "").toLowerCase();
             if (!verifyShopifyHmac(rawBody, hmacHeader, integ.webhook_secret)) {
+              await report("webhook_signature", "Підпис Shopify не збігається");
               return jsonResponse({ error: "invalid Shopify HMAC signature" }, 401);
             }
             const topicEntity = shopifyTopicToEntity(topic);
             if (!topicEntity) {
+              await report("webhook_format", `Непідтримувана подія: ${topic.slice(0, 80)}`);
               return jsonResponse({ error: `unsupported Shopify topic: ${topic}` }, 400);
             }
             let payload: Record<string, unknown>;
             try {
               payload = JSON.parse(rawBody) as Record<string, unknown>;
             } catch {
+              await report("webhook_format", "Тіло вебхука не є коректним JSON");
               return jsonResponse({ error: "invalid JSON body" }, 400);
+            }
+            if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+              await report("webhook_format", "Очікувався обʼєкт JSON");
+              return jsonResponse({ error: "invalid payload" }, 400);
+            }
+            // Події */delete містять лише id: там полів бракує за задумом.
+            if (!topic.endsWith("/delete")) {
+              missingFields = missingWebhookFields("shopify", topicEntity, payload);
             }
             entity = topicEntity;
             rows = [shopifyEntityToRow(topicEntity, payload)];
@@ -196,19 +213,24 @@ export const Route = createFileRoute("/api/public/integrations/inbound/$provider
             // Generic flow: shared X-Webhook-Secret + canonical {entity, rows, mapping} body.
             const headerSecret = request.headers.get("x-webhook-secret") ?? "";
             if (!headerSecret) {
+              await report("webhook_signature", "Немає заголовка X-Webhook-Secret");
               return jsonResponse({ error: "missing X-Webhook-Secret" }, 401);
             }
             if (!timingSafeEqualString(headerSecret, integ.webhook_secret)) {
+              await report("webhook_signature", "Секрет вебхука не збігається");
               return jsonResponse({ error: "invalid secret" }, 401);
             }
             let raw: unknown = null;
             try {
               raw = JSON.parse(rawBody);
             } catch {
+              await report("webhook_format", "Тіло вебхука не є коректним JSON");
               return jsonResponse({ error: "invalid JSON body" }, 400);
             }
             const parsed = BodySchema.safeParse(raw);
             if (!parsed.success) {
+              const fields = parsed.error.issues.map((i) => i.path.join(".") || "body");
+              await report("webhook_format", `Некоректні поля: ${[...new Set(fields)].join(", ")}`);
               return jsonResponse(
                 { error: "invalid payload", details: parsed.error.format() },
                 400,
@@ -217,6 +239,7 @@ export const Route = createFileRoute("/api/public/integrations/inbound/$provider
             entity = parsed.data.entity;
             rows = parsed.data.rows as Array<Record<string, unknown>>;
             mapping = parsed.data.mapping;
+            missingFields = missingWebhookFields("generic", entity, rows[0] ?? {}, mapping);
           }
 
           // 3. Створити job + імпортувати інлайн (для невеликих обсягів).
@@ -387,6 +410,17 @@ export const Route = createFileRoute("/api/public/integrations/inbound/$provider
               failed++;
               errors.push({ row: i + 1, message: e instanceof Error ? e.message : String(e) });
             }
+          }
+
+          // Рядки без обовʼязкових полів раніше тихо пропускались зі статусом completed.
+          if (missingFields.length > 0) {
+            const message = `У вебхуку бракує полів: ${missingFields.join(", ")}`;
+            if (skipped > 0) {
+              failed += skipped;
+              skipped = 0;
+              errors.unshift({ row: 0, message });
+            }
+            await report("webhook_format", message);
           }
 
           await supabaseAdmin

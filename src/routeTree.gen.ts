@@ -85,6 +85,7 @@ import { Route as SSlugAccountRouteImport } from './routes/s.$slug.account'
 import { Route as SSlugAboutRouteImport } from './routes/s.$slug.about'
 import { Route as HooksTelegramPollRouteImport } from './routes/hooks/telegram.poll'
 import { Route as HooksTelegramNotifyOwnerRouteImport } from './routes/hooks/telegram.notify-owner'
+import { Route as HooksIntegrationsHealthMonitorRouteImport } from './routes/hooks/integrations.health-monitor'
 import { Route as HooksIntegrationsDntradeWeeklyDigestRouteImport } from './routes/hooks/integrations.dntrade-weekly-digest'
 import { Route as HooksIntegrationsDntradeWebhookHealthRouteImport } from './routes/hooks/integrations.dntrade-webhook-health'
 import { Route as HooksIntegrationsDntradeWebhookRouteImport } from './routes/hooks/integrations.dntrade-webhook'
@@ -231,6 +232,7 @@ import { Route as ApiNotificationsPreferencesRouteImport } from './routes/api/no
 import { Route as ApiNotificationsInAppRouteImport } from './routes/api/notifications.in-app'
 import { Route as ApiInventoryOptimizeRouteImport } from './routes/api/inventory.optimize'
 import { Route as ApiInventoryForecastRouteImport } from './routes/api/inventory.forecast'
+import { Route as ApiIntegrationsHealRouteImport } from './routes/api/integrations.heal'
 import { Route as ApiFraudAnalyzeRouteImport } from './routes/api/fraud.analyze'
 import { Route as ApiEmailOrderStatusRouteImport } from './routes/api/email.order-status'
 import { Route as ApiEmailOrderConfirmationRouteImport } from './routes/api/email.order-confirmation'
@@ -732,6 +734,12 @@ const HooksTelegramNotifyOwnerRoute =
   HooksTelegramNotifyOwnerRouteImport.update({
     id: '/hooks/telegram/notify-owner',
     path: '/hooks/telegram/notify-owner',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const HooksIntegrationsHealthMonitorRoute =
+  HooksIntegrationsHealthMonitorRouteImport.update({
+    id: '/hooks/integrations/health-monitor',
+    path: '/hooks/integrations/health-monitor',
     getParentRoute: () => rootRouteImport,
   } as any)
 const HooksIntegrationsDntradeWeeklyDigestRoute =
@@ -1540,6 +1548,11 @@ const ApiInventoryForecastRoute = ApiInventoryForecastRouteImport.update({
   id: '/api/inventory/forecast',
   path: '/api/inventory/forecast',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIntegrationsHealRoute = ApiIntegrationsHealRouteImport.update({
+  id: '/heal',
+  path: '/heal',
+  getParentRoute: () => ApiIntegrationsRoute,
 } as any)
 const ApiFraudAnalyzeRoute = ApiFraudAnalyzeRouteImport.update({
   id: '/api/fraud/analyze',
@@ -2360,6 +2373,7 @@ export interface FileRoutesByFullPath {
   '/api/email/order-confirmation': typeof ApiEmailOrderConfirmationRoute
   '/api/email/order-status': typeof ApiEmailOrderStatusRoute
   '/api/fraud/analyze': typeof ApiFraudAnalyzeRoute
+  '/api/integrations/heal': typeof ApiIntegrationsHealRoute
   '/api/inventory/forecast': typeof ApiInventoryForecastRoute
   '/api/inventory/optimize': typeof ApiInventoryOptimizeRoute
   '/api/notifications/in-app': typeof ApiNotificationsInAppRoute
@@ -2506,6 +2520,7 @@ export interface FileRoutesByFullPath {
   '/hooks/integrations/dntrade-webhook': typeof HooksIntegrationsDntradeWebhookRoute
   '/hooks/integrations/dntrade-webhook-health': typeof HooksIntegrationsDntradeWebhookHealthRoute
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
+  '/hooks/integrations/health-monitor': typeof HooksIntegrationsHealthMonitorRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
@@ -2704,6 +2719,7 @@ export interface FileRoutesByTo {
   '/api/email/order-confirmation': typeof ApiEmailOrderConfirmationRoute
   '/api/email/order-status': typeof ApiEmailOrderStatusRoute
   '/api/fraud/analyze': typeof ApiFraudAnalyzeRoute
+  '/api/integrations/heal': typeof ApiIntegrationsHealRoute
   '/api/inventory/forecast': typeof ApiInventoryForecastRoute
   '/api/inventory/optimize': typeof ApiInventoryOptimizeRoute
   '/api/notifications/in-app': typeof ApiNotificationsInAppRoute
@@ -2850,6 +2866,7 @@ export interface FileRoutesByTo {
   '/hooks/integrations/dntrade-webhook': typeof HooksIntegrationsDntradeWebhookRoute
   '/hooks/integrations/dntrade-webhook-health': typeof HooksIntegrationsDntradeWebhookHealthRoute
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
+  '/hooks/integrations/health-monitor': typeof HooksIntegrationsHealthMonitorRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
@@ -3051,6 +3068,7 @@ export interface FileRoutesById {
   '/api/email/order-confirmation': typeof ApiEmailOrderConfirmationRoute
   '/api/email/order-status': typeof ApiEmailOrderStatusRoute
   '/api/fraud/analyze': typeof ApiFraudAnalyzeRoute
+  '/api/integrations/heal': typeof ApiIntegrationsHealRoute
   '/api/inventory/forecast': typeof ApiInventoryForecastRoute
   '/api/inventory/optimize': typeof ApiInventoryOptimizeRoute
   '/api/notifications/in-app': typeof ApiNotificationsInAppRoute
@@ -3197,6 +3215,7 @@ export interface FileRoutesById {
   '/hooks/integrations/dntrade-webhook': typeof HooksIntegrationsDntradeWebhookRoute
   '/hooks/integrations/dntrade-webhook-health': typeof HooksIntegrationsDntradeWebhookHealthRoute
   '/hooks/integrations/dntrade-weekly-digest': typeof HooksIntegrationsDntradeWeeklyDigestRoute
+  '/hooks/integrations/health-monitor': typeof HooksIntegrationsHealthMonitorRoute
   '/hooks/telegram/notify-owner': typeof HooksTelegramNotifyOwnerRoute
   '/hooks/telegram/poll': typeof HooksTelegramPollRoute
   '/s/$slug/about': typeof SSlugAboutRoute
@@ -3398,6 +3417,7 @@ export interface FileRouteTypes {
     | '/api/email/order-confirmation'
     | '/api/email/order-status'
     | '/api/fraud/analyze'
+    | '/api/integrations/heal'
     | '/api/inventory/forecast'
     | '/api/inventory/optimize'
     | '/api/notifications/in-app'
@@ -3544,6 +3564,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-webhook'
     | '/hooks/integrations/dntrade-webhook-health'
     | '/hooks/integrations/dntrade-weekly-digest'
+    | '/hooks/integrations/health-monitor'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
@@ -3742,6 +3763,7 @@ export interface FileRouteTypes {
     | '/api/email/order-confirmation'
     | '/api/email/order-status'
     | '/api/fraud/analyze'
+    | '/api/integrations/heal'
     | '/api/inventory/forecast'
     | '/api/inventory/optimize'
     | '/api/notifications/in-app'
@@ -3888,6 +3910,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-webhook'
     | '/hooks/integrations/dntrade-webhook-health'
     | '/hooks/integrations/dntrade-weekly-digest'
+    | '/hooks/integrations/health-monitor'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
@@ -4088,6 +4111,7 @@ export interface FileRouteTypes {
     | '/api/email/order-confirmation'
     | '/api/email/order-status'
     | '/api/fraud/analyze'
+    | '/api/integrations/heal'
     | '/api/inventory/forecast'
     | '/api/inventory/optimize'
     | '/api/notifications/in-app'
@@ -4234,6 +4258,7 @@ export interface FileRouteTypes {
     | '/hooks/integrations/dntrade-webhook'
     | '/hooks/integrations/dntrade-webhook-health'
     | '/hooks/integrations/dntrade-weekly-digest'
+    | '/hooks/integrations/health-monitor'
     | '/hooks/telegram/notify-owner'
     | '/hooks/telegram/poll'
     | '/s/$slug/about'
@@ -4528,6 +4553,7 @@ export interface RootRouteChildren {
   HooksIntegrationsDntradeWebhookRoute: typeof HooksIntegrationsDntradeWebhookRoute
   HooksIntegrationsDntradeWebhookHealthRoute: typeof HooksIntegrationsDntradeWebhookHealthRoute
   HooksIntegrationsDntradeWeeklyDigestRoute: typeof HooksIntegrationsDntradeWeeklyDigestRoute
+  HooksIntegrationsHealthMonitorRoute: typeof HooksIntegrationsHealthMonitorRoute
   HooksTelegramNotifyOwnerRoute: typeof HooksTelegramNotifyOwnerRoute
   HooksTelegramPollRoute: typeof HooksTelegramPollRoute
   ApiAiCatalogIndexRoute: typeof ApiAiCatalogIndexRoute
@@ -5090,6 +5116,13 @@ declare module '@tanstack/react-router' {
       path: '/hooks/telegram/notify-owner'
       fullPath: '/hooks/telegram/notify-owner'
       preLoaderRoute: typeof HooksTelegramNotifyOwnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hooks/integrations/health-monitor': {
+      id: '/hooks/integrations/health-monitor'
+      path: '/hooks/integrations/health-monitor'
+      fullPath: '/hooks/integrations/health-monitor'
+      preLoaderRoute: typeof HooksIntegrationsHealthMonitorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hooks/integrations/dntrade-weekly-digest': {
@@ -6113,6 +6146,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/inventory/forecast'
       preLoaderRoute: typeof ApiInventoryForecastRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/heal': {
+      id: '/api/integrations/heal'
+      path: '/heal'
+      fullPath: '/api/integrations/heal'
+      preLoaderRoute: typeof ApiIntegrationsHealRouteImport
+      parentRoute: typeof ApiIntegrationsRoute
     }
     '/api/fraud/analyze': {
       id: '/api/fraud/analyze'
@@ -7160,11 +7200,13 @@ const ApiDomainsRouteWithChildren = ApiDomainsRoute._addFileChildren(
 )
 
 interface ApiIntegrationsRouteChildren {
+  ApiIntegrationsHealRoute: typeof ApiIntegrationsHealRoute
   ApiIntegrationsSyncProviderRoute: typeof ApiIntegrationsSyncProviderRoute
   ApiIntegrationsVerifyProviderRoute: typeof ApiIntegrationsVerifyProviderRoute
 }
 
 const ApiIntegrationsRouteChildren: ApiIntegrationsRouteChildren = {
+  ApiIntegrationsHealRoute: ApiIntegrationsHealRoute,
   ApiIntegrationsSyncProviderRoute: ApiIntegrationsSyncProviderRoute,
   ApiIntegrationsVerifyProviderRoute: ApiIntegrationsVerifyProviderRoute,
 }
@@ -7487,6 +7529,7 @@ const rootRouteChildren: RootRouteChildren = {
     HooksIntegrationsDntradeWebhookHealthRoute,
   HooksIntegrationsDntradeWeeklyDigestRoute:
     HooksIntegrationsDntradeWeeklyDigestRoute,
+  HooksIntegrationsHealthMonitorRoute: HooksIntegrationsHealthMonitorRoute,
   HooksTelegramNotifyOwnerRoute: HooksTelegramNotifyOwnerRoute,
   HooksTelegramPollRoute: HooksTelegramPollRoute,
   ApiAiCatalogIndexRoute: ApiAiCatalogIndexRoute,

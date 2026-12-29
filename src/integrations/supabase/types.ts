@@ -3260,6 +3260,102 @@ export type Database = {
           },
         ];
       };
+      integration_error_stats: {
+        Row: {
+          bucket_hour: string;
+          code: string;
+          count: number;
+          integration_id: string;
+          last_message: string;
+          last_seen_at: string;
+          tenant_id: string;
+        };
+        Insert: {
+          bucket_hour: string;
+          code: string;
+          count?: number;
+          integration_id: string;
+          last_message: string;
+          last_seen_at?: string;
+          tenant_id: string;
+        };
+        Update: {
+          bucket_hour?: string;
+          code?: string;
+          count?: number;
+          integration_id?: string;
+          last_message?: string;
+          last_seen_at?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integration_error_stats_integration_id_fkey";
+            columns: ["integration_id"];
+            isOneToOne: false;
+            referencedRelation: "tenant_integrations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "integration_error_stats_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      integration_health: {
+        Row: {
+          checked_at: string;
+          code: string | null;
+          consecutive_failures: number;
+          http_status: number | null;
+          integration_id: string;
+          last_ok_at: string | null;
+          message: string | null;
+          status: string;
+          tenant_id: string;
+        };
+        Insert: {
+          checked_at?: string;
+          code?: string | null;
+          consecutive_failures?: number;
+          http_status?: number | null;
+          integration_id: string;
+          last_ok_at?: string | null;
+          message?: string | null;
+          status: string;
+          tenant_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          code?: string | null;
+          consecutive_failures?: number;
+          http_status?: number | null;
+          integration_id?: string;
+          last_ok_at?: string | null;
+          message?: string | null;
+          status?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integration_health_integration_id_fkey";
+            columns: ["integration_id"];
+            isOneToOne: true;
+            referencedRelation: "tenant_integrations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "integration_health_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       integration_rate_limits: {
         Row: {
           bucket_minute: string;
@@ -8789,6 +8885,20 @@ export type Database = {
       is_super_admin: { Args: never; Returns: boolean };
       is_tenant_admin: { Args: { _tenant_id: string }; Returns: boolean };
       is_tenant_member: { Args: { _tenant_id: string }; Returns: boolean };
+      list_due_integrations: {
+        Args: { _checked_before: string; _limit: number; _tenant_statuses: string[] };
+        Returns: {
+          config: Json;
+          credentials_encrypted: string | null;
+          id: string;
+          provider: string;
+          tenant_id: string;
+        }[];
+      };
+      record_integration_error: {
+        Args: { _code: string; _integration_id: string; _message: string; _tenant_id: string };
+        Returns: undefined;
+      };
       mark_decision_outcome: {
         Args: {
           _actual?: Json;

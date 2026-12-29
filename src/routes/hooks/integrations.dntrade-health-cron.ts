@@ -100,6 +100,19 @@ async function hasRecentAlert(tenantId: string, kind: string): Promise<boolean> 
   return (data?.length ?? 0) > 0;
 }
 
+/** Про цю інтеграцію вже попередив загальний health-monitor: не дублюємо. */
+async function hasOpenIncident(integ: IntegRow): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("self_heal_incidents")
+    .select("id")
+    .eq("detector", "integration_health")
+    .eq("tenant_id", integ.tenant_id)
+    .like("fingerprint", `integration:${integ.id}:%`)
+    .eq("status", "open")
+    .limit(1);
+  return (data?.length ?? 0) > 0;
+}
+
 // Типи для нових таблиць/функцій ще не у згенерованому Database type — тимчасово
 // працюємо через any-проксі, не втрачаючи рантайм-безпеки.
 const sb = supabaseAdmin as unknown as {
@@ -194,7 +207,9 @@ export const Route = createFileRoute("/hooks/integrations/dntrade-health-cron")(
             });
             const streak = Number(streakData ?? 0);
             if (streak >= ALERT_UNHEALTHY_MIN) {
-              const recent = await hasRecentAlert(integ.tenant_id, "dntrade_unhealthy");
+              const recent =
+                (await hasRecentAlert(integ.tenant_id, "dntrade_unhealthy")) ||
+                (await hasOpenIncident(integ));
               if (!recent) {
                 await supabaseAdmin.from("owner_notifications").insert({
                   tenant_id: integ.tenant_id,
