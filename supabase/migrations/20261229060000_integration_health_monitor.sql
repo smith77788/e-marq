@@ -17,6 +17,9 @@ CREATE INDEX IF NOT EXISTS idx_integration_health_tenant ON public.integration_h
 CREATE INDEX IF NOT EXISTS idx_integration_health_checked ON public.integration_health(checked_at);
 
 ALTER TABLE public.integration_health ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.integration_health FROM anon, authenticated;
+GRANT SELECT ON public.integration_health TO authenticated;
+GRANT ALL ON public.integration_health TO service_role;
 DROP POLICY IF EXISTS integration_health_select ON public.integration_health;
 CREATE POLICY integration_health_select ON public.integration_health
   FOR SELECT TO authenticated
@@ -37,6 +40,9 @@ CREATE INDEX IF NOT EXISTS idx_integration_error_stats_tenant ON public.integrat
 CREATE INDEX IF NOT EXISTS idx_integration_error_stats_bucket ON public.integration_error_stats(bucket_hour);
 
 ALTER TABLE public.integration_error_stats ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.integration_error_stats FROM anon, authenticated;
+GRANT SELECT ON public.integration_error_stats TO authenticated;
+GRANT ALL ON public.integration_error_stats TO service_role;
 DROP POLICY IF EXISTS integration_error_stats_select ON public.integration_error_stats;
 CREATE POLICY integration_error_stats_select ON public.integration_error_stats
   FOR SELECT TO authenticated

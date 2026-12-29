@@ -2,7 +2,7 @@
  * ШІ-черговий: перевіряє інтеграції, веде інциденти, сповіщає власника.
  *
  * Перевірка лише читає дані з зовнішніх систем. Змінює щось тільки власник,
- * натиснувши кнопку (див. heal.ts).
+ * натиснувши кнопку (див. heal.server.ts).
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database, Json } from "@/integrations/supabase/types";
@@ -70,6 +70,8 @@ export function configOf(integ: IntegrationRow): Record<string, unknown> {
 export function defaultEntity(integ: IntegrationRow): EntityKind {
   const saved = configOf(integ).default_entity_kind;
   if (saved === "products" || saved === "customers" || saved === "orders") return saved;
+  // API SalesDrive не віддає списку клієнтів.
+  if (integ.provider === "salesdrive") return "orders";
   // Stripe і Bitrix24 не мають товарів.
   return integ.provider === "stripe" || integ.provider === "bitrix24" ? "customers" : "products";
 }

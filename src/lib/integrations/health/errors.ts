@@ -1,7 +1,7 @@
 /**
  * Єдиний словник збоїв інтеграцій.
  *
- * Нові адаптери кидають `ConnectorError` з явним кодом. Старі конектори кидають
+ * Нові адаптери (src/lib/connectors) кидають `ConnectorError` з явним кодом. Старі конектори кидають
  * звичайний Error з HTTP-статусом у тексті ("Shopify API 401: ..."), тому
  * `classifyConnectorError` вміє розпізнати обидва варіанти.
  *
@@ -36,21 +36,10 @@ export const TRANSIENT_CODES: ReadonlySet<ProblemCode> = new Set<ProblemCode>([
   "unknown",
 ]);
 
-export class ConnectorError extends Error {
-  readonly code: ConnectionCode;
-  readonly httpStatus: number | null;
-  readonly provider: string | null;
-  constructor(
-    code: ConnectionCode,
-    message: string,
-    opts: { httpStatus?: number; provider?: string } = {},
-  ) {
-    super(message);
-    this.name = "ConnectorError";
-    this.code = code;
-    this.httpStatus = opts.httpStatus ?? null;
-    this.provider = opts.provider ?? null;
-  }
+/** Код, який адаптер назвав сам. Чужі для моніторингу коди вважаємо `unknown`. */
+function explicitCode(err: unknown): ConnectionCode | null {
+  if (!(err instanceof Error) || err.name !== "ConnectorError" || !("code" in err)) return null;
+  return CONNECTION_CODES.find((c) => c === err.code) ?? "unknown";
 }
 
 export type ClassifiedError = {
@@ -112,7 +101,8 @@ export function classifyConnectorError(
   const message = redactSecrets(raw, secrets);
   const httpStatus = statusOf(err, raw);
 
-  if (err instanceof ConnectorError) return { code: err.code, httpStatus, message };
+  const explicit = explicitCode(err);
+  if (explicit) return { code: explicit, httpStatus, message };
   if (httpStatus !== null) return { code: codeFromStatus(httpStatus), httpStatus, message };
 
   let code: ConnectionCode = "unknown";

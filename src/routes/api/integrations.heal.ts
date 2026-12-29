@@ -7,7 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import { HealError, healIncident } from "@/lib/integrations/health/heal";
+import { HealError, healIncident } from "@/lib/integrations/health/heal.server";
 
 const BodySchema = z.object({ tenantId: z.string().uuid(), incidentId: z.string().uuid() });
 

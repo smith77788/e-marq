@@ -16,7 +16,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { queuePostImportAgents } from "@/lib/integrations/postImport";
 import { parsePriceToCents } from "@/lib/integrations/parser";
-import { missingWebhookFields, recordWebhookError } from "@/lib/integrations/health/webhookErrors";
+import { missingWebhookFields, recordWebhookError } from "@/lib/integrations/health/webhookErrors.server";
 import type { WebhookCode } from "@/lib/integrations/health/errors";
 
 /**

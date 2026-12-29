@@ -26,6 +26,7 @@ const NAMES: Record<string, string> = {
   woocommerce: "WooCommerce",
   keycrm: "KeyCRM",
   horoshop: "Хорошоп",
+  salesdrive: "SalesDrive",
   dntrade: "DN Trade",
   stripe: "Stripe",
   bitrix24: "Bitrix24",

@@ -18,7 +18,7 @@ import {
   resolveIncidents,
   type IncidentScope,
   type IntegrationRow,
-} from "./monitor";
+} from "./monitor.server";
 import { getPlaybook } from "./playbook";
 import { getIntegration } from "@/lib/integrations/catalog";
 

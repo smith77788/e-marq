@@ -4,7 +4,6 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 
 import {
   CONNECTION_CODES,
-  ConnectorError,
   SYNC_CODES,
   WEBHOOK_CODES,
   classifyConnectorError,
@@ -12,7 +11,7 @@ import {
 } from "./errors";
 import { evaluate, type EvaluateInput, type JobFact } from "./evaluate";
 import { getPlaybook } from "./playbook";
-import { missingWebhookFields } from "./webhookErrors";
+import { missingWebhookFields } from "./webhookErrors.server";
 
 const NOW = Date.parse("2026-12-29T12:00:00Z");
 const ago = (hours: number) => new Date(NOW - hours * 3600_000).toISOString();
@@ -65,8 +64,13 @@ describe("classifyConnectorError", () => {
   });
 
   it("trusts an explicit ConnectorError over its text", () => {
-    const err = new ConnectorError("rate_limited", "KeyCRM API 401", { httpStatus: 429 });
-    expect(classifyConnectorError(err)).toMatchObject({ code: "rate_limited", httpStatus: 429 });
+    const err = (code: string) =>
+      Object.assign(new Error("KeyCRM API 401"), { name: "ConnectorError", code, httpStatus: 429 });
+    expect(classifyConnectorError(err("rate_limited"))).toMatchObject({
+      code: "rate_limited",
+      httpStatus: 429,
+    });
+    expect(classifyConnectorError(err("conflict")).code).toBe("unknown");
   });
 });
 

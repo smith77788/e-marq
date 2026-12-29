@@ -7,7 +7,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { jsonError, jsonOk } from "@/lib/acos/agentRuntime";
 import { isCronToken } from "@/lib/acos/cronAuth";
-import { runIntegrationHealthCycle } from "@/lib/integrations/health/monitor";
+import { runIntegrationHealthCycle } from "@/lib/integrations/health/monitor.server";
 
 export const Route = createFileRoute("/hooks/integrations/health-monitor")({
   server: {
