@@ -6,7 +6,7 @@
  * вийти і повернутися без втрат.
  */
 import { useEffect, useState, type ReactElement } from "react";
-import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -38,6 +38,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ensureAuthenticatedSession } from "@/lib/auth/ensureSession";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenantContext } from "@/hooks/useTenantContext";
+import { DemoStartButton } from "@/components/demo/DemoStartButton";
 import { useT, type TKey, type Lang } from "@/lib/i18n";
 import { withTimeout } from "@/lib/async/withTimeout";
 
@@ -77,10 +78,11 @@ function OnboardingPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tenants")
-        .select("id, name, slug")
+        .select("id, name, slug, status")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      // The wizard sets up a real business; the demo workspace is not one.
+      return (data ?? []).filter((t) => t.status !== "demo");
     },
   });
   const tenants = tenantsQuery.data;
@@ -218,6 +220,9 @@ function OnboardingPage() {
       />
     );
   }
+
+  // An anonymous demo visitor needs an account before a real business.
+  if (user?.is_anonymous) return <Navigate to="/signup" replace />;
 
   // 2. Поки tenants ще вантажаться — show skeleton
   if (tenantsQuery.isLoading) {
@@ -1750,12 +1755,17 @@ function CreateFirstTenant({
       }
       // Optimistically inject the new tenant into both caches so the wizard
       // can render Step 1 immediately without waiting for refetch.
-      qc.setQueriesData<{ id: string; name: string; slug: string }[] | undefined>(
+      qc.setQueriesData<
+        { id: string; name: string; slug: string; status: string }[] | undefined
+      >(
         { queryKey: ["my-tenants"] },
         (prev) => {
           const next = prev ?? [];
           if (next.some((t) => t.id === data.id)) return next;
-          return [{ id: data.id, name: name.trim(), slug: data.slug }, ...next];
+          return [
+            { id: data.id, name: name.trim(), slug: data.slug, status: "active" },
+            ...next,
+          ];
         },
       );
       qc.setQueriesData<
@@ -1808,6 +1818,7 @@ function CreateFirstTenant({
             ? "Це займе хвилину. Все можна змінити пізніше."
             : "This takes a minute. You can change anything later."}
         </p>
+        <DemoStartButton className="mt-3" />
       </div>
 
       <Card>

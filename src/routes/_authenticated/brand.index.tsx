@@ -34,6 +34,8 @@ import { PlanUsageCard } from "@/components/owner/PlanUsageCard";
 import { OwnerTelegramBindCard } from "@/components/owner/OwnerTelegramBindCard";
 import { DnTradeIntegrationCard } from "@/components/owner/DnTradeIntegrationCard";
 import { SeedDemoButton } from "@/components/owner/SeedDemoButton";
+import { DemoCockpit } from "@/components/demo/DemoCockpit";
+import { DemoStartButton } from "@/components/demo/DemoStartButton";
 import { ACOSStats } from "@/components/owner/ACOSStats";
 import { RealtimeRevenuePulse } from "@/components/owner/RealtimeRevenuePulse";
 
@@ -94,6 +96,7 @@ function BrandPage() {
               Створити бренд
             </Link>
           </Button>
+          <DemoStartButton />
         </div>
       </Card>
     );
@@ -101,6 +104,10 @@ function BrandPage() {
 
   if (!current) {
     return <CockpitSkeleton variant="owner" />;
+  }
+
+  if (current.status === "demo") {
+    return <DemoCockpit tenantId={current.tenant_id} brandName={current.tenant_name} />;
   }
 
   return (

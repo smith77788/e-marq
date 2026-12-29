@@ -6577,6 +6577,7 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
+          is_demo: boolean | null;
           is_pilot: boolean;
           name: string;
           owner_user_id: string;
@@ -6591,6 +6592,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           id?: string;
+          is_demo?: never;
           is_pilot?: boolean;
           name: string;
           owner_user_id: string;
@@ -6605,6 +6607,7 @@ export type Database = {
         Update: {
           created_at?: string;
           id?: string;
+          is_demo?: never;
           is_pilot?: boolean;
           name?: string;
           owner_user_id?: string;
@@ -7783,6 +7786,7 @@ export type Database = {
           tenant_id: string;
         }[];
       };
+      delete_my_demo_workspace: { Args: never; Returns: boolean };
       delete_tenant_integration: {
         Args: { _provider: string; _tenant_id: string };
         Returns: boolean;
@@ -8271,6 +8275,10 @@ export type Database = {
         };
       };
       score_order_refund_risk: { Args: { _order_id: string }; Returns: number };
+      seed_demo_workspace: {
+        Args: { _dataset: Json; _reset?: boolean; _user_id: string };
+        Returns: string;
+      };
       seed_demo_catalog: { Args: { _tenant_id: string }; Returns: Json };
       self_heal_dismiss_action: {
         Args: { p_action_id: string; p_reason?: string };
@@ -8490,7 +8498,7 @@ export type Database = {
         | "referral_rewarded";
       order_status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded";
       tenant_role: "owner" | "admin" | "member";
-      tenant_status: "active" | "suspended" | "archived" | "pending";
+      tenant_status: "active" | "suspended" | "archived" | "pending" | "demo";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -8697,7 +8705,7 @@ export const Constants = {
       ],
       order_status: ["pending", "paid", "fulfilled", "cancelled", "refunded"],
       tenant_role: ["owner", "admin", "member"],
-      tenant_status: ["active", "suspended", "archived", "pending"],
+      tenant_status: ["active", "suspended", "archived", "pending", "demo"],
     },
   },
 } as const;

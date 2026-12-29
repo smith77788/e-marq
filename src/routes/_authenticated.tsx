@@ -18,6 +18,7 @@ import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { TenantSwitcher } from "@/components/layout/TenantSwitcher";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { RecentPagesTracker } from "@/components/layout/RecentPagesTracker";
+import { DemoBanner } from "@/components/demo/DemoBanner";
 import { MfaChallengeGate } from "@/components/layout/MfaChallengeGate";
 import { TenantContextProvider, useTenantContext } from "@/hooks/useTenantContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -177,6 +178,7 @@ function AuthenticatedShell({
           className="min-h-[calc(100vh-3.5rem)] px-4 py-6 sm:px-6 sm:py-8 focus:outline-none"
         >
           <div className="mx-auto max-w-7xl">
+            {current?.status === "demo" && <DemoBanner />}
             <Outlet />
           </div>
         </main>

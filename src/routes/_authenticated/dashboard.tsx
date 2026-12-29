@@ -7,6 +7,7 @@ import { ExternalLink, Wand2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenantContext } from "@/hooks/useTenantContext";
 import { SetupReadinessCard } from "@/components/owner/SetupReadinessCard";
+import { DemoStartButton } from "@/components/demo/DemoStartButton";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -39,7 +40,7 @@ function DashboardPage() {
         {isSuperAdmin && <Badge variant="secondary">супер-адмін</Badge>}
       </div>
 
-      {current && (
+      {current && current.status !== "demo" && (
         <SetupReadinessCard tenantId={current.tenant_id} tenantSlug={current.tenant_slug} compact />
       )}
 
@@ -65,7 +66,9 @@ function DashboardPage() {
                       ? "заблоковано"
                       : t.status === "archived"
                         ? "в архіві"
-                        : t.status;
+                        : t.status === "demo"
+                          ? "демо"
+                          : t.status;
                 return (
                   <li key={t.tenant_id} className="flex items-center justify-between gap-3 py-3">
                     <Link
@@ -122,6 +125,21 @@ function DashboardPage() {
           )}
         </CardContent>
       </Card>
+
+      {!loading && !tenants.some((t) => t.status === "demo") && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Ще не впевнені, як це працює?</CardTitle>
+            <CardDescription>
+              Відкрийте магазин одягу з вигаданими даними: погоджуйте й скасовуйте рекомендації
+              агентів. Ваші магазини це не зачепить.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DemoStartButton />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

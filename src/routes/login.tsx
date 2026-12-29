@@ -12,6 +12,7 @@ import { useT, tStatic } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/owner/LanguageSwitcher";
 import { NOINDEX_META } from "@/lib/seo";
 import { readAndClearDest } from "@/lib/auth";
+import { DemoStartButton } from "@/components/demo/DemoStartButton";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -39,7 +40,8 @@ function LoginPage() {
   const configError = search.error === "supabase_not_configured";
 
   useEffect(() => {
-    if (!loading && user) {
+    // A demo visitor has an anonymous session and may still want to sign in.
+    if (!loading && user && !user.is_anonymous) {
       window.location.assign(readAndClearDest());
     }
   }, [loading, user]);
@@ -199,6 +201,16 @@ function LoginPage() {
               <AppleIcon />
               {submitting === "apple" ? t("auth.redirecting") : t("auth.continueApple")}
             </Button>
+          </div>
+          <div className="space-y-1.5 border-t border-border pt-4">
+            <DemoStartButton
+              variant="secondary"
+              className="w-full"
+              disabled={!!submitting || emailSubmitting}
+            />
+            <p className="text-center text-xs text-muted-foreground">
+              Без реєстрації. Усі дані в демо вигадані.
+            </p>
           </div>
           <p className="text-center text-sm text-muted-foreground">
             {t("auth.noAccount")}{" "}
