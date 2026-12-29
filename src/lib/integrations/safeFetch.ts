@@ -37,8 +37,15 @@ function isPrivateHost(hostname: string): boolean {
 
 export type SafeFetchOptions = {
   headers?: Record<string, string>;
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: string;
+  /**
+   * Не йти за редиректами: повернути 3xx як є. Обов'язково для запитів із ключами
+   * доступу — інакше заголовок авторизації пішов би на інший домен.
+   */
+  noRedirects?: boolean;
+  /** Підміна fetch у тестах. */
+  fetchImpl?: typeof fetch;
   /** Дозволити http (за замовч. лише https). Використовуй ТІЛЬКИ для довірених конекторів типу Bitrix self-hosted. */
   allowHttp?: boolean;
   timeoutMs?: number;
@@ -71,10 +78,11 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
   const timeoutMs = Math.min(opts.timeoutMs ?? 15_000, 15_000);
   const maxBytes = (opts.maxResponseMb ?? 10) * 1024 * 1024;
 
+  const fetchImpl = opts.fetchImpl ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url.toString(), {
+    const res = await fetchImpl(url.toString(), {
       method: opts.method ?? "GET",
       headers: opts.headers,
       body: opts.body,
@@ -90,6 +98,7 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
         current.status === 302 ||
         current.status === 307 ||
         current.status === 308) &&
+      !opts.noRedirects &&
       hops < 3
     ) {
       const loc = current.headers.get("location");
@@ -102,7 +111,7 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
         throw new Error("Редирект на приватну адресу заборонено");
       }
       hops++;
-      current = await fetch(next.toString(), {
+      current = await fetchImpl(next.toString(), {
         method: opts.method ?? "GET",
         headers: opts.headers,
         body: opts.body,
