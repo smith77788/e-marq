@@ -166,6 +166,57 @@ BEGIN
   ASSERT (SELECT cardinality(product_ids) FROM public.brand_preferences WHERE proposal_id = t.pid('bun') AND signal = 'APPROVED') = 2;
 END $$;
 
+-- Another module's action: two functions, no edits to the executor.
+CREATE FUNCTION public._apply_test_action(v public.agent_proposals) RETURNS jsonb LANGUAGE sql AS
+  $$ SELECT '{"result":{"done":1},"rollback":{"action":"undo_test","was":7},"needs_store":false}'::jsonb $$;
+CREATE FUNCTION public._undo_test_action(v public.agent_proposals, _rollback jsonb) RETURNS jsonb LANGUAGE sql AS
+  $$ SELECT jsonb_build_object('restored', _rollback->'was') $$;
+SELECT t.make('plug', 'retention', '{"action":"test_action"}', 'undo_test');
+SELECT t.make('unknown', 'retention', '{"action":"proposal"}', 'x');
+DO $$
+DECLARE r jsonb;
+BEGIN
+  ASSERT t.yes('plug') @> '{"state":"succeeded","result":{"done":1}}';
+  r := t.undo('plug');
+  ASSERT r @> '{"state":"rolled_back","restored":7,"messages_cancelled":0}', r::text;
+  r := t.yes('unknown');
+  ASSERT r->>'error' LIKE 'unknown_action_type%', r::text;
+END $$;
+
+-- Telegram: only the person who paired this shop's bot may decide, and is recorded as such.
+INSERT INTO public.tenant_configs (tenant_id, brand_name, owner_telegram_chat_id)
+VALUES ('00000000-0000-0000-0000-00000000000a', 'A', '777')
+ON CONFLICT (tenant_id) DO UPDATE SET owner_telegram_chat_id = '777';
+SELECT t.make('tg', 'inventory_guard', '{"action":"restock_request","pause_promotions":false,"items":[{"product_id":"10000000-0000-0000-0000-000000000002","quantity":1,"unit_cost_cents":null,"days_until_stockout":2}]}', 'cancel_restock');
+CREATE FUNCTION t.tg(_from text, _k text, _a text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM public.decide_proposal_from_telegram(_from, t.pid(_k), _a);
+  RETURN 'ok';
+EXCEPTION WHEN OTHERS THEN RETURN SQLERRM;
+END $$;
+DO $$
+BEGIN
+  ASSERT t.tg('777', 'tg', 'approve') = 'telegram_relink_required', 'unproved chat';
+  INSERT INTO public.telegram_owner_pairings (tenant_id, pairing_code, created_by, consumed_at, consumed_chat_id)
+  VALUES ('00000000-0000-0000-0000-00000000000a', 'STRANGER', '00000000-0000-0000-0000-0000000000b2', now() - interval '1 day', '777');
+  ASSERT t.tg('777', 'tg', 'approve') = 'forbidden', 'not an admin of this shop';
+  INSERT INTO public.telegram_owner_pairings (tenant_id, pairing_code, created_by, consumed_at, consumed_chat_id)
+  VALUES ('00000000-0000-0000-0000-00000000000a', 'OWNERTST', '00000000-0000-0000-0000-0000000000a1', now(), '777');
+  ASSERT t.tg('778', 'tg', 'approve') = 'proposal_not_found', 'other chat';
+  ASSERT t.tg('777', 'tg', 'check') = 'ok';
+  ASSERT t.st('tg') = 'PENDING/NOT_STARTED', 'decided without proof';
+  ASSERT t.tg('777', 'tg', 'approve') = 'ok';
+  ASSERT t.tg('777', 'tg', 'approve') = 'ok', 'repeat before execution continues';
+  ASSERT COALESCE(current_setting('request.jwt.claim.sub', true), '') = '', 'identity leaked';
+  ASSERT (SELECT decided_by FROM public.agent_proposals WHERE id = t.pid('tg')) = '00000000-0000-0000-0000-0000000000a1';
+  ASSERT public.execute_agent_proposal(t.pid('tg'))->>'state' = 'succeeded';
+  ASSERT t.tg('777', 'tg', 'reject') = 'proposal_already_reviewed';
+  ASSERT t.tg('777', 'tg', 'rollback') = 'ok';
+  ASSERT public.rollback_agent_proposal(t.pid('tg'))->>'state' = 'rolled_back';
+  ASSERT (SELECT count(*) FROM public.audit_log WHERE proposal_id = t.pid('tg') AND metadata->>'source' = 'telegram') = 2, 'audit source';
+END $$;
+
 -- Paid order with the code counts as actual revenue, once.
 INSERT INTO public.orders (tenant_id, customer_email, status, total_cents, currency, promo_code, created_at)
 SELECT tenant_id, 'n@test.invalid', 'paid', 7700, 'UAH', lower(code), now() + interval '1 minute'
@@ -190,6 +241,7 @@ BEGIN
     $q$SELECT public.execute_agent_proposal(gen_random_uuid())$q$,
     $q$SELECT public.rollback_agent_proposal(gen_random_uuid())$q$,
     $q$SELECT * FROM public.claim_outbound_messages('00000000-0000-0000-0000-00000000000a')$q$,
+    $q$SELECT public.decide_proposal_from_telegram('777', gen_random_uuid(), 'approve')$q$,
     $q$SELECT * FROM public.agent_attributed_orders$q$] LOOP
     BEGIN
       EXECUTE f;

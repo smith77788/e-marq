@@ -15,6 +15,11 @@ const MESSAGES: Record<string, string> = {
     "Ваш магазин поки не приймає промокоди від MARQ. Дію скасовано, нікому нічого не надіслано.",
   execution_timeout: "Виконання перервалося. Зміни скасовано.",
   invalid_proposal_transition: "Зараз цю дію виконати не можна. Оновіть сторінку.",
+  guardrail_violation: "Захист магазину не дозволив цю дію.",
+  telegram_relink_required:
+    "Привʼяжіть Telegram ще раз у налаштуваннях MARQ, щоб підтвердити, що ви власник.",
+  insight_outdated: "За свіжими даними ця дія вже не потрібна або невигідна.",
+  insight_not_found: "Підказку не знайдено.",
   proposal_not_reversible: "Цю дію не можна відкотити.",
 };
 

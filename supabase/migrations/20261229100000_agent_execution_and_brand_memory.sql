@@ -85,6 +85,9 @@ DECLARE
   p jsonb := NEW.execution_payload;
   v_products uuid[];
 BEGIN
+  -- An autopilot approval is not the owner's taste. The column comes with a later migration.
+  IF NEW.status = 'APPROVED' AND to_jsonb(NEW)->>'approval_mode' = 'autopilot' THEN RETURN NEW; END IF;
+
   SELECT COALESCE(array_agg(DISTINCT x.id::uuid), '{}') INTO v_products
     FROM (
       SELECT jsonb_array_elements_text(
@@ -207,6 +210,15 @@ BEGIN
 END;
 $$;
 
+-- Another module adds an action by creating two functions, without editing this file:
+--   _apply_<action_type>(v agent_proposals) RETURNS jsonb  {result, rollback, needs_store?}
+--   _undo_<action_type>(v agent_proposals, _rollback jsonb) RETURNS jsonb  (extra counters or {})
+CREATE OR REPLACE FUNCTION public._action_plugin(_prefix text, _action text, _args text)
+RETURNS regprocedure LANGUAGE sql STABLE SET search_path = public AS $$
+  SELECT CASE WHEN _action ~ '^[a-z][a-z0-9_]{2,40}$' AND _action <> 'proposal'
+              THEN to_regprocedure('public.' || _prefix || _action || '(' || _args || ')') END;
+$$;
+
 -- Creates the action's rows. Returns {result, rollback}. Raises on any problem.
 CREATE OR REPLACE FUNCTION public._apply_proposal(v public.agent_proposals)
 RETURNS jsonb LANGUAGE plpgsql SET search_path = public AS $$
@@ -221,6 +233,8 @@ DECLARE
   v_promos   uuid[] := '{}';
   v_bundles  uuid[] := '{}';
   v_full     bigint;
+  v_plugin   regprocedure;
+  r          jsonb;
 BEGIN
   IF v_discount NOT BETWEEN 0 AND 30 THEN RAISE EXCEPTION 'discount_out_of_range'; END IF;
 
@@ -315,7 +329,13 @@ BEGIN
       'rollback', jsonb_build_object('action', 'cancel_restock', 'request_ids', to_jsonb(v_ids),
         'paused_promotion_ids', to_jsonb(v_promos), 'paused_bundle_ids', to_jsonb(v_bundles)));
   ELSE
-    RAISE EXCEPTION 'unknown_action_type: %', v.action_type;
+    v_plugin := public._action_plugin('_apply_', v.action_type, 'public.agent_proposals');
+    IF v_plugin IS NULL THEN RAISE EXCEPTION 'unknown_action_type: %', v.action_type; END IF;
+    EXECUTE format('SELECT %s($1)', v_plugin::regproc) INTO r USING v;
+    IF jsonb_typeof(r->'result') IS DISTINCT FROM 'object' OR jsonb_typeof(r->'rollback') IS DISTINCT FROM 'object' THEN
+      RAISE EXCEPTION 'invalid_action_result: %', v.action_type;
+    END IF;
+    RETURN r;
   END CASE;
 END;
 $$;
@@ -346,14 +366,20 @@ RETURNS jsonb LANGUAGE plpgsql SET search_path = public AS $$
 DECLARE
   v_cancelled int := 0;
   v_sent      int := 0;
+  v_plugin    regprocedure := public._action_plugin('_undo_', v.action_type, 'public.agent_proposals, jsonb');
+  v_extra     jsonb := '{}';
 BEGIN
-  IF v.action_type IN ('winback_campaign', 'upsell_campaign') THEN
-    -- Row locks make this wait for a concurrent claim, so counts are exact.
-    UPDATE public.outbound_messages SET status = 'cancelled'
-     WHERE proposal_id = v.id AND status IN ('pending', 'simulated');
-    GET DIAGNOSTICS v_cancelled = ROW_COUNT;
-    SELECT count(*) INTO v_sent FROM public.outbound_messages
-     WHERE proposal_id = v.id AND status IN ('sending', 'sent');
+  -- Row locks make this wait for a concurrent claim, so counts are exact.
+  UPDATE public.outbound_messages SET status = 'cancelled'
+   WHERE proposal_id = v.id AND status IN ('pending', 'simulated');
+  GET DIAGNOSTICS v_cancelled = ROW_COUNT;
+  SELECT count(*) INTO v_sent FROM public.outbound_messages
+   WHERE proposal_id = v.id AND status NOT IN ('pending', 'simulated', 'cancelled', 'failed', 'skipped');
+
+  IF v_plugin IS NOT NULL THEN
+    EXECUTE format('SELECT %s($1, $2)', v_plugin::regproc) INTO v_extra USING v, _rollback;
+  ELSIF v.action_type NOT IN ('winback_campaign', 'upsell_campaign', 'create_bundle', 'restock_request') THEN
+    RAISE EXCEPTION 'unknown_action_type: %', v.action_type;
   END IF;
 
   IF v.action_type = 'restock_request' THEN
@@ -366,7 +392,8 @@ BEGIN
 
   UPDATE public.promotions SET is_active = false WHERE proposal_id = v.id AND is_active;
   UPDATE public.product_bundles SET is_active = false WHERE proposal_id = v.id AND is_active;
-  RETURN jsonb_build_object('messages_cancelled', v_cancelled, 'messages_already_sent', v_sent);
+  RETURN COALESCE(v_extra, '{}')
+    || jsonb_build_object('messages_cancelled', v_cancelled, 'messages_already_sent', v_sent);
 END;
 $$;
 
@@ -396,7 +423,8 @@ BEGIN
     PERFORM public.complete_proposal_execution(v.id, false, NULL, NULL, SQLERRM);
     RETURN jsonb_build_object('state', 'failed', 'error', SQLERRM);
   END;
-  IF r->'result' ? 'promo_code' AND public.tenant_has_external_store(v.tenant_id) THEN
+  IF (r->'result' ? 'promo_code' OR COALESCE((r->>'needs_store')::boolean, false))
+     AND public.tenant_has_external_store(v.tenant_id) THEN
     UPDATE public.agent_proposals
        SET execution_result = r->'result', rollback_payload = r->'rollback' WHERE id = v.id;
     RETURN jsonb_build_object('state', 'awaiting_store', 'result', r->'result');
@@ -438,6 +466,54 @@ BEGIN
   END;
   PERFORM public.complete_proposal_rollback(v.id, true, NULL);
   RETURN jsonb_build_object('state', 'rolled_back') || r;
+END;
+$$;
+
+-- service_role. The owner's press in Telegram. The user is proved by the pairing code
+-- they created while signed in, and is recorded as the one who decided.
+-- _telegram_user_id is the presser, never the chat: others may read a group chat.
+CREATE OR REPLACE FUNCTION public.decide_proposal_from_telegram(
+  _telegram_user_id text, _proposal_id uuid, _action text, _reason text DEFAULT NULL)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v        public.agent_proposals;
+  v_user   uuid;
+  v_sub    text := COALESCE(current_setting('request.jwt.claim.sub', true), '');
+  v_claims text := COALESCE(current_setting('request.jwt.claims', true), '');
+BEGIN
+  SELECT a.* INTO v FROM public.agent_proposals a
+    JOIN public.tenant_configs c ON c.tenant_id = a.tenant_id AND c.owner_telegram_chat_id = _telegram_user_id
+   WHERE a.id = _proposal_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'proposal_not_found'; END IF;
+  SELECT created_by INTO v_user FROM public.telegram_owner_pairings
+   WHERE tenant_id = v.tenant_id AND consumed_chat_id = _telegram_user_id AND consumed_at IS NOT NULL
+   ORDER BY consumed_at DESC LIMIT 1;
+  IF v_user IS NULL THEN RAISE EXCEPTION 'telegram_relink_required'; END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', v_user::text, true);
+  PERFORM set_config('request.jwt.claims',
+    jsonb_build_object('sub', v_user, 'role', 'authenticated')::text, true);
+  IF NOT public.is_tenant_admin(v.tenant_id) THEN RAISE EXCEPTION 'forbidden'; END IF;
+
+  -- 'check' only proves the presser. A repeated press after a crash continues the same decision.
+  IF _action = 'check'
+     OR _action = 'approve' AND (v.status, v.execution_status::text) = ('APPROVED', 'NOT_STARTED')
+     OR _action = 'rollback' AND v.execution_status = 'ROLLING_BACK' THEN
+    NULL;
+  ELSE
+    CASE _action
+      WHEN 'approve'  THEN PERFORM public.review_agent_proposal(v.id, true);
+      WHEN 'reject'   THEN PERFORM public.review_agent_proposal(v.id, false, _reason);
+      WHEN 'rollback' THEN PERFORM public.request_proposal_rollback(v.id);
+      ELSE RAISE EXCEPTION 'invalid_request';
+    END CASE;
+    INSERT INTO public.audit_log
+      (actor_user_id, tenant_id, entity_type, entity_id, action, metadata, proposal_id, actor_type)
+    VALUES (v_user, v.tenant_id, 'agent_proposals', v.id::text, 'proposal.pressed_in_telegram',
+            jsonb_build_object('source', 'telegram', 'decision', _action), v.id, 'user');
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', v_sub, true);
+  PERFORM set_config('request.jwt.claims', v_claims, true);
 END;
 $$;
 
@@ -600,6 +676,11 @@ ALTER TABLE public.acos_agent_runs DROP CONSTRAINT IF EXISTS acos_agent_runs_sta
 ALTER TABLE public.acos_agent_runs ADD CONSTRAINT acos_agent_runs_status_check
   CHECK (status IN ('running', 'success', 'failed', 'failure', 'skipped', 'noop'));
 
+-- "Сховати" writes 'dismissed', which the constraint refused, so hiding never worked.
+ALTER TABLE public.ai_insights DROP CONSTRAINT IF EXISTS ai_insights_status_check;
+ALTER TABLE public.ai_insights ADD CONSTRAINT ai_insights_status_check CHECK
+  (status IN ('new', 'in_review', 'approved', 'rejected', 'applied', 'reverted', 'dismissed'));
+
 -- Daily run. As in the other jobs, admin_repair_cron_auth() puts the real secret in.
 SELECT cron.schedule('marq-growth-agents-daily', '20 5 * * *', $$
   SELECT net.http_post(
@@ -614,6 +695,8 @@ REVOKE ALL ON FUNCTION
   public._remember_proposal_decision(), public._new_promo_code(uuid), public._agent_send_delay(),
   public._queue_proposal_messages(public.agent_proposals, text, uuid, text),
   public._apply_proposal(public.agent_proposals), public._uuids(jsonb),
+  public._action_plugin(text, text, text),
+  public.decide_proposal_from_telegram(text, uuid, text, text),
   public._resume_paused(uuid, jsonb), public._undo_proposal(public.agent_proposals, jsonb),
   public.tenant_has_external_store(uuid), public.create_agent_proposal(uuid, jsonb, jsonb),
   public.execute_agent_proposal(uuid), public.settle_agent_proposal(uuid, boolean, text),
@@ -625,6 +708,7 @@ GRANT EXECUTE ON FUNCTION
   public.create_agent_proposal(uuid, jsonb, jsonb), public.execute_agent_proposal(uuid),
   public.settle_agent_proposal(uuid, boolean, text), public.rollback_agent_proposal(uuid),
   public.recover_stuck_proposals(), public.claim_outbound_messages(uuid, int),
+  public.decide_proposal_from_telegram(text, uuid, text, text),
   public.tenant_has_external_store(uuid),
   public.get_agent_workspace_facts(uuid, uuid[]) TO service_role;
 GRANT EXECUTE ON FUNCTION public.receive_purchase_request(uuid),

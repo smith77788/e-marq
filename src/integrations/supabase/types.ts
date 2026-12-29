@@ -7348,6 +7348,15 @@ export type Database = {
         Args: { _tenant_id: string; _draft: Json; _facts?: Json };
         Returns: string | null;
       };
+      decide_proposal_from_telegram: {
+        Args: {
+          _action: string
+          _proposal_id: string
+          _reason?: string
+          _telegram_user_id: string
+        }
+        Returns: undefined
+      }
       execute_agent_proposal: { Args: { _proposal_id: string }; Returns: Json };
       settle_agent_proposal: {
         Args: { _proposal_id: string; _ok: boolean; _error?: string };

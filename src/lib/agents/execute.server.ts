@@ -10,6 +10,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import { executionPayloadSchema } from "./core/contracts";
+import { checkBeforeExecution } from "./guard.server";
 
 export const proposalActionRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), proposal_id: z.string().uuid() }).strict(),
@@ -40,9 +41,10 @@ export type ProposalActionResult =
   | { ok: true; outcome: "executed"; result: Record<string, unknown> }
   | { ok: true; outcome: "rejected" }
   | { ok: true; outcome: "rolled_back"; messagesCancelled: number; messagesAlreadySent: number }
-  | { ok: false; code: string };
+  | { ok: false; code: string; details?: string[] };
 
 type UserClient = SupabaseClient<Database>;
+export type ExecutionOutcome = Extract<ProposalActionResult, { outcome: "executed" } | { ok: false }>;
 
 export async function performProposalAction(
   user: UserClient,
@@ -50,17 +52,17 @@ export async function performProposalAction(
 ): Promise<ProposalActionResult> {
   const { data: proposal, error } = await user
     .from("agent_proposals")
-    .select("id, tenant_id, status, execution_status, execution_payload")
+    .select("id, tenant_id, status, execution_status")
     .eq("id", request.proposal_id)
     .maybeSingle();
   if (error) throw error;
-  if (!proposal) return fail("proposal_not_found");
+  if (!proposal) return failure("proposal_not_found");
   // RLS дозволяє читати всім учасникам, а вирішують лише власник і адміністратор.
   const { data: isAdmin, error: adminError } = await user.rpc("is_tenant_admin", {
     _tenant_id: proposal.tenant_id,
   });
   if (adminError) throw adminError;
-  if (!isAdmin) return fail("forbidden");
+  if (!isAdmin) return failure("forbidden");
 
   switch (request.action) {
     case "reject": {
@@ -69,23 +71,21 @@ export async function performProposalAction(
         _approve: false,
         _reason: request.reason,
       });
-      return e ? fail(e.message) : { ok: true, outcome: "rejected" };
+      return e ? failure(e.message) : { ok: true, outcome: "rejected" };
     }
 
     case "approve": {
-      if (!executionPayloadSchema.safeParse(proposal.execution_payload).success) {
-        return fail("invalid_payload");
-      }
       // APPROVED/NOT_STARTED — сервер упав між рішенням і виконанням: продовжуємо.
-      const resume = proposal.status === "APPROVED" && proposal.execution_status === "NOT_STARTED";
-      if (!resume) {
+      if (proposal.status !== "APPROVED" || proposal.execution_status !== "NOT_STARTED") {
+        const blocked = await preflight(proposal.id);
+        if (blocked) return blocked;
         const { error: e } = await user.rpc("review_agent_proposal", {
           _proposal_id: proposal.id,
           _approve: true,
         });
-        if (e) return fail(e.message);
+        if (e) return failure(e.message);
       }
-      return execute(proposal.id);
+      return executeApprovedProposal(proposal.id);
     }
 
     case "rollback": {
@@ -93,25 +93,40 @@ export async function performProposalAction(
         const { error: e } = await user.rpc("request_proposal_rollback", {
           _proposal_id: proposal.id,
         });
-        if (e) return fail(e.message);
+        if (e) return failure(e.message);
       }
-      const { data, error: e } = await supabaseAdmin.rpc("rollback_agent_proposal", {
-        _proposal_id: proposal.id,
-      });
-      if (e) throw e;
-      const r = rollbackStateSchema.parse(data);
-      if (r.state !== "rolled_back") return fail(r.error ?? "already_processed");
-      return {
-        ok: true,
-        outcome: "rolled_back",
-        messagesCancelled: r.messages_cancelled ?? 0,
-        messagesAlreadySent: r.messages_already_sent ?? 0,
-      };
+      return finishRollback(proposal.id);
     }
   }
 }
 
-async function execute(proposalId: string): Promise<ProposalActionResult> {
+/**
+ * Перевірка перед «Так»: за дні очікування могли змінитися ціни, собівартість чи товари.
+ * Картка лишається відкритою, тож після виправлення даних її можна схвалити.
+ */
+export async function preflight(
+  proposalId: string,
+): Promise<Extract<ProposalActionResult, { ok: false }> | null> {
+  const { data, error } = await supabaseAdmin
+    .from("agent_proposals")
+    .select("tenant_id, status, title, summary, evidence, execution_payload")
+    .eq("id", proposalId)
+    .maybeSingle();
+  if (error) throw error;
+  // Про відсутню чи вже вирішену картку точніше скаже база.
+  if (!data || data.status !== "PENDING") return null;
+  const payload = executionPayloadSchema.safeParse(data.execution_payload);
+  if (!payload.success) return failure("invalid_payload");
+  const violations = await checkBeforeExecution(data.tenant_id, payload.data, [
+    data.title,
+    data.summary,
+  ]);
+  if (violations.length === 0) return null;
+  return { ok: false, code: "guardrail_violation", details: violations };
+}
+
+/** Лише для вже схваленої пропозиції: база не дасть виконати жодну іншу. */
+export async function executeApprovedProposal(proposalId: string): Promise<ExecutionOutcome> {
   const { data, error } = await supabaseAdmin.rpc("execute_agent_proposal", {
     _proposal_id: proposalId,
   });
@@ -126,14 +141,30 @@ async function execute(proposalId: string): Promise<ProposalActionResult> {
       _error: "store_promo_unsupported",
     });
     if (e) throw e;
-    return fail("store_promo_unsupported");
+    return failure("store_promo_unsupported");
   }
-  if (r.state !== "succeeded") return fail(r.error ?? "already_processed");
+  if (r.state !== "succeeded") return failure(r.error ?? "already_processed");
   return { ok: true, outcome: "executed", result: r.result ?? {} };
 }
 
+/** Після запиту на відкат від власника (request_proposal_rollback). */
+export async function finishRollback(proposalId: string): Promise<ProposalActionResult> {
+  const { data, error } = await supabaseAdmin.rpc("rollback_agent_proposal", {
+    _proposal_id: proposalId,
+  });
+  if (error) throw error;
+  const r = rollbackStateSchema.parse(data);
+  if (r.state !== "rolled_back") return failure(r.error ?? "already_processed");
+  return {
+    ok: true,
+    outcome: "rolled_back",
+    messagesCancelled: r.messages_cancelled ?? 0,
+    messagesAlreadySent: r.messages_already_sent ?? 0,
+  };
+}
+
 /** Postgres повертає «код: деталі»; назовні йде лише код. */
-function fail(message: string): ProposalActionResult {
+export function failure(message: string): Extract<ProposalActionResult, { ok: false }> {
   const code = /^[a-z_]+/.exec(message)?.[0] ?? "";
   return { ok: false, code: code.includes("_") || code === "forbidden" ? code : "internal_error" };
 }

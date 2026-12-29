@@ -5,6 +5,11 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendTelegramText } from "@/lib/acos/channels";
 import { handleOwnerCommand, sendOwnerMessage } from "@/lib/telegram/ownerMenu";
+import {
+  handleProposalButton,
+  isProposalButton,
+  type TgButton,
+} from "@/lib/agents/telegram.server";
 
 export const TG_GATEWAY = "https://connector-gateway.lovable.dev/telegram";
 export const MAX_RUNTIME_MS = 25_000;
@@ -54,6 +59,7 @@ async function tgEditMessage(
   chatId: string | number,
   messageId: number,
   html: string,
+  buttons: TgButton[][] = [],
 ): Promise<void> {
   const lovableKey = process.env.LOVABLE_API_KEY;
   const tgKey = process.env.TELEGRAM_API_KEY;
@@ -71,6 +77,7 @@ async function tgEditMessage(
       text: html,
       parse_mode: "HTML",
       disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: buttons },
     }),
   }).catch(() => undefined);
 }
@@ -102,6 +109,14 @@ export async function processCallback(
     return;
   }
   const [scope, op, id] = parts as [string, string, string];
+
+  // Рішення щодо пропозиції доводить того, хто натиснув, а не чат: чат може бути груповим.
+  if (isProposalButton(data)) {
+    const reply = await handleProposalButton(String(cb.from.id), data);
+    await tgAnswerCallback(cb.id, reply.toast);
+    if (msgId && reply.html) await tgEditMessage(chatId, msgId, reply.html, reply.buttons);
+    return;
+  }
 
   const { data: cfgRow } = await supabaseAdmin
     .from("tenant_configs")

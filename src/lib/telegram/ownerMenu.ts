@@ -9,13 +9,15 @@
  * Keep formatting cheap: HTML, no Markdown to avoid escaping bugs.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { pendingProposalCards, type TgButton } from "@/lib/agents/telegram.server";
 
 const TG_GATEWAY = "https://connector-gateway.lovable.dev/telegram";
 
 export const OWNER_KEYBOARD = {
   keyboard: [
     [{ text: "📊 Метрики" }, { text: "🛒 Замовлення" }],
-    [{ text: "💡 Інсайти" }, { text: "🤖 Агенти" }],
+    [{ text: "✅ Пропозиції" }, { text: "💡 Інсайти" }],
+    [{ text: "🤖 Агенти" }],
     [{ text: "🌐 Сайт" }, { text: "ℹ️ Допомога" }],
   ],
   resize_keyboard: true,
@@ -25,6 +27,7 @@ export const OWNER_KEYBOARD = {
 const COMMAND_LABELS: Record<string, string> = {
   "📊 метрики": "/metrics",
   "🛒 замовлення": "/orders",
+  "✅ пропозиції": "/proposals",
   "💡 інсайти": "/insights",
   "🤖 агенти": "/agents",
   "🌐 сайт": "/site",
@@ -37,7 +40,7 @@ export function normalizeOwnerCommand(text: string): string | null {
   if (COMMAND_LABELS[lower]) return COMMAND_LABELS[lower];
   // Bare /start for an already-bound owner re-opens the cockpit menu
   if (/^\/start\s*$/i.test(trimmed)) return "/menu";
-  if (/^\/(menu|metrics|orders|insights|agents|site|help)\b/i.test(trimmed)) {
+  if (/^\/(menu|metrics|orders|proposals|insights|agents|site|help)\b/i.test(trimmed)) {
     return trimmed.toLowerCase().split(/\s+/)[0];
   }
   return null;
@@ -47,6 +50,7 @@ export async function sendOwnerMessage(
   chatId: string,
   text: string,
   withKeyboard = true,
+  buttons?: TgButton[][],
 ): Promise<void> {
   const lovableKey = process.env.LOVABLE_API_KEY;
   const tgKey = process.env.TELEGRAM_API_KEY;
@@ -57,7 +61,8 @@ export async function sendOwnerMessage(
     parse_mode: "HTML",
     disable_web_page_preview: true,
   };
-  if (withKeyboard) body.reply_markup = OWNER_KEYBOARD;
+  if (buttons) body.reply_markup = { inline_keyboard: buttons };
+  else if (withKeyboard) body.reply_markup = OWNER_KEYBOARD;
   await fetch(`${TG_GATEWAY}/sendMessage`, {
     method: "POST",
     headers: {
@@ -259,6 +264,7 @@ function buildHelp(): string {
     ``,
     `📊 /metrics — короткі метрики (виручка, клієнти)`,
     `🛒 /orders — останні замовлення`,
+    `✅ /proposals — дії агентів, які чекають на ваше «Так»`,
     `💡 /insights — активні інсайти від агентів`,
     `🤖 /agents — активність агентів за 24 год`,
     `🌐 /site — посилання на ваш сайт і вітрину`,
@@ -289,6 +295,15 @@ export async function handleOwnerCommand(
     case "/orders":
       body = await buildOrders(tenantId, appOrigin);
       break;
+    case "/proposals": {
+      const cards = await pendingProposalCards(tenantId);
+      for (const c of cards) await sendOwnerMessage(chatId, c.html, false, c.buttons);
+      body =
+        cards.length > 0
+          ? `🔗 Усі пропозиції: ${appOrigin}/brand/proposals?tenant=${tenantId}`
+          : "✅ Нових пропозицій немає. Агенти перевіряють магазин щодня.";
+      break;
+    }
     case "/insights":
       body = await buildInsights(tenantId, appOrigin);
       break;
