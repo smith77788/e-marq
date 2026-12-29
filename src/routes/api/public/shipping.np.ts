@@ -10,8 +10,7 @@
  *   { kind: "warehouses", cityRef: "<ref>", query?: "1" }
  */
 import { createFileRoute } from "@tanstack/react-router";
-
-const NP_URL = "https://api.novaposhta.ua/v2.0/json/";
+import { callNovaPoshta as callNP } from "@/lib/shipping/novaPoshta.server";
 
 type Body =
   | { kind: "cities"; query: string }
@@ -20,29 +19,6 @@ type Body =
 import { clientIp, createIpRateLimiter } from "@/lib/http/rateLimit";
 
 const limiter = createIpRateLimiter({ limit: 30 });
-
-async function callNP(
-  apiKey: string,
-  model: string,
-  method: string,
-  props: Record<string, unknown>,
-) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 10_000);
-  const res = await fetch(NP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      apiKey,
-      modelName: model,
-      calledMethod: method,
-      methodProperties: props,
-    }),
-    signal: ctrl.signal,
-  }).finally(() => clearTimeout(t));
-  if (!res.ok) throw new Error(`NP HTTP ${res.status}`);
-  return (await res.json()) as { success: boolean; data: unknown[]; errors?: string[] };
-}
 
 export const Route = createFileRoute("/api/public/shipping/np")({
   server: {

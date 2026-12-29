@@ -39,6 +39,7 @@ import { ShippingSelector } from "@/components/storefront/ShippingSelector";
 import type { NPSelection } from "@/lib/shipping/novaPoshta";
 import { sendOrderConfirmationEmail } from "@/lib/email/client";
 import { startGatewayPayment, type PaymentMethod } from "@/lib/payments/client";
+import { takePendingPromo } from "@/lib/storefront/agentCart";
 
 type DiscountResult =
   | { valid: true; promo_id: string; name: string; type: string; discount_cents: number }
@@ -136,6 +137,12 @@ function CheckoutPage() {
     points: number;
     discountCents: number;
   } | null>(null);
+
+  // Code from a cart prepared by the buyer's AI assistant. The buyer still applies it.
+  useEffect(() => {
+    const pending = takePendingPromo(cart.tenantId);
+    if (pending) setPromoCode(pending);
+  }, [cart.tenantId]);
 
   const subtotalCents = cart.totalCents;
   const promoDiscountCents = discount && discount.valid ? discount.discount_cents : 0;

@@ -36,10 +36,11 @@ import { loadStorefrontShell, type StorefrontShell } from "@/lib/storefront/load
 import { CartProvider, useStorefrontCart, track } from "@/lib/storefront/cartContext";
 import { useWishlist } from "@/hooks/useWishlist";
 import { formatMoneyExact } from "@/lib/money";
+import { canonicalUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ params }) => loadStorefrontShell(params.slug),
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const brand = loaderData?.config?.brand_name ?? loaderData?.tenant.name ?? "Store";
     const seo = loaderData?.config?.seo ?? {};
     const ui = loaderData?.config?.ui ?? {};
@@ -56,6 +57,21 @@ export const Route = createFileRoute("/s/$slug")({
           : (ui as Record<string, string>).logo_url
             ? [{ property: "og:image", content: (ui as Record<string, string>).logo_url }]
             : []),
+      ],
+      // Machine-readable versions of this shop for AI assistants.
+      links: [
+        {
+          rel: "alternate",
+          type: "application/json",
+          title: "AI catalog",
+          href: canonicalUrl(`/api/ai-catalog/${params.slug}`),
+        },
+        {
+          rel: "alternate",
+          type: "text/plain",
+          title: "llms.txt",
+          href: canonicalUrl(`/s/${params.slug}/llms.txt`),
+        },
       ],
     };
   },

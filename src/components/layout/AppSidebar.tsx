@@ -164,6 +164,12 @@ const OWNER_SETTINGS: NavGroup = {
       icon: Puzzle,
       tone: "text-info",
     },
+    {
+      labelKey: "sb.aiStorefront" as TKey,
+      to: "/brand/ai-storefront",
+      icon: Bot,
+      tone: "text-primary",
+    },
     { labelKey: "sb.team" as TKey, to: "/brand/team", icon: UsersRound, tone: "text-accent" },
     {
       labelKey: "sb.storeSettings" as TKey,
