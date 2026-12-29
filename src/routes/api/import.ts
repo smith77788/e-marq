@@ -55,6 +55,9 @@ export const Route = createFileRoute("/api/import")({
         const { tenantId, type, data, headers } = body;
         if (!tenantId) return err("tenantId required");
         if (!type) return err("type required (products|customers|orders)");
+        if (type !== "products") {
+          return err("Клієнтів і замовлення приймає POST /api/ingestion", 422);
+        }
         if (!data) return err("data (CSV string) required");
 
         const auth = await resolveAuth(request, tenantId);
