@@ -64,6 +64,7 @@ import { Route as ApiAutomationsRouteImport } from './routes/api/automations'
 import { Route as ApiAbTestingRouteImport } from './routes/api/ab-testing'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedDemoRouteImport } from './routes/_authenticated/demo'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as ApiDataIndexRouteImport } from './routes/api/data.index'
@@ -233,6 +234,7 @@ import { Route as ApiEmailCampaignsRouteImport } from './routes/api/email.campai
 import { Route as ApiEmailCampaignSendRouteImport } from './routes/api/email.campaign-send'
 import { Route as ApiEmailAutomationRouteImport } from './routes/api/email.automation'
 import { Route as ApiDomainsVerifyRouteImport } from './routes/api/domains.verify'
+import { Route as ApiDemoStartRouteImport } from './routes/api/demo.start'
 import { Route as ApiDataVisualizeRouteImport } from './routes/api/data.visualize'
 import { Route as ApiDataSyncRouteImport } from './routes/api/data.sync'
 import { Route as ApiDataQualityRouteImport } from './routes/api/data.quality'
@@ -610,6 +612,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDemoRoute = AuthenticatedDemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -1536,6 +1543,11 @@ const ApiDomainsVerifyRoute = ApiDomainsVerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => ApiDomainsRoute,
 } as any)
+const ApiDemoStartRoute = ApiDemoStartRouteImport.update({
+  id: '/api/demo/start',
+  path: '/api/demo/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDataVisualizeRoute = ApiDataVisualizeRouteImport.update({
   id: '/api/data/visualize',
   path: '/api/data/visualize',
@@ -2130,6 +2142,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/demo': typeof AuthenticatedDemoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
@@ -2240,6 +2253,7 @@ export interface FileRoutesByFullPath {
   '/api/data/quality': typeof ApiDataQualityRoute
   '/api/data/sync': typeof ApiDataSyncRoute
   '/api/data/visualize': typeof ApiDataVisualizeRoute
+  '/api/demo/start': typeof ApiDemoStartRoute
   '/api/domains/verify': typeof ApiDomainsVerifyRoute
   '/api/email/automation': typeof ApiEmailAutomationRoute
   '/api/email/campaign-send': typeof ApiEmailCampaignSendRoute
@@ -2459,6 +2473,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/demo': typeof AuthenticatedDemoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
@@ -2568,6 +2583,7 @@ export interface FileRoutesByTo {
   '/api/data/quality': typeof ApiDataQualityRoute
   '/api/data/sync': typeof ApiDataSyncRoute
   '/api/data/visualize': typeof ApiDataVisualizeRoute
+  '/api/demo/start': typeof ApiDemoStartRoute
   '/api/domains/verify': typeof ApiDomainsVerifyRoute
   '/api/email/automation': typeof ApiEmailAutomationRoute
   '/api/email/campaign-send': typeof ApiEmailCampaignSendRoute
@@ -2789,6 +2805,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/demo': typeof AuthenticatedDemoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/api/ab-testing': typeof ApiAbTestingRoute
@@ -2899,6 +2916,7 @@ export interface FileRoutesById {
   '/api/data/quality': typeof ApiDataQualityRoute
   '/api/data/sync': typeof ApiDataSyncRoute
   '/api/data/visualize': typeof ApiDataVisualizeRoute
+  '/api/demo/start': typeof ApiDemoStartRoute
   '/api/domains/verify': typeof ApiDomainsVerifyRoute
   '/api/email/automation': typeof ApiEmailAutomationRoute
   '/api/email/campaign-send': typeof ApiEmailCampaignSendRoute
@@ -3120,6 +3138,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/dashboard'
+    | '/demo'
     | '/onboarding'
     | '/profile'
     | '/api/ab-testing'
@@ -3230,6 +3249,7 @@ export interface FileRouteTypes {
     | '/api/data/quality'
     | '/api/data/sync'
     | '/api/data/visualize'
+    | '/api/demo/start'
     | '/api/domains/verify'
     | '/api/email/automation'
     | '/api/email/campaign-send'
@@ -3449,6 +3469,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/dashboard'
+    | '/demo'
     | '/onboarding'
     | '/profile'
     | '/api/ab-testing'
@@ -3558,6 +3579,7 @@ export interface FileRouteTypes {
     | '/api/data/quality'
     | '/api/data/sync'
     | '/api/data/visualize'
+    | '/api/demo/start'
     | '/api/domains/verify'
     | '/api/email/automation'
     | '/api/email/campaign-send'
@@ -3778,6 +3800,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/dashboard'
+    | '/_authenticated/demo'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
     | '/api/ab-testing'
@@ -3888,6 +3911,7 @@ export interface FileRouteTypes {
     | '/api/data/quality'
     | '/api/data/sync'
     | '/api/data/visualize'
+    | '/api/demo/start'
     | '/api/domains/verify'
     | '/api/email/automation'
     | '/api/email/campaign-send'
@@ -4178,6 +4202,7 @@ export interface RootRouteChildren {
   ApiDataQualityRoute: typeof ApiDataQualityRoute
   ApiDataSyncRoute: typeof ApiDataSyncRoute
   ApiDataVisualizeRoute: typeof ApiDataVisualizeRoute
+  ApiDemoStartRoute: typeof ApiDemoStartRoute
   ApiEmailAutomationRoute: typeof ApiEmailAutomationRoute
   ApiEmailCampaignSendRoute: typeof ApiEmailCampaignSendRoute
   ApiEmailCampaignsRoute: typeof ApiEmailCampaignsRoute
@@ -4739,6 +4764,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/demo': {
+      id: '/_authenticated/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof AuthenticatedDemoRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
@@ -5924,6 +5956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDomainsVerifyRouteImport
       parentRoute: typeof ApiDomainsRoute
     }
+    '/api/demo/start': {
+      id: '/api/demo/start'
+      path: '/api/demo/start'
+      fullPath: '/api/demo/start'
+      preLoaderRoute: typeof ApiDemoStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/data/visualize': {
       id: '/api/data/visualize'
       path: '/api/data/visualize'
@@ -6702,6 +6741,7 @@ const AuthenticatedBrandProductsRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDemoRoute: typeof AuthenticatedDemoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedAdminAuditLogRoute: typeof AuthenticatedAdminAuditLogRoute
@@ -6748,6 +6788,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDemoRoute: AuthenticatedDemoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedAdminAuditLogRoute: AuthenticatedAdminAuditLogRoute,
@@ -6994,6 +7035,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDataQualityRoute: ApiDataQualityRoute,
   ApiDataSyncRoute: ApiDataSyncRoute,
   ApiDataVisualizeRoute: ApiDataVisualizeRoute,
+  ApiDemoStartRoute: ApiDemoStartRoute,
   ApiEmailAutomationRoute: ApiEmailAutomationRoute,
   ApiEmailCampaignSendRoute: ApiEmailCampaignSendRoute,
   ApiEmailCampaignsRoute: ApiEmailCampaignsRoute,

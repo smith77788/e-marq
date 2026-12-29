@@ -171,8 +171,7 @@ BEGIN
   UPDATE public.tenant_subscriptions
   SET overrides = overrides || jsonb_build_object(
     'max_products', 1000, 'max_customers', 10000, 'max_orders_per_month', 100000,
-    'max_ai_credits_monthly_grant', 0, 'max_ai_runs_per_month', 0,
-    'max_outbound_messages_per_month', 0)
+    'max_ai_runs_per_month', 0, 'ai_actions_per_month', 0)
   WHERE tenant_id = _tenant_id;
   UPDATE public.tenant_balances SET ai_credits_balance = 0 WHERE tenant_id = _tenant_id;
 

@@ -106,7 +106,7 @@ function AdminTenantsPage() {
       const { data, error } = await supabase.rpc("get_all_tenants_overview");
       if (error) throw error;
       // Demo workspaces are visitors trying the product, not customers.
-      return ((data ?? []) as OverviewRow[]).filter((r) => r.tenant_status !== "demo");
+      return ((data ?? []) as OverviewRow[]).filter((r) => r.status !== "demo");
     },
   });
 
