@@ -128,10 +128,12 @@ BEGIN
 END;
 $$;
 
+-- {price_restored: false} when the period had already ended or the owner's own price stands.
 CREATE OR REPLACE FUNCTION public._undo_price_change(v public.agent_proposals, _rollback jsonb)
-RETURNS void LANGUAGE sql SET search_path = public AS $$
-  SELECT public._close_price_change(c.id, 'undone')
-    FROM public.price_changes c WHERE c.proposal_id = v.id AND c.status = 'active';
+RETURNS jsonb LANGUAGE sql SET search_path = public AS $$
+  SELECT jsonb_build_object('price_restored', COALESCE((
+    SELECT public._close_price_change(c.id, 'undone')
+      FROM public.price_changes c WHERE c.proposal_id = v.id AND c.status = 'active'), false));
 $$;
 
 -- The end date is part of what the owner approved, so no second approval is needed.
