@@ -79,8 +79,9 @@ export const Route = createFileRoute("/api/customers/support")({
         const auth = await resolveAuth(request, tenantId);
         if (!auth.ok) return err(auth.error, auth.status);
 
-        const classification = await categorizeTicket(subject, ticketBody);
+        const classification = await categorizeTicket(tenantId, subject, ticketBody);
         const autoReply = await generateAutoReply(
+          tenantId,
           classification.category,
           subject,
           ticketBody,

@@ -27,6 +27,7 @@ import { aiChat, isAnyAiEnabled } from "@/lib/acos/aiGateway";
 const AGENT_ID = "winback_engine";
 
 async function aiOffer(opts: {
+  tenantId: string;
   brandName: string;
   firstName: string;
   daysSince: number;
@@ -36,7 +37,14 @@ async function aiOffer(opts: {
   if (!isAnyAiEnabled()) return null;
   const sys = `You write SHORT winback messages for D2C brand "${opts.brandName}". Tone: warm, friendly, never desperate. 1-2 short sentences max. Never say "discount" — say "something on me" or "small treat". Never claim to be AI.`;
   const user = `Customer "${opts.firstName}" hasn't ordered in ${opts.daysSince} days. Lifetime value: $${(opts.totalSpent / 100).toFixed(0)}.${opts.favoriteProduct ? ` Favorite: ${opts.favoriteProduct}.` : ""} Write a personal nudge that mentions the product if known. End with a soft question.`;
-  const result = await aiChat({ system: sys, user, temperature: 0.6 });
+  const result = await aiChat({
+    tenantId: opts.tenantId,
+    task: "brand_copywriting",
+    agent: AGENT_ID,
+    background: true,
+    system: sys,
+    user,
+  });
   return result.content;
 }
 
@@ -130,6 +138,7 @@ export async function runWinbackForTenant(
       : inactiveDays;
 
     const aiBody = await aiOffer({
+      tenantId,
       brandName,
       firstName,
       daysSince,

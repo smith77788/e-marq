@@ -110,30 +110,38 @@ export const POST_PURCHASE_SEQUENCE: EmailSequence = {
 // ─── Генерація контенту ──────────────────────────────────────
 
 async function generatePersonalizedSubject(
+  tenantId: string,
   baseSubject: string,
   ctx: EmailContext,
 ): Promise<string> {
   if (!isAnyAiEnabled()) return baseSubject;
 
   const result = await aiChat({
+    tenantId,
+    task: "brand_copywriting",
+    agent: "email_automation",
+    background: true,
     system: `You are a copywriter for "${ctx.brand_name}". Rewrite this email subject to be more personal and engaging. Keep it under 50 characters. Use the customer's first name. Be warm but not pushy.`,
     user: `Base subject: "${baseSubject}"\nCustomer: ${ctx.customer_name}\nContext: ${ctx.product_name ? `Viewed ${ctx.product_name}` : ctx.days_since_order ? `${ctx.days_since_order} days since last order` : "General"}`,
-    temperature: 0.7,
   });
 
   return result.content?.slice(0, 50) ?? baseSubject;
 }
 
 async function generatePersonalizedBody(
+  tenantId: string,
   baseBody: string,
   ctx: EmailContext,
 ): Promise<string> {
   if (!isAnyAiEnabled()) return baseBody;
 
   const result = await aiChat({
+    tenantId,
+    task: "brand_copywriting",
+    agent: "email_automation",
+    background: true,
     system: `You are a friendly D2C brand "${ctx.brand_name}". Write a SHORT (2-3 sentences) personalized email body. Be warm, specific, and action-oriented. Never use words like "discount" or "sale" — use "special offer" or "just for you".`,
     user: `Base: "${baseBody}"\nCustomer: ${ctx.customer_name}\n${ctx.product_name ? `Last product: ${ctx.product_name}` : ""}\n${ctx.cart_total ? `Cart value: ${ctx.cart_total} UAH` : ""}\n${ctx.discount_code ? `Discount code: ${ctx.discount_code}` : ""}`,
-    temperature: 0.6,
   });
 
   return result.content ?? baseBody;
@@ -168,8 +176,8 @@ export async function sendAutomatedEmail(
 
   if (step.ai_personalized) {
     [subject, body] = await Promise.all([
-      generatePersonalizedSubject(step.subject_template, ctx),
-      generatePersonalizedBody(step.body_template, ctx),
+      generatePersonalizedSubject(tenantId, step.subject_template, ctx),
+      generatePersonalizedBody(tenantId, step.body_template, ctx),
     ]);
   }
 
