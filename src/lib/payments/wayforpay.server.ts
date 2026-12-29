@@ -33,11 +33,13 @@ export type WayForPayParams = {
   serviceUrl: string; // webhook
   returnUrl: string; // після оплати редірект
   language?: string;
+  /** AUTH (default) holds the money until a settle call; SALE takes it at once. */
+  transactionType?: "AUTH" | "SALE";
 };
 
 export type WayForPayFormFields = Record<string, string>;
 
-function md5Hmac(secret: string, data: string): string {
+export function md5Hmac(secret: string, data: string): string {
   return createHmac("md5", secret).update(data, "utf8").digest("hex");
 }
 
@@ -76,7 +78,7 @@ export function buildWayForPayForm(p: WayForPayParams): {
     returnUrl: p.returnUrl,
     language: p.language ?? "UA",
     merchantAuthType: "SimpleSignature",
-    merchantTransactionType: "AUTH",
+    merchantTransactionType: p.transactionType ?? "AUTH",
     merchantTransactionSecureType: "AUTO",
   };
 

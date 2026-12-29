@@ -22,6 +22,8 @@ export type MonoCreateInvoiceParams = {
   redirectUrl: string;
   destination: string; // призначення платежу
   reference?: string;
+  /** Tokenise the card into this wallet for later merchant-initiated charges. */
+  saveToWalletId?: string;
 };
 
 export type MonoCreateInvoiceResult =
@@ -42,6 +44,7 @@ export async function createMonoInvoice(
       redirectUrl: p.redirectUrl,
       webHookUrl: p.webHookUrl,
       validity: p.validity ?? 3600,
+      ...(p.saveToWalletId ? { saveCardData: { saveCard: true, walletId: p.saveToWalletId } } : {}),
     };
     const res = await fetch(`${MONO_API_BASE}/api/merchant/invoice/create`, {
       method: "POST",
@@ -74,6 +77,8 @@ export type MonoInvoiceStatus = {
   destination?: string;
   failureReason?: string;
   modifiedDate?: string;
+  walletData?: { cardToken?: string; walletId?: string; status?: string };
+  paymentInfo?: { maskedPan?: string };
 };
 
 export async function getMonoInvoiceStatus(
