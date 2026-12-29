@@ -21,6 +21,7 @@ import {
   Plug,
   Puzzle,
   Radio,
+  Scale,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -229,6 +230,7 @@ const ADMIN_NAV: NavGroup[] = [
       { labelKey: "sb.adminOutcomes" as TKey, to: "/admin/outcomes", icon: TrendingUp, tone: "text-success" },
       { labelKey: "sb.insightStream", to: "/admin/overview", hash: "stream", icon: Radio, tone: "text-warning" },
       { labelKey: "sb.leadRadar" as TKey, to: "/admin/lead-radar", icon: Gauge, tone: "text-accent" },
+      { labelKey: "sb.acquisitions" as TKey, to: "/admin/acquisitions", icon: Scale, tone: "text-primary" },
     ],
   },
 ];
