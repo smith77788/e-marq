@@ -33,6 +33,7 @@ import { LifecycleDistribution } from "@/components/owner/LifecycleDistribution"
 import { PlanUsageCard } from "@/components/owner/PlanUsageCard";
 import { OwnerTelegramBindCard } from "@/components/owner/OwnerTelegramBindCard";
 import { DnTradeIntegrationCard } from "@/components/owner/DnTradeIntegrationCard";
+import { ShareResultButton } from "@/components/owner/ShareResultDialog";
 import { SeedDemoButton } from "@/components/owner/SeedDemoButton";
 import { ACOSStats } from "@/components/owner/ACOSStats";
 import { RealtimeRevenuePulse } from "@/components/owner/RealtimeRevenuePulse";
@@ -228,7 +229,8 @@ function BrandCockpitInner({
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{t("brand.missionSubtitle")}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ShareResultButton tenantId={current.tenant_id} />
             <Button asChild variant="outline" size="sm">
               <Link to="/brand/site-builder" search={{ tenant: current.tenant_id }}>
                 <Wand2 className="mr-1.5 h-3.5 w-3.5 text-accent" />
