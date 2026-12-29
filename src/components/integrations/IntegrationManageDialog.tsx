@@ -32,7 +32,7 @@ import {
   Webhook,
   XCircle,
 } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Dialog,
   DialogContent,
@@ -70,6 +70,7 @@ import { authHeaders, ensureAuthenticatedSession } from "@/lib/auth/ensureSessio
 import type { IntegrationDef } from "@/lib/integrations/catalog";
 import { isConnectorSupported } from "@/lib/integrations/connectors";
 import { MSG } from "@/lib/glossary";
+import { isFirstOrdersImport } from "@/lib/audit/firstImport";
 import { fetchWithTimeout, parseJsonResponse, withTimeout } from "@/lib/async/withTimeout";
 
 type Props = {
@@ -162,6 +163,8 @@ export function IntegrationManageDialog({
   autoStartSync = false,
 }: Props) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const openAuditRef = useRef(false);
   const [syncEntity, setSyncEntity] = useState<SyncTarget | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const autoSyncKeyRef = useRef<string | null>(null);
@@ -225,6 +228,7 @@ export function IntegrationManageDialog({
             ? [defaultEntity]
             : getImportableEntities(integration)
           : [target];
+      openAuditRef.current = entities.includes("orders") && (await isFirstOrdersImport(tenantId));
       const totals = { imported: 0, failed: 0, skipped: 0, queued: false };
 
       // DN Trade має власний повноцінний sync-pipeline
@@ -322,6 +326,12 @@ export function IntegrationManageDialog({
     },
     onSuccess: (json) => {
       if (!json) return;
+      // Перше підключення: замість журналу показуємо живий аудит, він сам дочекається імпорту.
+      if (openAuditRef.current) {
+        openAuditRef.current = false;
+        onClose();
+        void navigate({ to: "/brand/audit", search: { tenant: tenantId } });
+      }
       if ("queued" in json && json.queued) {
         toast.success("Імпорт запущено у фоні", {
           description: "Журнал нижче оновиться автоматично після завершення.",

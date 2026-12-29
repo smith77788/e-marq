@@ -255,6 +255,7 @@ import { Route as ApiCartOptimizeRouteImport } from './routes/api/cart.optimize'
 import { Route as ApiBillingOptimizeRouteImport } from './routes/api/billing.optimize'
 import { Route as ApiAutomationsIdRouteImport } from './routes/api/automations.$id'
 import { Route as ApiAuditTrailRouteImport } from './routes/api/audit.trail'
+import { Route as ApiAuditStreamRouteImport } from './routes/api/audit.stream'
 import { Route as ApiAnalyticsSummaryRouteImport } from './routes/api/analytics.summary'
 import { Route as ApiAnalyticsSmartRouteImport } from './routes/api/analytics.smart'
 import { Route as ApiAnalyticsScheduleRouteImport } from './routes/api/analytics.schedule'
@@ -286,6 +287,7 @@ import { Route as AuthenticatedBrandCustomersRouteImport } from './routes/_authe
 import { Route as AuthenticatedBrandChannelsRouteImport } from './routes/_authenticated/brand.channels'
 import { Route as AuthenticatedBrandCatalogRouteImport } from './routes/_authenticated/brand.catalog'
 import { Route as AuthenticatedBrandBillingRouteImport } from './routes/_authenticated/brand.billing'
+import { Route as AuthenticatedBrandAuditRouteImport } from './routes/_authenticated/brand.audit'
 import { Route as AuthenticatedBrandAcosLoopRouteImport } from './routes/_authenticated/brand.acos-loop'
 import { Route as AuthenticatedAgentsLiveRouteImport } from './routes/_authenticated/agents.live'
 import { Route as AuthenticatedAgentsLibraryRouteImport } from './routes/_authenticated/agents.library'
@@ -1646,6 +1648,11 @@ const ApiAuditTrailRoute = ApiAuditTrailRouteImport.update({
   path: '/api/audit/trail',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuditStreamRoute = ApiAuditStreamRouteImport.update({
+  id: '/api/audit/stream',
+  path: '/api/audit/stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAnalyticsSummaryRoute = ApiAnalyticsSummaryRouteImport.update({
   id: '/api/analytics/summary',
   path: '/api/analytics/summary',
@@ -1817,6 +1824,11 @@ const AuthenticatedBrandBillingRoute =
     path: '/brand/billing',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedBrandAuditRoute = AuthenticatedBrandAuditRouteImport.update({
+  id: '/brand/audit',
+  path: '/brand/audit',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedBrandAcosLoopRoute =
   AuthenticatedBrandAcosLoopRouteImport.update({
     id: '/brand/acos-loop',
@@ -2187,6 +2199,7 @@ export interface FileRoutesByFullPath {
   '/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/brand/audit': typeof AuthenticatedBrandAuditRoute
   '/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2218,6 +2231,7 @@ export interface FileRoutesByFullPath {
   '/api/analytics/schedule': typeof ApiAnalyticsScheduleRoute
   '/api/analytics/smart': typeof ApiAnalyticsSmartRoute
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
+  '/api/audit/stream': typeof ApiAuditStreamRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
@@ -2515,6 +2529,7 @@ export interface FileRoutesByTo {
   '/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/brand/audit': typeof AuthenticatedBrandAuditRoute
   '/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2546,6 +2561,7 @@ export interface FileRoutesByTo {
   '/api/analytics/schedule': typeof ApiAnalyticsScheduleRoute
   '/api/analytics/smart': typeof ApiAnalyticsSmartRoute
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
+  '/api/audit/stream': typeof ApiAuditStreamRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
@@ -2846,6 +2862,7 @@ export interface FileRoutesById {
   '/_authenticated/agents/library': typeof AuthenticatedAgentsLibraryRoute
   '/_authenticated/agents/live': typeof AuthenticatedAgentsLiveRoute
   '/_authenticated/brand/acos-loop': typeof AuthenticatedBrandAcosLoopRoute
+  '/_authenticated/brand/audit': typeof AuthenticatedBrandAuditRoute
   '/_authenticated/brand/billing': typeof AuthenticatedBrandBillingRoute
   '/_authenticated/brand/catalog': typeof AuthenticatedBrandCatalogRoute
   '/_authenticated/brand/channels': typeof AuthenticatedBrandChannelsRoute
@@ -2877,6 +2894,7 @@ export interface FileRoutesById {
   '/api/analytics/schedule': typeof ApiAnalyticsScheduleRoute
   '/api/analytics/smart': typeof ApiAnalyticsSmartRoute
   '/api/analytics/summary': typeof ApiAnalyticsSummaryRoute
+  '/api/audit/stream': typeof ApiAuditStreamRoute
   '/api/audit/trail': typeof ApiAuditTrailRoute
   '/api/automations/$id': typeof ApiAutomationsIdRoute
   '/api/billing/optimize': typeof ApiBillingOptimizeRoute
@@ -3177,6 +3195,7 @@ export interface FileRouteTypes {
     | '/agents/library'
     | '/agents/live'
     | '/brand/acos-loop'
+    | '/brand/audit'
     | '/brand/billing'
     | '/brand/catalog'
     | '/brand/channels'
@@ -3208,6 +3227,7 @@ export interface FileRouteTypes {
     | '/api/analytics/schedule'
     | '/api/analytics/smart'
     | '/api/analytics/summary'
+    | '/api/audit/stream'
     | '/api/audit/trail'
     | '/api/automations/$id'
     | '/api/billing/optimize'
@@ -3505,6 +3525,7 @@ export interface FileRouteTypes {
     | '/agents/library'
     | '/agents/live'
     | '/brand/acos-loop'
+    | '/brand/audit'
     | '/brand/billing'
     | '/brand/catalog'
     | '/brand/channels'
@@ -3536,6 +3557,7 @@ export interface FileRouteTypes {
     | '/api/analytics/schedule'
     | '/api/analytics/smart'
     | '/api/analytics/summary'
+    | '/api/audit/stream'
     | '/api/audit/trail'
     | '/api/automations/$id'
     | '/api/billing/optimize'
@@ -3835,6 +3857,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agents/library'
     | '/_authenticated/agents/live'
     | '/_authenticated/brand/acos-loop'
+    | '/_authenticated/brand/audit'
     | '/_authenticated/brand/billing'
     | '/_authenticated/brand/catalog'
     | '/_authenticated/brand/channels'
@@ -3866,6 +3889,7 @@ export interface FileRouteTypes {
     | '/api/analytics/schedule'
     | '/api/analytics/smart'
     | '/api/analytics/summary'
+    | '/api/audit/stream'
     | '/api/audit/trail'
     | '/api/automations/$id'
     | '/api/billing/optimize'
@@ -4157,6 +4181,7 @@ export interface RootRouteChildren {
   ApiAnalyticsScheduleRoute: typeof ApiAnalyticsScheduleRoute
   ApiAnalyticsSmartRoute: typeof ApiAnalyticsSmartRoute
   ApiAnalyticsSummaryRoute: typeof ApiAnalyticsSummaryRoute
+  ApiAuditStreamRoute: typeof ApiAuditStreamRoute
   ApiAuditTrailRoute: typeof ApiAuditTrailRoute
   ApiBillingOptimizeRoute: typeof ApiBillingOptimizeRoute
   ApiCartOptimizeRoute: typeof ApiCartOptimizeRoute
@@ -6078,6 +6103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuditTrailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/audit/stream': {
+      id: '/api/audit/stream'
+      path: '/api/audit/stream'
+      fullPath: '/api/audit/stream'
+      preLoaderRoute: typeof ApiAuditStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/analytics/summary': {
       id: '/api/analytics/summary'
       path: '/api/analytics/summary'
@@ -6293,6 +6325,13 @@ declare module '@tanstack/react-router' {
       path: '/brand/billing'
       fullPath: '/brand/billing'
       preLoaderRoute: typeof AuthenticatedBrandBillingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/brand/audit': {
+      id: '/_authenticated/brand/audit'
+      path: '/brand/audit'
+      fullPath: '/brand/audit'
+      preLoaderRoute: typeof AuthenticatedBrandAuditRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/brand/acos-loop': {
@@ -6723,6 +6762,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAgentsLibraryRoute: typeof AuthenticatedAgentsLibraryRoute
   AuthenticatedAgentsLiveRoute: typeof AuthenticatedAgentsLiveRoute
   AuthenticatedBrandAcosLoopRoute: typeof AuthenticatedBrandAcosLoopRoute
+  AuthenticatedBrandAuditRoute: typeof AuthenticatedBrandAuditRoute
   AuthenticatedBrandBillingRoute: typeof AuthenticatedBrandBillingRoute
   AuthenticatedBrandCatalogRoute: typeof AuthenticatedBrandCatalogRoute
   AuthenticatedBrandChannelsRoute: typeof AuthenticatedBrandChannelsRoute
@@ -6770,6 +6810,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAgentsLibraryRoute: AuthenticatedAgentsLibraryRoute,
   AuthenticatedAgentsLiveRoute: AuthenticatedAgentsLiveRoute,
   AuthenticatedBrandAcosLoopRoute: AuthenticatedBrandAcosLoopRoute,
+  AuthenticatedBrandAuditRoute: AuthenticatedBrandAuditRoute,
   AuthenticatedBrandBillingRoute: AuthenticatedBrandBillingRoute,
   AuthenticatedBrandCatalogRoute: AuthenticatedBrandCatalogRoute,
   AuthenticatedBrandChannelsRoute: AuthenticatedBrandChannelsRoute,
@@ -6973,6 +7014,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAnalyticsScheduleRoute: ApiAnalyticsScheduleRoute,
   ApiAnalyticsSmartRoute: ApiAnalyticsSmartRoute,
   ApiAnalyticsSummaryRoute: ApiAnalyticsSummaryRoute,
+  ApiAuditStreamRoute: ApiAuditStreamRoute,
   ApiAuditTrailRoute: ApiAuditTrailRoute,
   ApiBillingOptimizeRoute: ApiBillingOptimizeRoute,
   ApiCartOptimizeRoute: ApiCartOptimizeRoute,

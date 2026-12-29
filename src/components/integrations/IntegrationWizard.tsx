@@ -13,6 +13,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -59,6 +60,7 @@ import {
 import { runImport, type ImportResult } from "@/lib/integrations/importer";
 import { METHOD_LABELS, type IntegrationDef } from "@/lib/integrations/catalog";
 import { MSG } from "@/lib/glossary";
+import { isFirstOrdersImport } from "@/lib/audit/firstImport";
 import { fetchWithTimeout, parseJsonResponse, withTimeout } from "@/lib/async/withTimeout";
 
 type IntegrationInsert = Database["public"]["Tables"]["tenant_integrations"]["Insert"];
@@ -107,6 +109,7 @@ const ENTITY_LABELS: Record<EntityKind, string> = {
 
 export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: Props) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [step, setStep] = useState<Step>(1);
   const [entityKind, setEntityKind] = useState<EntityKind>("products");
   const [apiKey, setApiKey] = useState("");
@@ -346,6 +349,7 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
         10_000,
         timeoutMessage("Відновлення сесії"),
       );
+      const openAudit = entityKind === "orders" && (await isFirstOrdersImport(tenantId));
       const res = await withTimeout(
         runImport({
           tenantId,
@@ -366,6 +370,12 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
         toast.success(`${MSG.imported}: ${res.imported}`);
       } else {
         toast.warning(`Імпортовано ${res.imported}, з помилками: ${res.failed}`);
+      }
+      // Після першого імпорту замовлень одразу показуємо, що вони означають.
+      if (openAudit && res.imported > 0) {
+        onClose();
+        reset();
+        void navigate({ to: "/brand/audit", search: { tenant: tenantId } });
       }
     } catch (e) {
       toast.error("Не вдалось імпортувати", {
@@ -790,6 +800,15 @@ export function IntegrationWizard({ integration, tenantId, onClose, onSaved }: P
                     )}
                   </AlertDescription>
                 </Alert>
+              )}
+
+              {result && result.imported > 0 && (
+                <Button asChild variant="outline">
+                  <Link to="/brand/audit" search={{ tenant: tenantId }}>
+                    Перевірити, скільки втрачає магазин
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </Button>
               )}
 
               {/* Webhook інструкція */}

@@ -3654,6 +3654,7 @@ export type Database = {
           product_id: string | null;
           product_name: string;
           quantity: number;
+          sku: string | null;
           tenant_id: string;
           unit_price_cents: number;
           variant_id: string | null;
@@ -3665,6 +3666,7 @@ export type Database = {
           product_id?: string | null;
           product_name: string;
           quantity: number;
+          sku?: string | null;
           tenant_id: string;
           unit_price_cents: number;
           variant_id?: string | null;
@@ -3676,6 +3678,7 @@ export type Database = {
           product_id?: string | null;
           product_name?: string;
           quantity?: number;
+          sku?: string | null;
           tenant_id?: string;
           unit_price_cents?: number;
           variant_id?: string | null;

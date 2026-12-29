@@ -49,6 +49,7 @@ import {
   type IntegrationDef,
 } from "@/lib/integrations/catalog";
 import { isConnectorSupported } from "@/lib/integrations/connectors";
+import { isFirstOrdersImport } from "@/lib/audit/firstImport";
 import { fetchWithTimeout, parseJsonResponse, withTimeout } from "@/lib/async/withTimeout";
 
 type Search = { tenant?: string };
@@ -174,6 +175,7 @@ function IntegrationsHubPage() {
         "Сесія відновлюється занадто довго. Оновіть сторінку і спробуйте ще раз.",
       );
       const token = session.access_token;
+      const openAudit = entity === "orders" && (await isFirstOrdersImport(effectiveTenantId));
       // DN Trade — повноцінний pipeline (incremental, mapping_errors).
       const isDn = provider === "dntrade";
       const url = isDn ? `/hooks/integrations/dntrade-sync` : `/api/integrations/sync/${provider}`;
@@ -226,6 +228,10 @@ function IntegrationsHubPage() {
             qc.invalidateQueries({ queryKey: ["import-jobs", effectiveTenantId] });
             qc.invalidateQueries({ queryKey: ["tenant-integrations", effectiveTenantId] });
           });
+        // Перше підключення: живий аудит сам дочекається завершення імпорту.
+        if (openAudit) {
+          void navigate({ to: "/brand/audit", search: { tenant: effectiveTenantId } });
+        }
         return;
       }
       const importedCount = isDn

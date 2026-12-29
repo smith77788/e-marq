@@ -32,6 +32,7 @@ import {
   UsersRound,
   Wand2,
   Zap,
+  Stethoscope,
 } from "lucide-react";
 import {
   Sidebar,
@@ -141,6 +142,12 @@ const AI_AGENTS: NavGroup = {
       to: "/brand/acos-loop",
       icon: TrendingUp,
       tone: "text-primary",
+    },
+    {
+      labelKey: "sb.audit" as TKey,
+      to: "/brand/audit",
+      icon: Stethoscope,
+      tone: "text-destructive",
     },
     {
       labelKey: "sb.roi",

@@ -23,6 +23,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   catalog: "Колекції",
   email: "Email",
   integrations: "Імпорт",
+  audit: "Аудит",
   billing: "Тариф",
   "site-builder": "Свій сайт",
   settings: "Налаштування",

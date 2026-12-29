@@ -72,6 +72,7 @@ const PAGES_OWNER: StaticEntry[] = [
   { label: "Рішення агентів", hint: "/brand/decisions", to: "/brand/decisions", icon: Bot },
   { label: "Автоматизація", hint: "/brand/acos-loop", to: "/brand/acos-loop", icon: Bot },
   { label: "ROI від AI", hint: "/brand/roi", to: "/brand/roi", icon: Compass },
+  { label: "Аудит магазину", hint: "/brand/audit", to: "/brand/audit", icon: Compass },
   { label: "Бібліотека агентів", hint: "/agents/library", to: "/agents/library", icon: Bot },
   // Налаштування
   { label: "Канали", hint: "/brand/channels", to: "/brand/channels", icon: Compass },
