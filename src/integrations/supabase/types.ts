@@ -456,6 +456,182 @@ export type Database = {
           },
         ];
       };
+      production_jobs: {
+        Row: {
+          consent_at: string;
+          consent_method: string;
+          consent_recorded_by: string | null;
+          created_at: string;
+          design_hash: string | null;
+          estimate: Json | null;
+          failure_reason: string | null;
+          finished_at: string | null;
+          id: string;
+          inspection: Json | null;
+          material: string;
+          measures: Json | null;
+          node_id: string | null;
+          order_id: string;
+          order_item_id: string;
+          product_type: string;
+          proposal_id: string | null;
+          reviewed_by: string | null;
+          sealed_recipe: Json | null;
+          side: string;
+          status: Database["public"]["Enums"]["production_job_status"];
+          tenant_id: string;
+          updated_at: string;
+          waiting_for: string | null;
+        };
+        Insert: {
+          consent_at: string;
+          consent_method: string;
+          consent_recorded_by?: string | null;
+          created_at?: string;
+          design_hash?: string | null;
+          estimate?: Json | null;
+          failure_reason?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          inspection?: Json | null;
+          material: string;
+          measures?: Json | null;
+          node_id?: string | null;
+          order_id: string;
+          order_item_id: string;
+          product_type: string;
+          proposal_id?: string | null;
+          reviewed_by?: string | null;
+          sealed_recipe?: Json | null;
+          side: string;
+          status?: Database["public"]["Enums"]["production_job_status"];
+          tenant_id: string;
+          updated_at?: string;
+          waiting_for?: string | null;
+        };
+        Update: {
+          consent_at?: string;
+          consent_method?: string;
+          consent_recorded_by?: string | null;
+          created_at?: string;
+          design_hash?: string | null;
+          estimate?: Json | null;
+          failure_reason?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          inspection?: Json | null;
+          material?: string;
+          measures?: Json | null;
+          node_id?: string | null;
+          order_id?: string;
+          order_item_id?: string;
+          product_type?: string;
+          proposal_id?: string | null;
+          reviewed_by?: string | null;
+          sealed_recipe?: Json | null;
+          side?: string;
+          status?: Database["public"]["Enums"]["production_job_status"];
+          tenant_id?: string;
+          updated_at?: string;
+          waiting_for?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "production_jobs_node_id_fkey";
+            columns: ["node_id"];
+            isOneToOne: false;
+            referencedRelation: "production_nodes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "production_jobs_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "production_jobs_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: false;
+            referencedRelation: "order_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "production_jobs_proposal_id_fkey";
+            columns: ["proposal_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_proposals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "production_jobs_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      production_nodes: {
+        Row: {
+          city: string;
+          country: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_active: boolean;
+          last_seen_at: string | null;
+          machine: Json;
+          name: string;
+          public_key: Json | null;
+          tenant_id: string;
+          token_hash: string;
+          token_prefix: string;
+          updated_at: string;
+        };
+        Insert: {
+          city: string;
+          country: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          last_seen_at?: string | null;
+          machine: Json;
+          name: string;
+          public_key?: Json | null;
+          tenant_id: string;
+          token_hash: string;
+          token_prefix: string;
+          updated_at?: string;
+        };
+        Update: {
+          city?: string;
+          country?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_active?: boolean;
+          last_seen_at?: string | null;
+          machine?: Json;
+          name?: string;
+          public_key?: Json | null;
+          tenant_id?: string;
+          token_hash?: string;
+          token_prefix?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "production_nodes_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       agent_proposals: {
         Row: {
           action_type: string;
@@ -7236,6 +7412,16 @@ export type Database = {
         Args: { _proposal_id: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
       };
+      propose_production_job: {
+        Args: { _job_id: string; _node_id: string; _design_hash: string; _estimate: Json; _title: string; _summary: string; _evidence: Json };
+        Returns: string | null;
+      };
+      dispatch_production_job: {
+        Args: { _proposal_id: string; _sealed_recipe: Json; _error?: string };
+        Returns: boolean;
+      };
+      rollback_production_dispatch: { Args: { _proposal_id: string }; Returns: boolean };
+      review_production_part: { Args: { _job_id: string; _accept: boolean }; Returns: undefined };
       claim_proposal_execution: {
         Args: { _proposal_id: string };
         Returns: Database["public"]["Tables"]["agent_proposals"]["Row"];
@@ -8432,6 +8618,15 @@ export type Database = {
       };
     };
     Enums: {
+      production_job_status:
+        | "QUEUED"
+        | "WAITING_APPROVAL"
+        | "OFFERED"
+        | "PRODUCING"
+        | "NEEDS_REVIEW"
+        | "COMPLETED"
+        | "FAILED"
+        | "CANCELLED";
       proposal_status: "PENDING" | "APPROVED" | "REJECTED" | "ROLLED_BACK";
       proposal_execution_status:
         | "NOT_STARTED"
@@ -8636,6 +8831,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      production_job_status: ["QUEUED", "WAITING_APPROVAL", "OFFERED", "PRODUCING", "NEEDS_REVIEW", "COMPLETED", "FAILED", "CANCELLED"],
       proposal_status: ["PENDING", "APPROVED", "REJECTED", "ROLLED_BACK"],
       proposal_execution_status: [
         "NOT_STARTED",

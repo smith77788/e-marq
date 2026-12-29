@@ -126,6 +126,7 @@ import { Route as HooksAgentsRefundRiskRouteImport } from './routes/hooks/agents
 import { Route as HooksAgentsPromoPortfolioRouteImport } from './routes/hooks/agents.promo-portfolio'
 import { Route as HooksAgentsPromoFatigueRouteImport } from './routes/hooks/agents.promo-fatigue'
 import { Route as HooksAgentsProgrammaticSeoRouteImport } from './routes/hooks/agents.programmatic-seo'
+import { Route as HooksAgentsProductionDispatchRouteImport } from './routes/hooks/agents.production-dispatch'
 import { Route as HooksAgentsProductAffinityRouteImport } from './routes/hooks/agents.product-affinity'
 import { Route as HooksAgentsPriceRevertRouteImport } from './routes/hooks/agents.price-revert'
 import { Route as HooksAgentsPriceOptimizerRouteImport } from './routes/hooks/agents.price-optimizer'
@@ -216,6 +217,8 @@ import { Route as ApiPublicContactRouteImport } from './routes/api/public/contac
 import { Route as ApiProductsWidgetsRouteImport } from './routes/api/products.widgets'
 import { Route as ApiProductsCompareRouteImport } from './routes/api/products.compare'
 import { Route as ApiProductsBundlesRouteImport } from './routes/api/products.bundles'
+import { Route as ApiProductionNodesRouteImport } from './routes/api/production.nodes'
+import { Route as ApiProductionJobsRouteImport } from './routes/api/production.jobs'
 import { Route as ApiPaymentsRetryRouteImport } from './routes/api/payments.retry'
 import { Route as ApiNotificationsSmsRouteImport } from './routes/api/notifications.sms'
 import { Route as ApiNotificationsSmartRouteImport } from './routes/api/notifications.smart'
@@ -277,6 +280,7 @@ import { Route as AuthenticatedBrandSettingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedBrandRoiRouteImport } from './routes/_authenticated/brand.roi'
 import { Route as AuthenticatedBrandPromotionsRouteImport } from './routes/_authenticated/brand.promotions'
 import { Route as AuthenticatedBrandProductsRouteImport } from './routes/_authenticated/brand.products'
+import { Route as AuthenticatedBrandProductionRouteImport } from './routes/_authenticated/brand.production'
 import { Route as AuthenticatedBrandOrdersRouteImport } from './routes/_authenticated/brand.orders'
 import { Route as AuthenticatedBrandIntegrationsRouteImport } from './routes/_authenticated/brand.integrations'
 import { Route as AuthenticatedBrandInsightsRouteImport } from './routes/_authenticated/brand.insights'
@@ -318,6 +322,8 @@ import { Route as ApiSiteBuilderDownloadBuildIdRouteImport } from './routes/api/
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram.webhook'
 import { Route as ApiPublicShippingNpRouteImport } from './routes/api/public/shipping.np'
 import { Route as ApiPublicRestockSubscribeRouteImport } from './routes/api/public/restock.subscribe'
+import { Route as ApiPublicProductionJobsRouteImport } from './routes/api/public/production.jobs'
+import { Route as ApiPublicProductionHeartbeatRouteImport } from './routes/api/public/production.heartbeat'
 import { Route as ApiPublicPaymentsWayforpayInitRouteImport } from './routes/api/public/payments.wayforpay-init'
 import { Route as ApiPublicPaymentsWayforpayCallbackRouteImport } from './routes/api/public/payments.wayforpay-callback'
 import { Route as ApiPublicPaymentsMonobankInitRouteImport } from './routes/api/public/payments.monobank-init'
@@ -338,6 +344,8 @@ import { Route as AuthenticatedAdminTenantsTenantIdRouteImport } from './routes/
 import { Route as AuthenticatedAdminDntradeHealthTenantIdRouteImport } from './routes/_authenticated/admin.dntrade-health.$tenantId'
 import { Route as AuthenticatedAdminAgentsAgentIdRouteImport } from './routes/_authenticated/admin.agents.$agentId'
 import { Route as ApiPublicIntegrationsInboundProviderRouteImport } from './routes/api/public/integrations.inbound.$provider'
+import { Route as ApiPublicProductionJobsJobIdEventsRouteImport } from './routes/api/public/production.jobs.$jobId.events'
+import { Route as ApiProductionJobsJobIdFilesKindRouteImport } from './routes/api/production.jobs.$jobId.files.$kind'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -952,6 +960,12 @@ const HooksAgentsProgrammaticSeoRoute =
     path: '/hooks/agents/programmatic-seo',
     getParentRoute: () => rootRouteImport,
   } as any)
+const HooksAgentsProductionDispatchRoute =
+  HooksAgentsProductionDispatchRouteImport.update({
+    id: '/hooks/agents/production-dispatch',
+    path: '/hooks/agents/production-dispatch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const HooksAgentsProductAffinityRoute =
   HooksAgentsProductAffinityRouteImport.update({
     id: '/hooks/agents/product-affinity',
@@ -1450,6 +1464,16 @@ const ApiProductsBundlesRoute = ApiProductsBundlesRouteImport.update({
   path: '/api/products/bundles',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProductionNodesRoute = ApiProductionNodesRouteImport.update({
+  id: '/api/production/nodes',
+  path: '/api/production/nodes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProductionJobsRoute = ApiProductionJobsRouteImport.update({
+  id: '/api/production/jobs',
+  path: '/api/production/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPaymentsRetryRoute = ApiPaymentsRetryRouteImport.update({
   id: '/api/payments/retry',
   path: '/api/payments/retry',
@@ -1764,6 +1788,12 @@ const AuthenticatedBrandProductsRoute =
     path: '/brand/products',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedBrandProductionRoute =
+  AuthenticatedBrandProductionRouteImport.update({
+    id: '/brand/production',
+    path: '/brand/production',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedBrandOrdersRoute =
   AuthenticatedBrandOrdersRouteImport.update({
     id: '/brand/orders',
@@ -1999,6 +2029,17 @@ const ApiPublicRestockSubscribeRoute =
     path: '/api/public/restock/subscribe',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProductionJobsRoute = ApiPublicProductionJobsRouteImport.update({
+  id: '/api/public/production/jobs',
+  path: '/api/public/production/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProductionHeartbeatRoute =
+  ApiPublicProductionHeartbeatRouteImport.update({
+    id: '/api/public/production/heartbeat',
+    path: '/api/public/production/heartbeat',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWayforpayInitRoute =
   ApiPublicPaymentsWayforpayInitRouteImport.update({
     id: '/api/public/payments/wayforpay-init',
@@ -2117,6 +2158,18 @@ const ApiPublicIntegrationsInboundProviderRoute =
     path: '/api/public/integrations/inbound/$provider',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProductionJobsJobIdEventsRoute =
+  ApiPublicProductionJobsJobIdEventsRouteImport.update({
+    id: '/$jobId/events',
+    path: '/$jobId/events',
+    getParentRoute: () => ApiPublicProductionJobsRoute,
+  } as any)
+const ApiProductionJobsJobIdFilesKindRoute =
+  ApiProductionJobsJobIdFilesKindRouteImport.update({
+    id: '/$jobId/files/$kind',
+    path: '/$jobId/files/$kind',
+    getParentRoute: () => ApiProductionJobsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -2204,6 +2257,7 @@ export interface FileRoutesByFullPath {
   '/brand/insights': typeof AuthenticatedBrandInsightsRoute
   '/brand/integrations': typeof AuthenticatedBrandIntegrationsRoute
   '/brand/orders': typeof AuthenticatedBrandOrdersRoute
+  '/brand/production': typeof AuthenticatedBrandProductionRoute
   '/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
   '/brand/roi': typeof AuthenticatedBrandRoiRoute
@@ -2265,6 +2319,8 @@ export interface FileRoutesByFullPath {
   '/api/notifications/smart': typeof ApiNotificationsSmartRoute
   '/api/notifications/sms': typeof ApiNotificationsSmsRoute
   '/api/payments/retry': typeof ApiPaymentsRetryRoute
+  '/api/production/jobs': typeof ApiProductionJobsRouteWithChildren
+  '/api/production/nodes': typeof ApiProductionNodesRoute
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
@@ -2355,6 +2411,7 @@ export interface FileRoutesByFullPath {
   '/hooks/agents/price-optimizer': typeof HooksAgentsPriceOptimizerRoute
   '/hooks/agents/price-revert': typeof HooksAgentsPriceRevertRoute
   '/hooks/agents/product-affinity': typeof HooksAgentsProductAffinityRoute
+  '/hooks/agents/production-dispatch': typeof HooksAgentsProductionDispatchRoute
   '/hooks/agents/programmatic-seo': typeof HooksAgentsProgrammaticSeoRoute
   '/hooks/agents/promo-fatigue': typeof HooksAgentsPromoFatigueRoute
   '/hooks/agents/promo-portfolio': typeof HooksAgentsPromoPortfolioRoute
@@ -2434,6 +2491,8 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/monobank-init': typeof ApiPublicPaymentsMonobankInitRoute
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
+  '/api/public/production/heartbeat': typeof ApiPublicProductionHeartbeatRoute
+  '/api/public/production/jobs': typeof ApiPublicProductionJobsRouteWithChildren
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -2447,6 +2506,8 @@ export interface FileRoutesByFullPath {
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
+  '/api/production/jobs/$jobId/files/$kind': typeof ApiProductionJobsJobIdFilesKindRoute
+  '/api/public/production/jobs/$jobId/events': typeof ApiPublicProductionJobsJobIdEventsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -2533,6 +2594,7 @@ export interface FileRoutesByTo {
   '/brand/insights': typeof AuthenticatedBrandInsightsRoute
   '/brand/integrations': typeof AuthenticatedBrandIntegrationsRoute
   '/brand/orders': typeof AuthenticatedBrandOrdersRoute
+  '/brand/production': typeof AuthenticatedBrandProductionRoute
   '/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
   '/brand/roi': typeof AuthenticatedBrandRoiRoute
@@ -2594,6 +2656,8 @@ export interface FileRoutesByTo {
   '/api/notifications/smart': typeof ApiNotificationsSmartRoute
   '/api/notifications/sms': typeof ApiNotificationsSmsRoute
   '/api/payments/retry': typeof ApiPaymentsRetryRoute
+  '/api/production/jobs': typeof ApiProductionJobsRouteWithChildren
+  '/api/production/nodes': typeof ApiProductionNodesRoute
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
@@ -2684,6 +2748,7 @@ export interface FileRoutesByTo {
   '/hooks/agents/price-optimizer': typeof HooksAgentsPriceOptimizerRoute
   '/hooks/agents/price-revert': typeof HooksAgentsPriceRevertRoute
   '/hooks/agents/product-affinity': typeof HooksAgentsProductAffinityRoute
+  '/hooks/agents/production-dispatch': typeof HooksAgentsProductionDispatchRoute
   '/hooks/agents/programmatic-seo': typeof HooksAgentsProgrammaticSeoRoute
   '/hooks/agents/promo-fatigue': typeof HooksAgentsPromoFatigueRoute
   '/hooks/agents/promo-portfolio': typeof HooksAgentsPromoPortfolioRoute
@@ -2763,6 +2828,8 @@ export interface FileRoutesByTo {
   '/api/public/payments/monobank-init': typeof ApiPublicPaymentsMonobankInitRoute
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
+  '/api/public/production/heartbeat': typeof ApiPublicProductionHeartbeatRoute
+  '/api/public/production/jobs': typeof ApiPublicProductionJobsRouteWithChildren
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -2776,6 +2843,8 @@ export interface FileRoutesByTo {
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/admin/agents': typeof AuthenticatedAdminAgentsIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
+  '/api/production/jobs/$jobId/files/$kind': typeof ApiProductionJobsJobIdFilesKindRoute
+  '/api/public/production/jobs/$jobId/events': typeof ApiPublicProductionJobsJobIdEventsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -2865,6 +2934,7 @@ export interface FileRoutesById {
   '/_authenticated/brand/insights': typeof AuthenticatedBrandInsightsRoute
   '/_authenticated/brand/integrations': typeof AuthenticatedBrandIntegrationsRoute
   '/_authenticated/brand/orders': typeof AuthenticatedBrandOrdersRoute
+  '/_authenticated/brand/production': typeof AuthenticatedBrandProductionRoute
   '/_authenticated/brand/products': typeof AuthenticatedBrandProductsRouteWithChildren
   '/_authenticated/brand/promotions': typeof AuthenticatedBrandPromotionsRoute
   '/_authenticated/brand/roi': typeof AuthenticatedBrandRoiRoute
@@ -2926,6 +2996,8 @@ export interface FileRoutesById {
   '/api/notifications/smart': typeof ApiNotificationsSmartRoute
   '/api/notifications/sms': typeof ApiNotificationsSmsRoute
   '/api/payments/retry': typeof ApiPaymentsRetryRoute
+  '/api/production/jobs': typeof ApiProductionJobsRouteWithChildren
+  '/api/production/nodes': typeof ApiProductionNodesRoute
   '/api/products/bundles': typeof ApiProductsBundlesRoute
   '/api/products/compare': typeof ApiProductsCompareRoute
   '/api/products/widgets': typeof ApiProductsWidgetsRoute
@@ -3016,6 +3088,7 @@ export interface FileRoutesById {
   '/hooks/agents/price-optimizer': typeof HooksAgentsPriceOptimizerRoute
   '/hooks/agents/price-revert': typeof HooksAgentsPriceRevertRoute
   '/hooks/agents/product-affinity': typeof HooksAgentsProductAffinityRoute
+  '/hooks/agents/production-dispatch': typeof HooksAgentsProductionDispatchRoute
   '/hooks/agents/programmatic-seo': typeof HooksAgentsProgrammaticSeoRoute
   '/hooks/agents/promo-fatigue': typeof HooksAgentsPromoFatigueRoute
   '/hooks/agents/promo-portfolio': typeof HooksAgentsPromoPortfolioRoute
@@ -3095,6 +3168,8 @@ export interface FileRoutesById {
   '/api/public/payments/monobank-init': typeof ApiPublicPaymentsMonobankInitRoute
   '/api/public/payments/wayforpay-callback': typeof ApiPublicPaymentsWayforpayCallbackRoute
   '/api/public/payments/wayforpay-init': typeof ApiPublicPaymentsWayforpayInitRoute
+  '/api/public/production/heartbeat': typeof ApiPublicProductionHeartbeatRoute
+  '/api/public/production/jobs': typeof ApiPublicProductionJobsRouteWithChildren
   '/api/public/restock/subscribe': typeof ApiPublicRestockSubscribeRoute
   '/api/public/shipping/np': typeof ApiPublicShippingNpRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -3108,6 +3183,8 @@ export interface FileRoutesById {
   '/s/$slug/products/$productId': typeof SSlugProductsProductIdRoute
   '/_authenticated/admin/agents/': typeof AuthenticatedAdminAgentsIndexRoute
   '/api/public/integrations/inbound/$provider': typeof ApiPublicIntegrationsInboundProviderRoute
+  '/api/production/jobs/$jobId/files/$kind': typeof ApiProductionJobsJobIdFilesKindRoute
+  '/api/public/production/jobs/$jobId/events': typeof ApiPublicProductionJobsJobIdEventsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -3197,6 +3274,7 @@ export interface FileRouteTypes {
     | '/brand/insights'
     | '/brand/integrations'
     | '/brand/orders'
+    | '/brand/production'
     | '/brand/products'
     | '/brand/promotions'
     | '/brand/roi'
@@ -3258,6 +3336,8 @@ export interface FileRouteTypes {
     | '/api/notifications/smart'
     | '/api/notifications/sms'
     | '/api/payments/retry'
+    | '/api/production/jobs'
+    | '/api/production/nodes'
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
@@ -3348,6 +3428,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/price-optimizer'
     | '/hooks/agents/price-revert'
     | '/hooks/agents/product-affinity'
+    | '/hooks/agents/production-dispatch'
     | '/hooks/agents/programmatic-seo'
     | '/hooks/agents/promo-fatigue'
     | '/hooks/agents/promo-portfolio'
@@ -3427,6 +3508,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/monobank-init'
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
+    | '/api/public/production/heartbeat'
+    | '/api/public/production/jobs'
     | '/api/public/restock/subscribe'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
@@ -3440,6 +3523,8 @@ export interface FileRouteTypes {
     | '/s/$slug/products/$productId'
     | '/admin/agents/'
     | '/api/public/integrations/inbound/$provider'
+    | '/api/production/jobs/$jobId/files/$kind'
+    | '/api/public/production/jobs/$jobId/events'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -3526,6 +3611,7 @@ export interface FileRouteTypes {
     | '/brand/insights'
     | '/brand/integrations'
     | '/brand/orders'
+    | '/brand/production'
     | '/brand/products'
     | '/brand/promotions'
     | '/brand/roi'
@@ -3587,6 +3673,8 @@ export interface FileRouteTypes {
     | '/api/notifications/smart'
     | '/api/notifications/sms'
     | '/api/payments/retry'
+    | '/api/production/jobs'
+    | '/api/production/nodes'
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
@@ -3677,6 +3765,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/price-optimizer'
     | '/hooks/agents/price-revert'
     | '/hooks/agents/product-affinity'
+    | '/hooks/agents/production-dispatch'
     | '/hooks/agents/programmatic-seo'
     | '/hooks/agents/promo-fatigue'
     | '/hooks/agents/promo-portfolio'
@@ -3756,6 +3845,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/monobank-init'
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
+    | '/api/public/production/heartbeat'
+    | '/api/public/production/jobs'
     | '/api/public/restock/subscribe'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
@@ -3769,6 +3860,8 @@ export interface FileRouteTypes {
     | '/s/$slug/products/$productId'
     | '/admin/agents'
     | '/api/public/integrations/inbound/$provider'
+    | '/api/production/jobs/$jobId/files/$kind'
+    | '/api/public/production/jobs/$jobId/events'
   id:
     | '__root__'
     | '/'
@@ -3857,6 +3950,7 @@ export interface FileRouteTypes {
     | '/_authenticated/brand/insights'
     | '/_authenticated/brand/integrations'
     | '/_authenticated/brand/orders'
+    | '/_authenticated/brand/production'
     | '/_authenticated/brand/products'
     | '/_authenticated/brand/promotions'
     | '/_authenticated/brand/roi'
@@ -3918,6 +4012,8 @@ export interface FileRouteTypes {
     | '/api/notifications/smart'
     | '/api/notifications/sms'
     | '/api/payments/retry'
+    | '/api/production/jobs'
+    | '/api/production/nodes'
     | '/api/products/bundles'
     | '/api/products/compare'
     | '/api/products/widgets'
@@ -4008,6 +4104,7 @@ export interface FileRouteTypes {
     | '/hooks/agents/price-optimizer'
     | '/hooks/agents/price-revert'
     | '/hooks/agents/product-affinity'
+    | '/hooks/agents/production-dispatch'
     | '/hooks/agents/programmatic-seo'
     | '/hooks/agents/promo-fatigue'
     | '/hooks/agents/promo-portfolio'
@@ -4087,6 +4184,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/monobank-init'
     | '/api/public/payments/wayforpay-callback'
     | '/api/public/payments/wayforpay-init'
+    | '/api/public/production/heartbeat'
+    | '/api/public/production/jobs'
     | '/api/public/restock/subscribe'
     | '/api/public/shipping/np'
     | '/api/public/telegram/webhook'
@@ -4100,6 +4199,8 @@ export interface FileRouteTypes {
     | '/s/$slug/products/$productId'
     | '/_authenticated/admin/agents/'
     | '/api/public/integrations/inbound/$provider'
+    | '/api/production/jobs/$jobId/files/$kind'
+    | '/api/public/production/jobs/$jobId/events'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -4203,6 +4304,8 @@ export interface RootRouteChildren {
   ApiInventoryForecastRoute: typeof ApiInventoryForecastRoute
   ApiInventoryOptimizeRoute: typeof ApiInventoryOptimizeRoute
   ApiPaymentsRetryRoute: typeof ApiPaymentsRetryRoute
+  ApiProductionJobsRoute: typeof ApiProductionJobsRouteWithChildren
+  ApiProductionNodesRoute: typeof ApiProductionNodesRoute
   ApiProductsBundlesRoute: typeof ApiProductsBundlesRoute
   ApiProductsCompareRoute: typeof ApiProductsCompareRoute
   ApiProductsWidgetsRoute: typeof ApiProductsWidgetsRoute
@@ -4292,6 +4395,7 @@ export interface RootRouteChildren {
   HooksAgentsPriceOptimizerRoute: typeof HooksAgentsPriceOptimizerRoute
   HooksAgentsPriceRevertRoute: typeof HooksAgentsPriceRevertRoute
   HooksAgentsProductAffinityRoute: typeof HooksAgentsProductAffinityRoute
+  HooksAgentsProductionDispatchRoute: typeof HooksAgentsProductionDispatchRoute
   HooksAgentsProgrammaticSeoRoute: typeof HooksAgentsProgrammaticSeoRoute
   HooksAgentsPromoFatigueRoute: typeof HooksAgentsPromoFatigueRoute
   HooksAgentsPromoPortfolioRoute: typeof HooksAgentsPromoPortfolioRoute
@@ -4356,6 +4460,8 @@ export interface RootRouteChildren {
   ApiPublicPaymentsMonobankInitRoute: typeof ApiPublicPaymentsMonobankInitRoute
   ApiPublicPaymentsWayforpayCallbackRoute: typeof ApiPublicPaymentsWayforpayCallbackRoute
   ApiPublicPaymentsWayforpayInitRoute: typeof ApiPublicPaymentsWayforpayInitRoute
+  ApiPublicProductionHeartbeatRoute: typeof ApiPublicProductionHeartbeatRoute
+  ApiPublicProductionJobsRoute: typeof ApiPublicProductionJobsRouteWithChildren
   ApiPublicRestockSubscribeRoute: typeof ApiPublicRestockSubscribeRoute
   ApiPublicShippingNpRoute: typeof ApiPublicShippingNpRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
@@ -5188,6 +5294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HooksAgentsProgrammaticSeoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hooks/agents/production-dispatch': {
+      id: '/hooks/agents/production-dispatch'
+      path: '/hooks/agents/production-dispatch'
+      fullPath: '/hooks/agents/production-dispatch'
+      preLoaderRoute: typeof HooksAgentsProductionDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hooks/agents/product-affinity': {
       id: '/hooks/agents/product-affinity'
       path: '/hooks/agents/product-affinity'
@@ -5818,6 +5931,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProductsBundlesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/production/nodes': {
+      id: '/api/production/nodes'
+      path: '/api/production/nodes'
+      fullPath: '/api/production/nodes'
+      preLoaderRoute: typeof ApiProductionNodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/production/jobs': {
+      id: '/api/production/jobs'
+      path: '/api/production/jobs'
+      fullPath: '/api/production/jobs'
+      preLoaderRoute: typeof ApiProductionJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/payments/retry': {
       id: '/api/payments/retry'
       path: '/api/payments/retry'
@@ -6245,6 +6372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBrandProductsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/brand/production': {
+      id: '/_authenticated/brand/production'
+      path: '/brand/production'
+      fullPath: '/brand/production'
+      preLoaderRoute: typeof AuthenticatedBrandProductionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/brand/orders': {
       id: '/_authenticated/brand/orders'
       path: '/brand/orders'
@@ -6532,6 +6666,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRestockSubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/production/jobs': {
+      id: '/api/public/production/jobs'
+      path: '/api/public/production/jobs'
+      fullPath: '/api/public/production/jobs'
+      preLoaderRoute: typeof ApiPublicProductionJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/production/heartbeat': {
+      id: '/api/public/production/heartbeat'
+      path: '/api/public/production/heartbeat'
+      fullPath: '/api/public/production/heartbeat'
+      preLoaderRoute: typeof ApiPublicProductionHeartbeatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/wayforpay-init': {
       id: '/api/public/payments/wayforpay-init'
       path: '/api/public/payments/wayforpay-init'
@@ -6672,6 +6820,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIntegrationsInboundProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/production/jobs/$jobId/events': {
+      id: '/api/public/production/jobs/$jobId/events'
+      path: '/$jobId/events'
+      fullPath: '/api/public/production/jobs/$jobId/events'
+      preLoaderRoute: typeof ApiPublicProductionJobsJobIdEventsRouteImport
+      parentRoute: typeof ApiPublicProductionJobsRoute
+    }
+    '/api/production/jobs/$jobId/files/$kind': {
+      id: '/api/production/jobs/$jobId/files/$kind'
+      path: '/$jobId/files/$kind'
+      fullPath: '/api/production/jobs/$jobId/files/$kind'
+      preLoaderRoute: typeof ApiProductionJobsJobIdFilesKindRouteImport
+      parentRoute: typeof ApiProductionJobsRoute
+    }
   }
 }
 
@@ -6753,6 +6915,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBrandInsightsRoute: typeof AuthenticatedBrandInsightsRoute
   AuthenticatedBrandIntegrationsRoute: typeof AuthenticatedBrandIntegrationsRoute
   AuthenticatedBrandOrdersRoute: typeof AuthenticatedBrandOrdersRoute
+  AuthenticatedBrandProductionRoute: typeof AuthenticatedBrandProductionRoute
   AuthenticatedBrandProductsRoute: typeof AuthenticatedBrandProductsRouteWithChildren
   AuthenticatedBrandPromotionsRoute: typeof AuthenticatedBrandPromotionsRoute
   AuthenticatedBrandRoiRoute: typeof AuthenticatedBrandRoiRoute
@@ -6800,6 +6963,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedBrandInsightsRoute: AuthenticatedBrandInsightsRoute,
   AuthenticatedBrandIntegrationsRoute: AuthenticatedBrandIntegrationsRoute,
   AuthenticatedBrandOrdersRoute: AuthenticatedBrandOrdersRoute,
+  AuthenticatedBrandProductionRoute: AuthenticatedBrandProductionRoute,
   AuthenticatedBrandProductsRoute: AuthenticatedBrandProductsRouteWithChildren,
   AuthenticatedBrandPromotionsRoute: AuthenticatedBrandPromotionsRoute,
   AuthenticatedBrandRoiRoute: AuthenticatedBrandRoiRoute,
@@ -6926,6 +7090,32 @@ const SSlugRouteChildren: SSlugRouteChildren = {
 
 const SSlugRouteWithChildren = SSlugRoute._addFileChildren(SSlugRouteChildren)
 
+interface ApiProductionJobsRouteChildren {
+  ApiProductionJobsJobIdFilesKindRoute: typeof ApiProductionJobsJobIdFilesKindRoute
+}
+
+const ApiProductionJobsRouteChildren: ApiProductionJobsRouteChildren = {
+  ApiProductionJobsJobIdFilesKindRoute: ApiProductionJobsJobIdFilesKindRoute,
+}
+
+const ApiProductionJobsRouteWithChildren =
+  ApiProductionJobsRoute._addFileChildren(ApiProductionJobsRouteChildren)
+
+interface ApiPublicProductionJobsRouteChildren {
+  ApiPublicProductionJobsJobIdEventsRoute: typeof ApiPublicProductionJobsJobIdEventsRoute
+}
+
+const ApiPublicProductionJobsRouteChildren: ApiPublicProductionJobsRouteChildren =
+  {
+    ApiPublicProductionJobsJobIdEventsRoute:
+      ApiPublicProductionJobsJobIdEventsRoute,
+  }
+
+const ApiPublicProductionJobsRouteWithChildren =
+  ApiPublicProductionJobsRoute._addFileChildren(
+    ApiPublicProductionJobsRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -7027,6 +7217,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInventoryForecastRoute: ApiInventoryForecastRoute,
   ApiInventoryOptimizeRoute: ApiInventoryOptimizeRoute,
   ApiPaymentsRetryRoute: ApiPaymentsRetryRoute,
+  ApiProductionJobsRoute: ApiProductionJobsRouteWithChildren,
+  ApiProductionNodesRoute: ApiProductionNodesRoute,
   ApiProductsBundlesRoute: ApiProductsBundlesRoute,
   ApiProductsCompareRoute: ApiProductsCompareRoute,
   ApiProductsWidgetsRoute: ApiProductsWidgetsRoute,
@@ -7120,6 +7312,7 @@ const rootRouteChildren: RootRouteChildren = {
   HooksAgentsPriceOptimizerRoute: HooksAgentsPriceOptimizerRoute,
   HooksAgentsPriceRevertRoute: HooksAgentsPriceRevertRoute,
   HooksAgentsProductAffinityRoute: HooksAgentsProductAffinityRoute,
+  HooksAgentsProductionDispatchRoute: HooksAgentsProductionDispatchRoute,
   HooksAgentsProgrammaticSeoRoute: HooksAgentsProgrammaticSeoRoute,
   HooksAgentsPromoFatigueRoute: HooksAgentsPromoFatigueRoute,
   HooksAgentsPromoPortfolioRoute: HooksAgentsPromoPortfolioRoute,
@@ -7189,6 +7382,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPaymentsWayforpayCallbackRoute:
     ApiPublicPaymentsWayforpayCallbackRoute,
   ApiPublicPaymentsWayforpayInitRoute: ApiPublicPaymentsWayforpayInitRoute,
+  ApiPublicProductionHeartbeatRoute: ApiPublicProductionHeartbeatRoute,
+  ApiPublicProductionJobsRoute: ApiPublicProductionJobsRouteWithChildren,
   ApiPublicRestockSubscribeRoute: ApiPublicRestockSubscribeRoute,
   ApiPublicShippingNpRoute: ApiPublicShippingNpRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,

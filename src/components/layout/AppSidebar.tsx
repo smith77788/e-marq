@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Mail,
+  Factory,
   Package,
   Plug,
   Puzzle,
@@ -103,6 +104,7 @@ const CATALOG: NavGroup = {
     { labelKey: "sb.products", to: "/brand/products", icon: Package, tone: "text-info" },
     { labelKey: "sb.collections", to: "/brand/catalog", icon: Layers, tone: "text-info" },
     { labelKey: "sb.promotions", to: "/brand/promotions", icon: Tag, tone: "text-accent" },
+    { labelKey: "sb.production", to: "/brand/production", icon: Factory, tone: "text-info" },
   ],
 };
 

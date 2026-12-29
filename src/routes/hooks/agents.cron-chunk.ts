@@ -58,6 +58,7 @@ const CHUNKS: Record<string, readonly string[]> = {
     "payment-retry",
     "refund-risk",
     "anomaly-detector",
+    "production-dispatch",
   ],
   retention: [
     "churn-risk",
