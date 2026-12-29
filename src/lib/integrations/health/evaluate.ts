@@ -54,6 +54,8 @@ export type EvaluateInput = {
   /** Скільки перевірок поспіль провалено, разом з поточною. */
   consecutiveFailures: number;
   jobs: JobFact[];
+  /** Коли великий імпорт востаннє зберіг сторінку, за типом даних. */
+  progressAt: Record<string, string>;
   webhookErrors: WebhookErrorFact[];
   /** Коли власник востаннє полагодив цю проблему: старіші помилки не рахуємо. */
   fixedAt: Partial<Record<ProblemCode, string>>;
@@ -90,7 +92,7 @@ export function evaluate(input: EvaluateInput): Evaluation {
     }
   } else {
     settled.push("connection", "sync");
-    problems.push(...syncProblems(jobs, fixedAt, now));
+    problems.push(...syncProblems(jobs, input.progressAt, fixedAt, now));
   }
 
   const lastGoodWebhook = Math.max(
@@ -112,7 +114,12 @@ export function evaluate(input: EvaluateInput): Evaluation {
   return { problems, settled };
 }
 
-function syncProblems(jobs: JobFact[], fixedAt: EvaluateInput["fixedAt"], now: number): Problem[] {
+function syncProblems(
+  jobs: JobFact[],
+  progressAt: EvaluateInput["progressAt"],
+  fixedAt: EvaluateInput["fixedAt"],
+  now: number,
+): Problem[] {
   const latest = new Map<string, JobFact>();
   for (const job of jobs) {
     if (job.source_kind === "webhook") continue;
@@ -124,7 +131,8 @@ function syncProblems(jobs: JobFact[], fixedAt: EvaluateInput["fixedAt"], now: n
   const stuck: JobFact[] = [];
   for (const job of latest.values()) {
     const unfinished = job.status === "queued" || job.status === "running";
-    if (unfinished && now - ms(job.created_at) > STUCK_AFTER_MS) stuck.push(job);
+    const aliveAt = Math.max(ms(job.created_at), ms(progressAt[job.entity_kind]));
+    if (unfinished && now - aliveAt > STUCK_AFTER_MS) stuck.push(job);
     const nothingSaved =
       job.status === "completed_with_errors" && job.rows_imported === 0 && job.rows_failed > 0;
     const at = ms(job.finished_at ?? job.created_at);

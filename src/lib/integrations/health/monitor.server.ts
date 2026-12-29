@@ -4,6 +4,8 @@
  * Перевірка лише читає дані з зовнішніх систем. Змінює щось тільки власник,
  * натиснувши кнопку (див. heal.server.ts).
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { allSettledWithConcurrency } from "@/lib/acos/fanout";
@@ -107,7 +109,8 @@ export type CheckResult = {
 
 export async function checkIntegration(integ: IntegrationRow): Promise<CheckResult> {
   const now = Date.now();
-  const [prevRes, jobsRes, statsRes, incidentsRes] = await Promise.all([
+  const [progressAt, prevRes, jobsRes, statsRes, incidentsRes] = await Promise.all([
+    loadSyncProgress(integ.id),
     supabaseAdmin
       .from("integration_health")
       .select("consecutive_failures, last_ok_at")
@@ -161,6 +164,7 @@ export async function checkIntegration(integ: IntegrationRow): Promise<CheckResu
     probe,
     consecutiveFailures: failures,
     jobs: jobs as JobFact[],
+    progressAt,
     webhookErrors: stats.map((s) => ({
       code: s.code as WebhookCode,
       count: s.count,
@@ -215,6 +219,26 @@ export async function checkIntegration(integ: IntegrationRow): Promise<CheckResu
     if (problems.length === 0) await notifyRecovered(integ);
   }
   return result;
+}
+
+const ProgressSchema = z.array(z.object({ entity: z.string(), updated_at: z.string() }));
+/** Коди «такої таблиці немає» від PostgREST і PostgreSQL. */
+const NO_TABLE = new Set(["PGRST205", "42P01"]);
+
+/**
+ * Таблиця приходить з міграцією конекторів, тому тут без згенерованих типів.
+ * Поки її немає, імпорти не мають проміжного прогресу.
+ */
+async function loadSyncProgress(integrationId: string): Promise<Record<string, string>> {
+  const { data, error } = await (supabaseAdmin as unknown as SupabaseClient)
+    .from("integration_sync_state")
+    .select("entity, updated_at")
+    .eq("integration_id", integrationId);
+  if (error) {
+    if (NO_TABLE.has(error.code)) return {};
+    throw new Error(`integration_sync_state: ${error.message}`);
+  }
+  return Object.fromEntries(ProgressSchema.parse(data).map((r) => [r.entity, r.updated_at]));
 }
 
 function fingerprintPrefix(integrationId: string): string {

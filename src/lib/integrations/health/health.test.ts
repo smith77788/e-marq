@@ -21,6 +21,7 @@ const input = (over: Partial<EvaluateInput> = {}): EvaluateInput => ({
   probe: { state: "ok" },
   consecutiveFailures: 0,
   jobs: [],
+  progressAt: {},
   webhookErrors: [],
   fixedAt: {},
   now: NOW,
@@ -111,6 +112,12 @@ describe("evaluate", () => {
     expect(codes(input({ jobs: [job({ ...running, created_at: ago(1.5) })] }))).toEqual([
       "sync_stuck",
     ]);
+  });
+
+  it("does not call a long import stuck while it keeps saving pages", () => {
+    const jobs = [job({ status: "running", finished_at: null, created_at: ago(5) })];
+    expect(codes(input({ jobs, progressAt: { orders: ago(0.2) } }))).toEqual([]);
+    expect(codes(input({ jobs, progressAt: { orders: ago(2) } }))).toEqual(["sync_stuck"]);
   });
 
   it("ignores rejected webhooks older than the last good one or the last fix", () => {
