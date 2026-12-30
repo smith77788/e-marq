@@ -7,7 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import path from "node:path";
 
+// Self-hosted builds (Railway and other Node hosts) set NITRO_PRESET, for example
+// NITRO_PRESET=node-server, to get a standalone server in .output/server/index.mjs.
+// Without it the build is unchanged; inside Lovable the preset is always Cloudflare.
+const nitroPreset = process.env.NITRO_PRESET?.trim();
+
 export default defineConfig({
+  ...(nitroPreset ? { nitro: { preset: nitroPreset } } : {}),
   vite: {
     resolve: {
       alias: {

@@ -1,8 +1,28 @@
-const ALLOWED_ORIGINS = [
-  "https://e-marq.lovable.app",
-  "https://marq.app",
-  // Add custom domain here when configured
-];
+function envOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value.trim()).origin;
+  } catch {
+    return null;
+  }
+}
+
+// The app's own address on a self-hosted deploy (Railway) comes from the environment.
+const ENV_ORIGINS =
+  typeof process !== "undefined"
+    ? [process.env.PUBLIC_APP_URL, process.env.APP_BASE_URL, process.env.SITE_URL]
+        .map(envOrigin)
+        .filter((o): o is string => o !== null)
+    : [];
+
+const ALLOWED_ORIGINS = Array.from(
+  new Set([
+    "https://e-marq.lovable.app",
+    "https://marq.app",
+    ...ENV_ORIGINS,
+    // Add custom domain here when configured
+  ]),
+);
 
 function getAllowedOrigin(requestOrigin: string | null): string {
   if (!requestOrigin) return ALLOWED_ORIGINS[0];

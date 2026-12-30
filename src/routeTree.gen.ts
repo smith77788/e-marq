@@ -20,6 +20,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as HandbookRouteImport } from './routes/handbook'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -409,6 +410,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HandbookRoute = HandbookRouteImport.update({
@@ -2232,6 +2238,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -2579,6 +2586,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -2927,6 +2935,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/handbook': typeof HandbookRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/how-it-works': typeof HowItWorksRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
@@ -3276,6 +3285,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/handbook'
+    | '/healthz'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -3623,6 +3633,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/handbook'
+    | '/healthz'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -3970,6 +3981,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/handbook'
+    | '/healthz'
     | '/how-it-works'
     | '/llms.txt'
     | '/login'
@@ -4319,6 +4331,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HandbookRoute: typeof HandbookRouteWithChildren
+  HealthzRoute: typeof HealthzRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
@@ -4661,6 +4674,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/handbook': {
@@ -7288,6 +7308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HandbookRoute: HandbookRouteWithChildren,
+  HealthzRoute: HealthzRoute,
   HowItWorksRoute: HowItWorksRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
